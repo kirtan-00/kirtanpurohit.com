@@ -186,8 +186,8 @@ span.ct-mail{color:rgba(201,216,247,.45)!important}
 .ct-mailwrap:focus-within .ct-hint{opacity:1}
 button.ct-mail:focus-visible{outline:0!important;transform:translate3d(0,-4px,0)}
 /* the channels: equal rows, label on the left edge */
-.ct-links{list-style:none}
-.ct-row{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:clamp(76px,10vh,92px);color:var(--paper);text-decoration:none}
+.ct-links{list-style:none;display:flex;flex-direction:column;gap:clamp(36px,5.5vh,56px)}
+.ct-row{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:0;color:var(--paper);text-decoration:none}
 .ct-l{position:relative;display:block;font:800 clamp(32px,2.9vw,44px)/1.1 "Bricolage Grotesque",system-ui,sans-serif;letter-spacing:-.01em;
   transition:transform .36s var(--arrive)}
 .ct-l::after{content:"";position:absolute;left:0;right:0;bottom:-.14em;height:2px;background:var(--pink);transform:scaleX(0);transform-origin:0 50%;
@@ -324,7 +324,7 @@ html[data-ground="light"] #contact .c1-word{color:var(--ink)!important}
   .ct-close{right:16px;right:max(16px,env(safe-area-inset-right))}
   .ct-mail{font-size:40px!important}
   .ct-body{gap:32px}
-  .ct-row{min-height:64px}
+  .ct-links{gap:22px}.ct-row{min-height:44px}
   .ct-l{font-size:30px}
   .ct-v{font-size:15px}
   .ct-time{font-size:32px;padding-top:36px}
