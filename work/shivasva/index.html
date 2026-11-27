@@ -122,6 +122,17 @@
   }
  ]
 }</script>
+<!-- Google tag. Loads only on the real domain, so local previews and test copies are never counted. -->
+<script>
+if (/(^|\.)kirtanpurohit\.com$/.test(location.hostname)) {
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = function(){dataLayer.push(arguments);};
+  gtag('js', new Date());
+  var kpGt = document.createElement('script'); kpGt.async = true;
+  kpGt.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-NDXW3WGX';
+  document.head.appendChild(kpGt);
+}
+</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to the content</a>

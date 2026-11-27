@@ -263,7 +263,7 @@ html.wkg-lock,html.wkg-lock body{overflow:hidden!important}
 @media (hover:hover) and (pointer:fine){.wkg-th:hover .wkg-thm>img,.wkg-th:focus-visible .wkg-thm>img{transform:scale(1.08)}.wkg-th:hover{transform:translate3d(0,-3px,0)!important}}
 .wkg-th:focus-visible{outline:none}.wkg-th:focus-visible .wkg-thm{outline:2px solid ${COBALT};outline-offset:2px}
 @media (hover:none),(pointer:coarse),(max-width:760px){
-  .wkg-sh{position:fixed;left:10px;right:10px;top:auto;bottom:10px;width:auto;max-width:none;max-height:72vh;overflow-y:auto;overscroll-behavior:contain;transform-origin:50% 100%;transform:translate3d(0,24px,0)}
+  .wkg-sh{position:fixed;left:10px;right:10px;top:auto;bottom:10px;width:auto;max-width:none;max-height:72vh;max-height:72dvh;overflow-y:auto;overscroll-behavior:contain;transform-origin:50% 100%;transform:translate3d(0,24px,0)}
   .wkg-shg{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 10px}
   .wkg-th{width:auto}.wkg-thn{display:block}
   .wkg-shr{font-size:19px}
@@ -551,7 +551,7 @@ html.wkg-lock,html.wkg-lock body{overflow:hidden!important}
   .wkg-bk{top:12px;left:max(12px,env(safe-area-inset-left))}
   .wkg-bm{height:44px}
   .wkg-hero.wkg-hfr{grid-template-columns:minmax(0,1fr);align-content:center;row-gap:24px;padding:var(--top) 18px var(--bot)}
-  .wkg-hfr .wkg-hm{justify-self:stretch;width:100%;max-height:46vh}
+  .wkg-hfr .wkg-hm{justify-self:stretch;width:100%;max-height:46vh;max-height:46dvh}   /* dvh: on a phone vh is the tall screen, with Safari's bars out it overflows the visible one */
   .wkg-hfr .wkg-hcap h1{font-size:clamp(44px,13vw,64px)}
   .wkg-hlede{font-size:19px;margin-top:16px}
   .wkg-stat.wkg-tbc b{font-size:30px}
@@ -2697,7 +2697,9 @@ function pageTick(time, dtMs) {
   // settle: after the wheel stops, a text panel cut by the left edge slides fully in (or fully out, if mostly gone)
   if (!hx.native && !V && hx.tp.length && now - (hx.lastIn || 0) > 260 && !hx.settled && Math.abs(hx.t - hx.x) < 1.5 && hx.t < hx.max - 1) {   // never off the end: the end holds
     hx.settled = true;
-    if (!page._p._run) { for (const t of hx.tp) { const l = t.pos + hx.pgap - x; if (l < -2 && l > -(t.w - hx.pgap) * 0.35) { hx.t = clamp(t.pos, 0, hx.max); break; } } }
+    if (!page._p._run) { for (const t of hx.tp) { const l = t.pos + hx.pgap - x; if (l < -2 && l > -(t.w - hx.pgap) * 0.35) { hx.t = clamp(t.pos, 0, hx.max); break; }
+        // mostly gone (cut by more than a third) but still showing in the left margin: it slides fully out, so no sliver of its last words rests beside Back
+        if (l <= -(t.w - hx.pgap) * 0.35 && t.pos + t.w - x > 2 && t.pos + t.w < hx.max - 1) { hx.t = clamp(t.pos + t.w, 0, hx.max); break; } } }
     else {
       // a Media run never rests on a half-cut heading: of the nearby positions that leave every heading fully in or fully
       // out, it takes the closest

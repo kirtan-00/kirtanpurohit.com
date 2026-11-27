@@ -83,7 +83,9 @@ if (F) {
     const H = Math.round(mobile ? clamp(520, vh * 0.78, 760) : clamp(560, vh * 0.72, 900));
     const open = mobile ? 0.35 : 0.3;                    // the arm may run off the top of the screen, like clapper.in
     const inset = Math.round(clamp(4, sh * 0.085, 9) + 5);   // the pivot: the arm's bottom left corner, on the bar's top edge, just far enough in that the pin stays on screen
-    const W = Wc, SL = Wc - inset;                       // bar and board are full bleed; the arm starts at the pivot
+    // bar and board are full bleed; the arm starts at the pivot. It is cut long enough that, raised, its top right corner still
+    // reaches the right edge (a raised arm only covers cos(open) of its length), so shut it runs off the edge like the bar
+    const W = Wc, SL = Math.ceil((Wc - inset + sh * Math.sin(open)) / Math.cos(open)) + 2;
     const plate = { w: inset + Math.round(sh * 0.4), h: Math.round(sh * 0.86) };   // the hinge plate over the joint
     const yBar = 0, yHinge = -gap, yBody = sh, BH = H - sh;
     const rise = SL * Math.sin(open) + sh * Math.cos(open);

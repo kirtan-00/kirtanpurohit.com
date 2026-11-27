@@ -7,6 +7,7 @@
 - Creative developer: websites you can walk through, and custom software for businesses and film crews.
 - AI developer: AI tools and automation that run on their own.
 - AI consultant for businesses, also described as an AI tech enabler for business: working out where AI tools fit a business, then building them.
+- Product manager: takes a product from idea to launch, and keeps it running.
 
 ## Hire him for
 - Custom software and internal tools for a business.
@@ -22,7 +23,7 @@
 - Crav Social: a page he ran end to end.
 
 ## Software
-- [sorted](https://kirtan-00.github.io/sorted/): Mac app that sorts a whole photo shoot offline.
+- [sorted](https://sortedframes.com/): Mac app that sorts a whole photo shoot offline.
 - [Clapper](https://clapper.in): on-set shot logger for the phone.
 - [Sparks](https://kirtan-00.github.io/sparks/): lighting planner for DOPs and gaffers.
 - [Spectra Museum](https://www.spectramuseum.com/): museum website you walk through room by room.

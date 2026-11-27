@@ -23,7 +23,7 @@
 })();
 </script>
 <title>Kirtan Purohit | Creative Producer, Developer, AI Consultant</title>
-<meta name="description" content="Kirtan Purohit is a creative producer, creative developer and AI consultant in Ahmedabad. Builds custom software and AI tools for businesses.">
+<meta name="description" content="Kirtan Purohit is a creative producer, creative developer, product manager and AI consultant in Ahmedabad. Builds custom software and AI tools for businesses.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Kirtan Purohit, creative producer, creative developer and AI consultant in Ahmedabad">
 <meta property="og:description" content="Custom software and AI tools for businesses, plus reels, DVCs and documentaries for Gujarat Titans, Zepto and Palladium.">
@@ -69,6 +69,17 @@ window.kpWorkFiles = function () {
   return list;
 };
 if (/^#(work|media)(\/|$)/.test(location.hash)) kpPreload(kpWorkFiles().concat('clapper-footer.js', 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/geometries/RoundedBoxGeometry.js'));
+</script>
+<!-- Google tag. Loads only on the real domain, so local previews and test copies are never counted. -->
+<script>
+if (/(^|\.)kirtanpurohit\.com$/.test(location.hostname)) {
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = function(){dataLayer.push(arguments);};
+  gtag('js', new Date());
+  var kpGt = document.createElement('script'); kpGt.async = true;
+  kpGt.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-NDXW3WGX';
+  document.head.appendChild(kpGt);
+}
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -140,6 +151,8 @@ body.kp-in.kp-going #skipcue{opacity:0;transition-duration:.24s;transition-timin
 #work:focus{outline:none}
 @media (max-width:700px){#skipcue{right:18px;right:max(18px,env(safe-area-inset-right));bottom:calc(29px + env(safe-area-inset-bottom));bottom:calc(29px + env(safe-area-inset-bottom) + 100lvh - 100dvh)}#kpskip{font-size:16px;padding:0 12px 1px;gap:6px}}
 /* a phone has no room beside the cue: the skip sits above it, centred */
+/* the pill is the same blue as the hero wall: a hairline in the ink colour makes it readable */
+@media (max-width:700px){#kpskip{box-shadow:inset 0 0 0 2px var(--ink)}}
 @media (max-width:520px){#skipcue{right:auto;left:50%;transform:translate(-50%,12px);bottom:calc(88px + env(safe-area-inset-bottom));bottom:calc(88px + env(safe-area-inset-bottom) + 100lvh - 100dvh)}body.kp-in #skipcue{transform:translate(-50%,0)}}
 @media (prefers-reduced-motion: reduce){#skipcue,#kpskip svg{transition:none}}
 @keyframes kp-roll{0%{transform:translateY(0);opacity:0}15%{opacity:1}60%{transform:translateY(9px);opacity:1}80%,100%{transform:translateY(9px);opacity:0}}
@@ -402,7 +415,7 @@ html.has-cursor :is(input,textarea,select,[contenteditable="true"]){cursor:text!
   "name": "Kirtan Purohit",
   "url": "https://kirtanpurohit.com/",
   "image": "https://kirtanpurohit.com/og.jpg",
-  "jobTitle": ["Creative producer", "Creative developer", "AI developer", "AI consultant"],
+  "jobTitle": ["Creative producer", "Creative developer", "AI developer", "AI consultant", "Product manager"],
   "description": "Creative producer, creative developer and AI consultant in Ahmedabad. Also described as an AI tech enabler for business. Builds custom software and AI tools for businesses, and makes reels, digital video commercials and documentaries for brands.",
   "email": "mailto:purohit.krick@gmail.com",
   "address": {
@@ -426,6 +439,11 @@ html.has-cursor :is(input,textarea,select,[contenteditable="true"]){cursor:text!
       "@type": "Occupation",
       "name": "AI consultant for businesses",
       "description": "Plans and builds AI tools and automation for businesses."
+    },
+    {
+      "@type": "Occupation",
+      "name": "Product manager",
+      "description": "Takes a product from the first idea to a shipped, used tool."
     }
   ],
   "knowsAbout": [
@@ -441,7 +459,8 @@ html.has-cursor :is(input,textarea,select,[contenteditable="true"]){cursor:text!
     "Custom software for businesses",
     "AI automation",
     "AI tools for businesses",
-    "AI consulting"
+    "AI consulting",
+    "Product management"
   ],
   "sameAs": [
     "https://www.instagram.com/kirtanheypurohit/",
@@ -1057,7 +1076,7 @@ function stopGlide() {                                              /* also the 
 function glide(tm) {
   AUTO.raf = 0; if (!AUTO.on) return;
   /* the page is somewhere other than where it was put: the visitor has it (a scrollbar drag fires no pointer event) */
-  if (autoBlocked() || Math.abs(scrollY - AUTO.y) > 3) { stopGlide(); return; }
+  if (autoBlocked() || Math.abs(scrollY - AUTO.y) > (PHONE ? 60 : 3)) { stopGlide(); return; }   /* a phone: touch, wheel and key stop it already, and iOS can hold the page back a few px after a write */
   const dt = Math.min(0.05, Math.max(0, (tm - AUTO.last) / 1000)); AUTO.last = tm; AUTO.t += dt;
   const end = Math.round(topOf(workEl)), rem = end - AUTO.y;
   if (AUTO.kind === 'skip') {
@@ -1123,6 +1142,26 @@ skip.addEventListener('click', () => {
   if (RM) { stopGlide(); writeY(Math.round(topOf(workEl))); workEl.setAttribute('tabindex', '-1'); workEl.focus({ preventScroll: true }); holdOnWork(); return; }
   startGlide('skip');
 });
+/* phone only: a second detector for "the visitor has stopped", for iOS Safari, where the scroll and touch events that arm the idle glide
+   above are not dependable (momentum scroll events keep restarting it or stop early, touchend may never come after a gesture the browser
+   took over, a touch can end in touchcancel). It does not wait on those: it polls the scroll position. In the role-face range, with no
+   finger down (touchcancel counts as up), and the page moved by 2 px or less for 1.5 s, it starts the same 'auto' glide, once */
+const PHONE = matchMedia('(max-width: 700px)').matches;
+if (PHONE && !RM && !DEEP) {
+  let finger = 0, lastY = scrollY, still = performance.now();
+  const down = () => { finger = 1; }, up = () => { finger = 0; };
+  addEventListener('touchstart', down, { passive: true, capture: true });
+  for (const ev of ['touchend', 'touchcancel']) addEventListener(ev, up, { passive: true, capture: true });
+  const poll = setInterval(() => {
+    if (AUTO.done || AUTO.on) { if (AUTO.done) clearInterval(poll); return; }
+    const t = performance.now(), y = scrollY;
+    if (Math.abs(y - lastY) > 2 || finger) { lastY = y; still = t; return; }
+    const s = y / H;
+    if (document.hidden) { still = t; return; }
+    if (t - still < 1500 || !H || !AUTO.input || !AUTO.scrolled || !(s >= ROLEZ[0] && s <= ROLEZ[1]) || autoBlocked()) return;
+    clearInterval(poll); startGlide('auto');
+  }, 250);
+}
 window.KP.auto = { get on() { return AUTO.on; }, get done() { return AUTO.done; }, get kind() { return AUTO.kind; }, stop: stopGlide };
 function onScroll() {
   const s = scrollY / H;
@@ -1139,7 +1178,9 @@ function onScroll() {
   /* the prompt fades out over the first stretch of the turn */
   const cf = 1 - rng(s, 0.03, 0.16);
   cue.style.opacity = cf.toFixed(3); cue.classList.toggle('kp-off', cf < 0.2);
-  skip.style.opacity = cf.toFixed(3); skip.classList.toggle('kp-off', cf < 0.2);
+  /* on a phone Skip stays up through the role face (the cue fades, Skip does not) until the hand-off */
+  const sf = PHONE ? 1 - rng(s, HAND[0] - 0.1, HAND[0] - 0.04) : cf;
+  skip.style.opacity = sf.toFixed(3); skip.classList.toggle('kp-off', sf < 0.2);
   /* the page ground under the stage follows the face, so a collapsing phone toolbar never shows a blue band under the pink */
   document.body.style.backgroundColor = s > midA && s < midB ? C.pink : '';
 }
@@ -1247,6 +1288,7 @@ dispatchEvent(new Event('kp:hero'));   /* the name is on screen: the rest of the
         <li>Creative developer: websites you can walk through, and custom software for businesses and film crews.</li>
         <li>AI developer: AI tools and automation that run on their own.</li>
         <li>AI consultant for businesses: working out where AI tools fit a business, then building them.</li>
+        <li>Product manager: takes a product from idea to launch, and keeps it running.</li>
       </ul>
 
       <h2>Media: clients</h2>
