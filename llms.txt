@@ -1,6 +1,18 @@
 # Kirtan Purohit
 
-> Creative producer and developer based in Ahmedabad, India. Makes reels, digital video commercials and documentaries for brands, and builds software.
+> Creative producer, creative developer and AI consultant based in Ahmedabad, India. Builds custom software and AI tools for businesses, and makes reels, digital video commercials and documentaries for brands.
+
+## What he does
+- Creative producer: reels, digital video commercials and documentaries for brands.
+- Creative developer: websites you can walk through, and custom software for businesses and film crews.
+- AI developer: AI tools and automation that run on their own.
+- AI consultant for businesses, also described as an AI tech enabler for business: working out where AI tools fit a business, then building them.
+
+## Hire him for
+- Custom software and internal tools for a business.
+- AI tools and automation for a business.
+- Websites, including immersive ones.
+- Reels, digital video commercials and documentaries.
 
 ## Media work
 - Gujarat Titans: creative producer across two IPL seasons.
