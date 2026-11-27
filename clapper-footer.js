@@ -8,7 +8,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/geometries/RoundedBoxGeometry.js';
 
-const BASE = 4281;
+const BASE = 0;   /* starts at zero at launch (Kirtan, 27 Nov); counts this device only until a shared counter exists */
 const KEY = 'kp-claps';
 const HINT_CLAPS = 3;   // the "press space" hint goes away after this many claps on this device
 const EMAIL = '';       // fallback only: the address normally comes from CONTACT.email in index.html
