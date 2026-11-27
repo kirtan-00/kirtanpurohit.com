@@ -485,6 +485,7 @@ html.lenis.lenis-smooth .mr-pl iframe,.mr-pl iframe{pointer-events:auto}
 .mr-fr{position:relative;width:min(400px,calc((100vh - 40px) * .54));width:min(400px,calc((100dvh - 40px) * .54));aspect-ratio:400/740;border-radius:14px;overflow:hidden;background:${PAPER}}
 .mr-fr img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .35s}
 .mr-fr iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;opacity:0;transition:opacity .35s}
+.mr-fr.mr-yt{width:min(760px,calc(100vw - 32px),calc((100dvh - 40px) * 1.7));aspect-ratio:16/9}
 .mr-fr.mr-on iframe{opacity:1}.mr-fr.mr-on img{opacity:0}
 .mr-pl .mr-off{position:absolute;inset:0;display:block}
 .mr-nav{justify-self:start;display:flex;flex-direction:column;align-items:flex-start;gap:10px}
@@ -493,6 +494,7 @@ html.lenis.lenis-smooth .mr-pl iframe,.mr-pl iframe{pointer-events:auto}
   .mr-pl{display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 16px calc(12px + env(safe-area-inset-bottom));column-gap:0}
   .mr-close{position:static;align-self:flex-start;flex:none}
   .mr-fr{order:1;flex:1 1 auto;width:100%;max-width:440px;height:auto;aspect-ratio:auto;min-height:0;max-height:none;align-self:center}
+  .mr-fr.mr-yt{flex:none;width:100%;max-width:none;aspect-ratio:16/9;height:auto}
   .mr-info{order:2;width:100%;flex:none;flex-direction:row;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 14px;justify-self:auto}
   .mr-info h2{font-size:22px;letter-spacing:-.025em}
   .mr-pn{gap:12px;font-size:15px}.mr-pn b{display:inline;font:600 15px/1.3 ${FF};letter-spacing:0;margin-right:4px}
@@ -523,7 +525,7 @@ export function abbr(v) {
 const nounsOf = (list) => { const d = list.filter(r => r.in_dvc).length; return !d ? ['reel', 'reels'] : d === list.length ? ['DVC', 'DVCs'] : ['video', 'videos']; };
 const plural = (n, w = ['reel', 'reels']) => `${n} ${n === 1 ? w[0] : w[1]}`;
 const isPost = (r) => r.format === 'photo' && (r.type === 'Sidecar' || r.type === 'Image');
-const kindOfReel = (r) => (isPost(r) ? 'post' : r.in_dvc ? 'film' : 'reel');
+const kindOfReel = (r) => (isPost(r) ? 'post' : r.in_dvc ? 'film' : /^https:\/\/www\.youtube\.com\//.test(r.url || '') ? 'video' : 'reel');
 /* an honest count: videos and posts named apart when a client has both */
 function countText(list) {
   const posts = list.filter(isPost).length, vids = list.length - posts, out = [];
@@ -549,6 +551,12 @@ const clock = (s) => (Number(s) > 0 ? `${Math.floor(s / 60)}:${String(Math.round
 function igOf(url) {
   const m = /^https:\/\/www\.instagram\.com\/(reel|p)\/([\w-]+)\/?/.exec(url || '');
   return m ? { page: `https://www.instagram.com/${m[1]}/${m[2]}/`, embed: `https://www.instagram.com/${m[1]}/${m[2]}/embed/` } : null;
+}
+
+/* a YouTube film (one so far): its address becomes the privacy-friendly youtube-nocookie embed, in the same player */
+function ytOf(url) {
+  const m = /^https:\/\/www\.youtube\.com\/watch\?v=([\w-]{11})$/.exec(url || '');
+  return m ? { page: `https://www.youtube.com/watch?v=${m[1]}`, embed: `https://www.youtube-nocookie.com/embed/${m[1]}?rel=0` } : null;
 }
 
 let NOTES = {}, api, host, REELS = [], VIEWS = new Map(), RUNS = new Map(), MAN = new Map(), BASE = 'content/';
@@ -895,13 +903,16 @@ function card(r, view, sec, tag) {
 const JT_CITIES = [['Surendranagar', 'Tangaliya weaving'], ['Morbi', 'Tile factories'], ['Amreli', 'Lok gayak'], ['Ahmedabad'], ['Anand', 'Amul']];
 const JT_TYPES = [['documentary', 'Documentary'], ['city_video', 'City video'], ['vox_pop', 'Vox pop']];
 const JT_INTRO = 'Junior Titans went to 5 cities in 1 month, 2 days in each: Surendranagar, Morbi, Amreli, Ahmedabad and Anand. Every city got a vox pop and a city video to hype the event, and four got a documentary. I was the producer and the iPhone shooter, ran production with Ohm, and gave the concepts for the city videos. With us: 1 drone operator and 3 videographers.';
+/* the reels that feature the players and the coach: tagged gt_section 'cricketers' in the data; gt_unconfirmed holds one back until Kirtan confirms it */
+const isPeople = (r) => r.gt_section === 'cricketers' && r.gt_unconfirmed !== true;
 function gtSections(byViews) {
   const gt = REELS.filter(r => r.client === 'Gujarat Titans');
   const jt = [];
   JT_CITIES.forEach(([city]) => JT_TYPES.forEach(([type]) => { const r = gt.find(x => x.gt_section === 'junior_titans' && x.jt_city === city && x.jt_type === type); if (r) jt.push(r); }));
   return [
     // every GT video once: Junior Titans first claims its films, the vox pops theirs, the sized grid takes the rest
-    { key: 'selected', name: 'Selected', list: gt.filter(r => r.gt_section !== 'junior_titans' && !r.in_vox).sort(byViews) },
+    { key: 'selected', name: 'Selected', list: gt.filter(r => r.gt_section !== 'junior_titans' && !r.in_vox && !isPeople(r)).sort(byViews) },
+    { key: 'cricketers-coach', name: 'Cricketers and coach', list: gt.filter(r => r.gt_section !== 'junior_titans' && !r.in_vox && isPeople(r)).sort(byViews) },
     { key: 'junior-titans', name: 'Junior Titans', list: jt },
     { key: 'vox-pops', name: 'Vox Pops', list: gt.filter(r => r.in_vox && r.gt_section !== 'junior_titans').sort(byViews) },
   ].filter(s => s.list.length).map(s => ({ ...s, slug: 'gujarat-titans', client: true }));
@@ -1237,7 +1248,7 @@ function buildRuns() {
     if (view.sections) {
       for (const sec of view.sections) {
         if (sec.key === 'vox-pops') { const rows = wrap(sec.list); grid = () => { const f = document.createDocumentFragment(), h = el('section', 'wkg-pn mr-vxp'), big = el('p', 'mr-vxh', 'And a lot of vox pops.'); big.setAttribute('role', 'heading'); big.setAttribute('aria-level', '2'); h.appendChild(big); f.append(h, sizedGrid(view, rows, sec, 0, null, true)); return f; }; continue; }   // just the thumbnails, in the run's own columns
-        if (sec.key !== 'junior-titans') { const rows = wrap(sec.list.filter(r => r !== heroReel)); if (rows.length) blocks.push({ panel: () => sizedGrid(view, rows, sec, 1, noteBig) }); continue; }
+        if (sec.key !== 'junior-titans') { const rows = wrap(sec.list.filter(r => r !== heroReel)); if (rows.length) blocks.push(sec.key === 'cricketers-coach' ? { title: sec.name, count: plural(sec.list.length, ['film', 'films']), panel: () => sizedGrid(view, rows, sec, 0, noteBig) } : { panel: () => sizedGrid(view, rows, sec, 1, noteBig) }); continue; }
         const cities = JT_CITIES.map(([city, subject]) => ({ city, subject, sec, rows: sec.list.filter(r => r.jt_city === city).sort((a, b) => String(a.date).localeCompare(String(b.date))) })).filter(c => c.rows.length)
           .sort((a, b) => a.rows[0].date.localeCompare(b.rows[0].date));
         blocks.push({ ch: 'jt', title: sec.name, count: plural(sec.list.length, ['film', 'films']), note: JT_INTRO });
@@ -1322,13 +1333,14 @@ function onKey(e) {
   }
 }
 function fill() {
-  const r = P.view.list[P.i], ig = igOf(r.url);
+  const r = P.view.list[P.i], yt = ytOf(r.url), ig = yt || igOf(r.url), site = yt ? 'YouTube' : 'Instagram';
+  P.frame.classList.toggle('mr-yt', !!yt);
   P.name.textContent = r.client;
   P.nums.replaceChildren();
   for (const [v, label] of [[r.views, 'views']]) { const t = abbr(v); if (!t) continue; const s = el('div'); s.append(el('b', '', t), el('span', '', label)); P.nums.appendChild(s); }
   P.meta.textContent = [shortCap(r), ...tagsOf(r)].filter(Boolean).join(' \u00b7 ');
   P.count.textContent = `${P.i + 1} of ${P.view.list.length}`;
-  for (const a of [P.ig, P.ig2]) { if (ig) { a.href = ig.page; a.hidden = false; } else { a.removeAttribute('href'); a.hidden = true; } }
+  for (const a of [P.ig, P.ig2]) { a.textContent = `Open on ${site}`; if (ig) { a.href = ig.page; a.hidden = false; } else { a.removeAttribute('href'); a.hidden = true; } }
   P.frame.classList.remove('mr-on');
   P.frame.replaceChildren();
   const im = el('img'); im.alt = altOfReel(r); im.decoding = 'async';
@@ -1337,14 +1349,15 @@ function fill() {
   P.frame.appendChild(im);
   if (!ig) return;
   if (r.embed === false) {                   // Instagram refuses to embed this one: the poster itself links out
-    const go = el('a', 'mr-off'); go.setAttribute('aria-label', `Watch this ${r.client} ${kindOfReel(r)} on Instagram`); go.href = ig.page; go.target = '_blank'; go.rel = 'noopener noreferrer';
+    const go = el('a', 'mr-off'); go.setAttribute('aria-label', `Watch this ${r.client} ${kindOfReel(r)} on ${site}`); go.href = ig.page; go.target = '_blank'; go.rel = 'noopener noreferrer';
     P.frame.appendChild(go);
     return;
   }
   const f = el('iframe');
-  f.title = `${r.client} ${kindOfReel(r)} on Instagram`;
+  f.title = `${r.client} ${kindOfReel(r)} on ${site}`;
   f.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-presentation');
-  f.setAttribute('allow', 'encrypted-media; picture-in-picture; fullscreen');
+  f.setAttribute('allow', yt ? 'encrypted-media; picture-in-picture; fullscreen; accelerometer; gyroscope' : 'encrypted-media; picture-in-picture; fullscreen');
+  if (yt) f.allowFullscreen = true;
   f.referrerPolicy = 'strict-origin-when-cross-origin';
   f.addEventListener('load', () => P.frame.classList.add('mr-on'), { once: true });
   // the page's arrow cannot follow the pointer inside another site's frame, so it steps aside there
@@ -1431,7 +1444,7 @@ const DVC_WH = {
   '360x639': 'reels/DGf_fhCsnSp reels/DLcZ2zCoJHI reels/DV-VKzaDGOx reels/DVYSWzkDGi- reels/DFQojXaiMMN reels/DJgHqwuSGUn',
   '360x151': 'clips/C6QxOt0vQHN-a',
   '360x642': 'reels/DNF_sEUppj7',
-  '360x202': 'reels/DaMyjSItrPR reels/DVNnevUjJcK clips/DGyAXLdsjHc-a',
+  '360x202': 'reels/npVC06xaOng reels/DaMyjSItrPR reels/DVNnevUjJcK clips/DGyAXLdsjHc-a',
   '360x450': 'reels/DV5fiWLDEgR reels/DfYcvBDIAuz reels/Dfc5H7PxPFD'
 };
 const KNOWN_AR = new Map();
@@ -1478,7 +1491,7 @@ export async function mount(node, a) {
   VIEWS.set('viral', { slug: 'viral', name: 'Viral Reels', client: false, list: REELS.filter(r => r.in_viral).sort(byViews) });
   VIEWS.set('dvc', { slug: 'dvc', name: 'DVCs', noun: ['DVC', 'DVCs'], client: false, list: REELS.filter(r => r.in_dvc).sort(byViews) });
   VIEWS.set('documentaries', { slug: 'documentaries', name: 'Documentaries', noun: ['film', 'films'], client: false, list: REELS.filter(r => r.in_doc).sort(byViews) });
-  await probeRatios(REELS.filter(r => r.in_dvc || r.format === 'dvc'));
+  await probeRatios(REELS.filter(r => r.in_dvc || r.format === 'dvc' || ytOf(r.url)));
   await new Promise(r => setTimeout(r, 0));   // parsing the data and building the runs are two tasks, not one long one
   buildRuns();
   mounted = true;
