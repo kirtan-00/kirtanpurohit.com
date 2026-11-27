@@ -32,7 +32,6 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Kirtan Purohit, creative producer, creative developer and AI consultant in Ahmedabad">
 <meta name="twitter:description" content="Custom software and AI tools for businesses, plus reels, DVCs and documentaries for Gujarat Titans, Zepto and Palladium.">
-<!-- og:url and the image paths are relative until the domain is chosen. Scrapers (WhatsApp, LinkedIn, X) need absolute URLs: swap in https://<domain>/... then. -->
 <meta property="og:url" content="https://kirtanpurohit.com/">
 <link rel="canonical" href="https://kirtanpurohit.com/">
 <meta property="og:image" content="https://kirtanpurohit.com/og.jpg">
@@ -168,7 +167,7 @@ body.kp-in.kp-going #skipcue{opacity:0;transition-duration:.24s;transition-timin
 /* Close sits exactly where the trigger was, so the hand does not travel */
 .ct-close,.ct-close.ct-u{position:absolute;top:14px;right:22px;padding:12px 2px!important;font:800 20px/1 "Bricolage Grotesque",system-ui,sans-serif!important;color:var(--pink)!important}
 /* one left edge for everything; the email and rows sit at the top, the time statement is anchored to the bottom */
-.ct-body{display:flex;flex-direction:column;gap:clamp(36px,5.5vh,56px)}
+.ct-body{display:flex;flex-direction:column;gap:clamp(36px,5.5vh,56px);padding-top:clamp(24px,5vh,56px)}
 .ct-head{display:flex;align-items:baseline;gap:14px;margin-bottom:10px;font:500 16px/1.3 "Bricolage Grotesque",system-ui,sans-serif;color:var(--blue)}
 .ct-hint{display:grid;color:var(--pink);opacity:.55;transition:opacity .32s var(--arrive)}
 .ct-hint>span{grid-area:1/1;white-space:nowrap;transition:opacity .24s var(--arrive),transform .34s var(--arrive)}
@@ -186,9 +185,8 @@ span.ct-mail{color:rgba(201,216,247,.45)!important}
 @media (hover:hover){.ct-mailwrap:hover .ct-hint{opacity:1}.ct-mailwrap:hover button.ct-mail{transform:translate3d(0,-4px,0)}}
 .ct-mailwrap:focus-within .ct-hint{opacity:1}
 button.ct-mail:focus-visible{outline:0!important;transform:translate3d(0,-4px,0)}
-/* the channels: equal rows on thin rules, label on the left edge, handle on one column at the right */
-.ct-links{list-style:none;border-top:1px solid rgba(201,216,247,.2)}
-.ct-links li{border-bottom:1px solid rgba(201,216,247,.2)}
+/* the channels: equal rows, label on the left edge */
+.ct-links{list-style:none}
 .ct-row{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:clamp(76px,10vh,92px);color:var(--paper);text-decoration:none}
 .ct-l{position:relative;display:block;font:800 clamp(32px,2.9vw,44px)/1.1 "Bricolage Grotesque",system-ui,sans-serif;letter-spacing:-.01em;
   transition:transform .36s var(--arrive)}
@@ -396,8 +394,6 @@ html.has-cursor :is(input,textarea,select,[contenteditable="true"]){cursor:text!
 .kp-static li{margin:0 0 8px}
 .kp-static a{color:inherit;text-decoration-thickness:2px;text-underline-offset:3px}
 </style></noscript>
-<!-- Structured data. Placeholder: replace DOMAIN with the real domain before publishing (same as sitemap.xml). Do not publish as is.
-     Left out until Kirtan decides: worksFor, LinkedIn, GitHub. No totals here: the headline numbers are not settled. -->
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -448,7 +444,8 @@ html.has-cursor :is(input,textarea,select,[contenteditable="true"]){cursor:text!
     "AI consulting"
   ],
   "sameAs": [
-    "https://www.instagram.com/kirtanheypurohit/"
+    "https://www.instagram.com/kirtanheypurohit/",
+    "https://www.linkedin.com/in/kirtan-purohit/"
   ]
 }
 </script>
@@ -461,6 +458,18 @@ html.has-cursor :is(input,textarea,select,[contenteditable="true"]){cursor:text!
   "name": "Kirtan Purohit",
   "inLanguage": "en-IN",
   "author": { "@id": "https://kirtanpurohit.com/#kirtan" }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ProfilePage",
+  "@id": "https://kirtanpurohit.com/#profile",
+  "url": "https://kirtanpurohit.com/",
+  "name": "Kirtan Purohit",
+  "mainEntity": { "@id": "https://kirtanpurohit.com/#kirtan" },
+  "isPartOf": { "@id": "https://kirtanpurohit.com/#site" },
+  "dateModified": "2026-11-28"
 }
 </script>
 </head>
@@ -481,7 +490,7 @@ html.has-cursor :is(input,textarea,select,[contenteditable="true"]){cursor:text!
 /* Contact. One set of details, shared by all three versions. Fill these in and every version picks them up.
    whatsapp: the number with country code, digits only is fine ('919800000000'). instagram and linkedin: a handle or a full URL.
    Empty values show as a disabled row that says "to come"; nothing here is ever made up. */
-const CONTACT = { email: 'purohit.krick@gmail.com', whatsapp: '', instagram: 'kirtanheypurohit', linkedin: '' };
+const CONTACT = { email: 'purohit.krick@gmail.com', whatsapp: '', instagram: 'kirtanheypurohit', linkedin: 'https://www.linkedin.com/in/kirtan-purohit/' };
 
 (() => {
   const root = document.getElementById('contact');
@@ -556,7 +565,7 @@ const CONTACT = { email: 'purohit.krick@gmail.com', whatsapp: '', instagram: 'ki
   const row = (k, i) => {
     const v = val(k), st = ` style="--i:${i}"`;
     if (!v) return '';   /* an empty channel is simply not listed */
-    return `<li class="ct-in"${st}><a class="ct-row" href="${esc(HREF[k](v))}" target="_blank" rel="noopener"><span class="ct-l">${NAME[k]}</span><span class="ct-v">${esc(SHOW[k](v))}</span></a></li>`;
+    return `<li class="ct-in"${st}><a class="ct-row" href="${esc(HREF[k](v))}" target="_blank" rel="noopener"><span class="ct-l">${NAME[k]}</span></a></li>`;
   };
   /* Ahmedabad time and what it is there. Preview any moment with ?kpnow=2026-11-23T17:10 (read as Ahmedabad time) or
      window.__kpNow = a Date, a date string, or a function returning one */
@@ -1270,7 +1279,7 @@ dispatchEvent(new Event('kp:hero'));   /* the name is on screen: the rest of the
       </ul>
 
       <h2>Contact</h2>
-      <p>Email <a href="mailto:purohit.krick@gmail.com">purohit.krick@gmail.com</a> or Instagram <a href="https://www.instagram.com/kirtanheypurohit/">@kirtanheypurohit</a>.</p>
+      <p>Email <a href="mailto:purohit.krick@gmail.com">purohit.krick@gmail.com</a>, <a href="https://www.instagram.com/kirtanheypurohit/">Instagram</a> or <a href="https://www.linkedin.com/in/kirtan-purohit/">LinkedIn</a>.</p>
     </div>
   </section>
   <!-- clapper-footer.js fills this: the sign-off, a clapper visitors can clap -->
