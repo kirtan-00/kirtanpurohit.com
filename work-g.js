@@ -60,7 +60,7 @@ const TEXT_ONLY = new Set(['fourside-studios', 'palladium', 'dvc']);
 
 const INK = '#0c0d0f', PAPER = '#f1f2f0', BLUE = '#c9d8f7', PINK = '#f2a7b6', SKY = '#7d9bf0', COBALT = '#1c3bb0', NAVY = '#0f2545';
 /* the line beside the Software heading (swap freely) */
-const SOFTWARE_LINE = 'Every one of these started as a problem on a set or in an inbox.';
+const SOFTWARE_LINE = 'Every one of these projects started with a problem.';
 const WING = {
   software: { title: 'Software', sub: SOFTWARE_LINE, ground: BLUE, slot: SKY },
   media: { title: 'Media', sub: '', ground: PINK, slot: PAPER },
@@ -1255,8 +1255,7 @@ function buildListing() {
   ui.fbtn = FILTERS.map(([k, label]) => {
     const n = k === 'all' ? SW.length : SW.filter(p => p.category === k).length;
     const b = el('button', 'wkg-fb'); b.type = 'button'; b.dataset.cat = k;
-    b.append(document.createTextNode(label + ' '), el('small', '', String(n)));   // the space is for the read-out; the flex gap sets the look
-    b.setAttribute('aria-label', `${label}, ${n}`);
+    b.textContent = label;   // no count on a chip (owner, 27 Nov): the label alone
     b.addEventListener('click', () => setCat(k));
     if (k !== 'all' && !n) b.hidden = true;
     ui.filt.appendChild(b); return b;
