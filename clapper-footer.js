@@ -11,6 +11,7 @@ import { RoundedBoxGeometry } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/e
 const BASE = 0;   /* starts at zero at launch (Kirtan, 27 Nov); counts this device only until a shared counter exists */
 const KEY = 'kp-claps';
 const HINT_CLAPS = 3;   // the "press space" hint goes away after this many claps on this device
+const ABOUT = 'Kirtan Purohit. Creative producer, creative developer, product manager and AI consultant in Ahmedabad.';   // one quiet line at the foot of the board
 const EMAIL = '';       // fallback only: the address normally comes from CONTACT.email in index.html
 const F = document.getElementById('signwall');
 
@@ -54,6 +55,7 @@ if (F) {
 .cf-dot{position:absolute;width:8px;height:8px;border-radius:50%;background:${PINK};opacity:0;transition:opacity .2s;pointer-events:none}
 .cf-slate:focus-visible .cf-dot{opacity:1}
 .cf-mail{position:absolute;display:block;color:transparent;text-decoration:none;border-radius:3px;z-index:2;outline:none}
+.cf-about{position:absolute;margin:0;color:transparent;pointer-events:none;z-index:2;font-weight:500}
 .cf-mail::before{content:"";position:absolute;inset:-13px -6px}
 .cf-mail:focus-visible{box-shadow:0 0 0 2px ${PINK}}
 .cf-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}`;
@@ -70,9 +72,10 @@ if (F) {
     <p class="cf-sr"><span id="cf-sr-n">${fmt(count())}</span> ${SENTENCE}</p>
     <div class="cf-stage" aria-hidden="true"></div>
     <button class="cf-slate" id="cf-s" type="button" aria-label="Clap the clapper"><span class="cf-dot"></span></button>
-    ${email ? `<a class="cf-mail" id="cf-mail" href="mailto:${esc(email)}">${esc(email)}</a>` : ''}`;
+    ${email ? `<a class="cf-mail" id="cf-mail" href="mailto:${esc(email)}">${esc(email)}</a>` : ''}
+    <p class="cf-about" id="cf-about">${esc(ABOUT)}</p>`;
   const btn = document.getElementById('cf-s'), srN = document.getElementById('cf-sr-n');
-  const stage = F.querySelector('.cf-stage'), dot = F.querySelector('.cf-dot'), mailEl = document.getElementById('cf-mail');
+  const stage = F.querySelector('.cf-stage'), dot = F.querySelector('.cf-dot'), mailEl = document.getElementById('cf-mail'), aboutEl = document.getElementById('cf-about');
 
   /* ---------- layout, in CSS px of the footer (y = 0 is the footer's top edge) ---------- */
   const clamp = (a, v, b) => Math.max(a, Math.min(b, v));
@@ -112,12 +115,22 @@ if (F) {
      a hairline and the email at the bottom */
   function faceLayout(fw, fh, mobile, c) {
     const L = { mobile };
-    L.m = mobile ? 24 : clamp(40, fw * 0.045, 88);
+    L.m = mobile ? 18 : clamp(18, fw * 0.04, 64);
     /* on a phone the address is 16px and sits clear of the home-indicator strip (the safe area plus a thumb's margin),
        so a tap on it is not read as the swipe home. Desktop is unchanged */
     L.mailFont = 16;
-    L.mailBase = mobile ? fh - (L.m + 16 + safeBottom()) : fh - L.m;
+    L.mailBase = mobile ? fh - (24 + 16 + safeBottom()) : fh - L.m;
     L.rule = L.mailBase - L.mailFont * 2.2;
+    /* the about line: across from the email when the row has room for both, else wrapped above the email, under the hairline */
+    untracked(c); c.font = font(500, L.mailFont);
+    const mw = email ? c.measureText(email).width : 0, aw = c.measureText(ABOUT).width;
+    L.aboutLH = L.mailFont * 1.4;
+    if (!mobile && mw + aw + L.mailFont * 3 <= fw - L.m * 2) { L.aboutLines = [ABOUT]; L.aboutRow = true; L.aboutY = L.mailBase; }
+    else {
+      L.aboutLines = wrap(c, ABOUT, fw - L.m * 2); L.aboutRow = false;
+      L.aboutY = L.mailBase - L.mailFont * 2 - (L.aboutLines.length - 1) * L.aboutLH;
+      L.rule = L.aboutY - L.mailFont * 2.2;
+    }
     L.hintFont = mobile ? 15 : clamp(15, fw * 0.011, 18);
     const t = fmt(count());
     if (!mobile) {
@@ -185,6 +198,9 @@ if (F) {
       c.fillText(email, L.m, L.mailBase);
       L.mailW = c.measureText(email).width;
     }
+    c.font = font(500, L.mailFont); c.fillStyle = 'rgba(20,21,24,0.72)';
+    if (L.aboutRow) { c.textAlign = 'right'; c.fillText(L.aboutLines[0], fw - L.m, L.aboutY); c.textAlign = 'left'; }
+    else L.aboutLines.forEach((s, j) => c.fillText(s, L.m, L.aboutY + j * L.aboutLH));
   }
 
   /* the count: black, with a pink marker swipe under it. box is w x h, baseline at h*0.76 */
@@ -208,7 +224,7 @@ if (F) {
     const c = cv.getContext('2d');
     c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height); c.setTransform(k, 0, 0, k, 0, 0);
     const f = L.hintFont, y = h * 0.7;
-    c.font = font(500, f); c.fillStyle = 'rgba(20,21,24,0.55)'; c.textBaseline = 'alphabetic';
+    c.font = font(500, f); c.fillStyle = 'rgba(20,21,24,0.72)'; c.textBaseline = 'alphabetic';
     if (touch) { c.fillText(HINT, 1, y); return; }
     let x = 1; c.fillText('Press ', x, y); x += c.measureText('Press ').width;
     const kw = c.measureText('space').width + f * 0.9, kh = f * 1.45;
@@ -262,7 +278,7 @@ if (F) {
   }
   function placeDom() {
     if (!L) return;
-    dot.style.left = (L.m - 20) + 'px';
+    dot.style.left = Math.max(2, L.m - 20) + 'px';
     dot.style.top = Math.round(A.yBody + L.base - L.countFont * 0.36) + 'px';
     if (mailEl && L.mailW) {
       mailEl.style.left = (L.m - 3) + 'px';
@@ -270,6 +286,12 @@ if (F) {
       mailEl.style.width = (L.mailW + 6) + 'px';
       mailEl.style.height = (L.mailFont * 1.35) + 'px';
       mailEl.style.fontSize = L.mailFont + 'px';
+    }
+    if (aboutEl && L.aboutLines) {
+      aboutEl.style.left = L.m + 'px'; aboutEl.style.right = L.m + 'px';
+      aboutEl.style.top = (A.yBody + L.aboutY - L.mailFont * 1.02) + 'px';
+      aboutEl.style.font = `500 ${L.mailFont}px/${L.aboutLH}px ${FAM}`;
+      aboutEl.style.textAlign = L.aboutRow ? 'right' : 'left';
     }
   }
   measure();

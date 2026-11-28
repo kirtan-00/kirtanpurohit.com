@@ -229,7 +229,7 @@ html.wkg-lock,html.wkg-lock body{overflow:hidden!important}
    opens a sheet of every project, its name read out as each is hovered; a click goes straight there */
 .wkg-page{--bkc:${NAVY};--bki:${PAPER};--bkh:${PINK};--bkhi:${NAVY}}
 .wkg-page.wkg-dark{--bkc:${PAPER};--bki:${NAVY}}
-.wkg-bk{position:absolute;left:var(--gut);top:16px;z-index:4;display:flex;align-items:flex-start;gap:8px}
+.wkg-bk{position:absolute;left:var(--gut);top:13px;z-index:4;display:flex;align-items:flex-start;gap:8px}
 .wkg-back,.wkg-allb{position:relative;opacity:0;padding:0!important;border-radius:999px;-webkit-tap-highlight-color:transparent}
 .wkg-bm{position:relative;display:flex;align-items:center;gap:10px;height:46px;padding:0 22px 0 18px;border-radius:999px;background:var(--bkc);color:var(--bki);overflow:hidden;transition:background-color .35s ${SPRING},color .35s ${SPRING}}
 .wkg-bi{flex:0 0 auto;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;transition:transform .45s ${SPRING},opacity .3s}
@@ -343,7 +343,7 @@ html.wkg-lock,html.wkg-lock body{overflow:hidden!important}
 .wkg-links a{position:relative;display:inline-block;padding:6px 0;font:500 clamp(18px,1.4vw,22px)/1.2 ${FF};letter-spacing:-.015em;text-decoration:none;color:${INK}}
 .wkg-links a::after{content:"";position:absolute;left:0;right:0;bottom:2px;height:1.5px;background:currentColor;transform-origin:left;transition:transform .5s ${ARRIVE}}
 @media (hover:hover){.wkg-links a:hover{color:${COBALT}}.wkg-links a:hover::after{transform:scaleX(.35)}}
-.wkg-h2{margin:0 0 clamp(18px,3vh,32px);font:500 clamp(28px,2.4vw,44px)/1 ${FF};letter-spacing:-.045em;padding-right:.1em}
+.wkg-h2{margin:0 0 clamp(18px,3vh,32px);font:500 clamp(28px,2.4vw,44px)/1 ${FF};letter-spacing:-.045em;padding-right:.1em;padding-bottom:.22em}
 .wkg-cols{column-width:24em;column-gap:clamp(28px,3vw,56px);column-fill:auto}
 .wkg-cols p{margin:0 0 .9em;font:400 clamp(17px,1.25vw,20px)/1.55 ${FF};text-wrap:pretty;break-inside:avoid-column}
 .wkg-cols p:last-child{margin-bottom:0}
@@ -422,7 +422,7 @@ html.wkg-lock,html.wkg-lock body{overflow:hidden!important}
 .wkg-gd .wkg-cmpq,.wkg-gd .wkg-bd{color:${BLUE}}.wkg-gd .wkg-bs{color:${PAPER}}
 .wkg-bcs{width:clamp(300px,24vw,440px)}.wkg-bcs>.wkg-lab{margin:0 0 18px}
 .wkg-sg{padding:0 0 clamp(18px,2.6vh,28px)}
-.wkg-sgl{display:block;font:500 14px/1.3 ${FF};letter-spacing:.01em;color:rgba(12,13,15,.6);margin:0 0 10px}
+.wkg-sgl{display:block;font:500 14px/1.3 ${FF};letter-spacing:.01em;color:rgba(12,13,15,.76);margin:0 0 10px}
 .wkg-chips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
 .wkg-chip{display:inline-flex;align-items:center;gap:8px;padding:8px 14px 8px 12px;border-radius:999px;background:rgba(255,255,255,.55);box-shadow:inset 0 0 0 1px rgba(12,13,15,.1);font:500 15px/1.2 ${FF};letter-spacing:-.01em;color:${INK};white-space:nowrap}
 .wkg-chip i{flex:none;width:16px;height:16px;background:currentColor;-webkit-mask:center/contain no-repeat;mask:center/contain no-repeat}
@@ -548,7 +548,7 @@ html.wkg-lock,html.wkg-lock body{overflow:hidden!important}
   .wkg-next{flex-direction:column;align-items:flex-start;justify-content:flex-end;width:calc(100vw - 18px);gap:24px}
   .wkg-nx{width:100%}.wkg-ncue{margin-top:20px}
   .wkg-nm{height:auto;width:100%;margin-left:0}.wkg-nm.wkg-v{width:62%}
-  .wkg-bk{top:12px;left:max(12px,env(safe-area-inset-left))}
+  .wkg-bk{top:14px;left:max(12px,env(safe-area-inset-left))}
   .wkg-bm{height:44px}
   .wkg-hero.wkg-hfr{grid-template-columns:minmax(0,1fr);align-content:center;row-gap:24px;padding:var(--top) 18px var(--bot)}
   .wkg-hfr .wkg-hm{justify-self:stretch;width:100%;max-height:46vh;max-height:46dvh}   /* dvh: on a phone vh is the tall screen, with Safari's bars out it overflows the visible one */
@@ -1205,7 +1205,7 @@ function brandCylinder(host) {
     });
   }
   addEventListener('resize', speed);
-  ready = nearWork.then(() => fetch(BASE + 'media/reels.json')).then(x => (x.ok ? x.json() : [])).catch(() => []).then(d => { items = gather(d).filter(it => it.logo); build(); });   // logos only: a client without a logo file is left out, never written as text
+  ready = nearWork.then(() => reelsJSON()).then(d => { items = gather(d).filter(it => it.logo); build(); });   // logos only: a client without a logo file is left out, never written as text
   return {
     active(v) {
       host.classList.toggle('wkg-lgon', v); if (!v) return;
@@ -1272,6 +1272,8 @@ function buildListing() {
   ROOT.appendChild(w);
 }
 /* a wing's count: the cobalt number on its word, and in its name for a screen reader */
+let reelsJ = null;
+function reelsJSON() { return (reelsJ ||= fetch(BASE + 'media/reels.json').then(r => (r.ok ? r.json() : [])).catch(() => [])); }
 function setCount(t, n) {
   const ok = Number.isFinite(n) && n > 0, b = ui.words && ui.words.find(x => x.dataset.tab === t);
   ui.counts[t].textContent = ok ? String(n) : '';
@@ -1282,7 +1284,7 @@ function setCount(t, n) {
    index reaches (a category, or a client folder still in his cut, the same clients the logo strip keeps) */
 function mediaFilms() {
   const k = (n) => { const x = String(n || '').toLowerCase().replace(/\(.*?\)/g, '').replace(/[^a-z0-9]/g, ''); return CY_SAME[x] || x; };
-  return fetch(BASE + 'media/reels.json').then(r => (r.ok ? r.json() : [])).catch(() => []).then(d => {
+  return reelsJSON().then(d => {
     const R = (Array.isArray(d) ? d : []).filter(r => r && typeof r.id === 'string' && r.id !== 'DGC1_GpMidX' && !r.count_only && r.hidden !== true);
     const ids = new Set(R.map(r => r.id));
     return R.filter(r => r.type !== 'Image' && !(r.same_as && ids.has(r.same_as))
@@ -1637,7 +1639,7 @@ function heroOf(p) {
     } else if (THUMBABLE.test(p.hero)) {
       // the full size picture, once it is decoded, over the 1280 one the card zoomed in with
       const hi = el('img', 'wkg-hi2'); hi.alt = ''; hi.decoding = 'async'; hi.loading = 'eager';
-      hero._hi = () => { hi.src = src(p.hero); (hi.decode ? hi.decode() : Promise.resolve()).then(() => hi.classList.add('wkg-ld'), () => {}); };
+      hero._hi = () => { if (innerWidth * (devicePixelRatio || 1) <= 1280) return; hi.src = src(p.hero); (hi.decode ? hi.decode() : Promise.resolve()).then(() => hi.classList.add('wkg-ld'), () => {}); };
       hmi.appendChild(hi);
     }
   }
