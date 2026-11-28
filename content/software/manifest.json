@@ -3,7 +3,7 @@
   "id": "spectra",
   "name": "Spectra Museum",
   "wing": "software",
-  "one_line": "The website for Spectra, India's first multi-sensory museum in Ahmedabad. You don't scroll a page, you walk through all eight rooms.",
+  "one_line": "The website for Spectra, India's first multi-sensory museum in Ahmedabad. The landing page walks you through all eight rooms.",
   "facts": [
    {
     "label": "Kind",
@@ -54,7 +54,7 @@
   "id": "sorted",
   "name": "sorted",
   "wing": "software",
-  "one_line": "Sorts a whole shoot on your laptop. 3,677 photos off one camera, nothing uploaded anywhere. Offline, on purpose.",
+  "one_line": "Sorts a whole shoot on your laptop. 3,677 photos off one camera, nothing uploaded anywhere.",
   "facts": [
    {
     "label": "Kind",
@@ -104,7 +104,7 @@
   "id": "sparks",
   "name": "Sparks",
   "wing": "software",
-  "one_line": "A free browser app for DOPs and gaffers to plan the lighting on a photo of the location, with the numbers to back it up.",
+  "one_line": "A free browser app for DOPs and gaffers to plan the lighting on a photo of the location and get the stops and the amps.",
   "facts": [
    {
     "label": "Kind",
@@ -129,8 +129,7 @@
   ],
   "writeup": [
    "You upload a photo of the location and Sparks estimates the depth on your device. Then you place real light fixtures in the scene.",
-   "It gives you the numbers: the light level at the subject, each light's ratio to the key in stops, whether a fixture can reach that from where it stands, and the total amps for the truck list. It runs fully on your device, with no upload and no account, and it is free.",
-   "This was an experimental build."
+   "It gives you the numbers: the light level at the subject, each light's ratio to the key in stops, whether a fixture can reach that from where it stands, and the total amps for the truck list. No upload, no account."
   ],
   "link": "https://kirtan-00.github.io/sparks/",
   "logo": "software/sparks/logo.png",
@@ -156,7 +155,7 @@
    },
    {
     "label": "Role",
-    "value": "Designed and built it, end to end."
+    "value": "Designed and built it."
    },
    {
     "label": "Runs",
@@ -237,7 +236,7 @@
    }
   ],
   "writeup": [
-   "Deepdive Marketing picks apart ads, brands and the money behind them, for 150K+ marketers, founders and operators on Instagram. Nobody sits at a desk making those posts. One server does, every single day.",
+   "Deepdive Marketing picks apart ads, brands and the money behind them, for 150K+ marketers, founders and operators on Instagram. Nobody sits at a desk making those posts. One server does.",
    "At 11:30 every morning the blog fires up. It finds the story, writes the teardown and puts it live. That post kicks off LinkedIn: at 6:30 pm the page drops a teaser with its own designed card, in one of four looks on rotation so the feed never repeats itself. Instagram runs on its own track, cutting reels overnight and posting them on schedule.",
    "I set the rules and I check in. The machine does the rest, and it has never once asked for a day off."
   ],
@@ -270,7 +269,7 @@
    {
     "name": "Blog",
     "link": "https://thedeepdivemarketing.com/",
-    "one_line": "One long read a day on why an ad worked. It writes itself, publishes itself, then tells LinkedIn about it.",
+    "one_line": "One long read a day on why an ad worked. Then LinkedIn gets the teaser at 6:30 pm.",
     "gallery": [
      "software/deepdive-blog/blog-01.jpg",
      "software/deepdive-blog/blog-02.jpg",
@@ -428,7 +427,7 @@
   ],
   "writeup": [
    "Shivasva Lifespace is a real-estate developer, and this is their website. The design came from the client. My part was everything that makes it run: the backend, the database, the admin CMS, the email forwarding, and the deployment.",
-   "The CMS means the client edits their own projects without calling me. Enquiries from the contact form are forwarded to the client's email and logged in a Google Sheet. Since launch I have also made a long run of content updates. It has been live since November 2026."
+   "The CMS means the client edits their own projects without calling me. Enquiries from the contact form are forwarded to the client's email and logged in a Google Sheet. Since launch I have also made the content updates. It has been live since November 2026."
   ],
   "link": "https://shivasva.co",
   "logo": null,
@@ -590,8 +589,7 @@
   ],
   "writeup": [
    "Page 22 is a residential tower by Reneev, 22 floors. The game lets you build it: a crane swings each floor in, you tap to drop it, and you try to get all 22 up.",
-   "Every floor is cut from the real architectural render, so the tower you finish is the actual building. One rule from the start: you never watch the client's building collapse. A bad drop drains a stability meter instead, and the tower just sways.",
-   "This was an experimental build."
+   "Every floor is cut from the real architectural render, so the tower you finish is the actual building. One rule from the start: you never watch the client's building collapse. A bad drop drains a stability meter instead, and the tower just sways."
   ],
   "link": "https://kirtan-00.github.io/reneev-tower/",
   "logo": "software/page-22/logo.png",
@@ -648,7 +646,7 @@
   "id": "fitkit",
   "name": "Fitkit Pro",
   "wing": "software",
-  "one_line": "A wrist band I already owned, bent into the app I actually wanted. Built for two: me and my girlfriend.",
+  "one_line": "A wrist band I already owned, bent into the app I wanted. Built for two: me and my girlfriend.",
   "facts": [
    {
     "label": "Kind",
@@ -669,7 +667,7 @@
   ],
   "writeup": [
    "I had a fitness band and an app that forgot me between conversations. So I took the hardware and shaped the software around it.",
-   "Fitkit pulls the band's heart, sleep and movement data every morning, works out readiness, strain and sleep need, and keeps a coach that remembers what happened last week. Two people use it, each in their own walled-off copy."
+   "Fitkit pulls the band's heart, sleep and movement data every morning, works out readiness, strain and sleep need, and keeps a coach that remembers what happened last week."
   ],
   "link": null,
   "logo": null,
@@ -701,11 +699,10 @@
    },
    {
     "label": "Role",
-    "value": "Built it for them, start to finish."
+    "value": "Built it."
    }
   ],
   "writeup": [
-   "Fourside Studios needed their billing and accounts in one place, built around how they actually work. So I built it for them.",
    "It generates their bills and keeps their accounts. It's their internal tool, so it stays sealed: you can read about it, you can't open it."
   ],
   "link": null,

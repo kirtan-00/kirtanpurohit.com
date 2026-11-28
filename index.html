@@ -182,7 +182,7 @@ body.kp-in.kp-going #skipcue{opacity:0;transition-duration:.24s;transition-timin
 /* one left edge for everything; the email and rows sit at the top, the time statement is anchored to the bottom */
 .ct-body{display:flex;flex-direction:column;gap:clamp(36px,5.5vh,56px);padding-top:clamp(24px,5vh,56px)}
 .ct-head{display:flex;align-items:baseline;gap:14px;margin-bottom:10px;font:500 16px/1.3 "Bricolage Grotesque",system-ui,sans-serif;color:var(--blue)}
-.ct-hint{display:grid;color:var(--pink);opacity:.55;transition:opacity .32s var(--arrive)}
+.ct-hint{display:grid;color:var(--pink);opacity:.78;transition:opacity .32s var(--arrive)}
 .ct-hint>span{grid-area:1/1;white-space:nowrap;transition:opacity .24s var(--arrive),transform .34s var(--arrive)}
 .ct-hint .b{opacity:0;transform:translate3d(0,.5em,0)}
 .ct-tp{display:none}@media (hover:none){.ct-ck{display:none}.ct-tp{display:inline}}
@@ -617,7 +617,7 @@ const CONTACT = { email: 'purohit.krick@gmail.com', whatsapp: '', instagram: 'ki
     /* sun, chai or tonight's real moon, from contact-symbols.js. The old symbols stay as the fallback */
     const mo = window.KP_SYMBOL ? window.KP_SYMBOL(d, h, +p.minute) : null;
     const sym = k => mo ? `<span class="ct-ic ct-mo-${mo.motion}" role="img" aria-label="${esc(mo.label)}" data-tip="${esc(mo.label)}"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${mo.svg}</svg></span>` : icon(k);
-    if (p.weekday === 'Sun') return `<span>It's <span class="tw">${t}${sym('sun')}</span> on a Sunday in Ahmedabad.</span> <span class="m">Sunday mode.</span> <span class="m">I might reply even faster on Sundays.</span>`;
+    if (p.weekday === 'Sun') return `<span>It's <span class="tw">${t}${sym('sun')}</span> on a Sunday in Ahmedabad.</span> <span class="m">I might reply even faster on Sundays.</span>`;
     const m = h === 10 ? 'workout' : h === 17 ? 'chai' : h >= 8 && h < 22 ? 'day' : 'night';
     return `<span>It's <span class="tw">${t}${sym(m)}</span> in Ahmedabad.</span>${mo ? `<span class="ct-note">${esc(mo.line)}</span>` : ''}`;
   }
@@ -1286,7 +1286,7 @@ dispatchEvent(new Event('kp:hero'));   /* the name is on screen: the rest of the
       <ul>
         <li>Creative producer: reels, digital video commercials and documentaries for brands.</li>
         <li>Creative developer: websites you can walk through, and custom software for businesses and film crews.</li>
-        <li>AI developer: AI tools and automation that run on their own.</li>
+        <li>AI developer: AI tools and automation, like the engine behind Deepdive.</li>
         <li>AI consultant for businesses: working out where AI tools fit a business, then building them.</li>
         <li>Product manager: takes a product from idea to launch, and keeps it running.</li>
       </ul>

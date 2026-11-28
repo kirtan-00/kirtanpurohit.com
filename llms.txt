@@ -5,7 +5,7 @@
 ## What he does
 - Creative producer: reels, digital video commercials and documentaries for brands.
 - Creative developer: websites you can walk through, and custom software for businesses and film crews.
-- AI developer: AI tools and automation that run on their own.
+- AI developer: AI tools and automation, like the engine behind Deepdive.
 - AI consultant for businesses, also described as an AI tech enabler for business: working out where AI tools fit a business, then building them.
 - Product manager: takes a product from idea to launch, and keeps it running.
 
@@ -20,7 +20,7 @@
 - Zepto: monthly reels. Concepts, shoot, edit, client communication.
 - Palladium: festive films, including a Christmas CGI film for Palladium Mumbai.
 - Digital video commercials for Shivalik, Kaavyaratna, ABH Developers and Sahaj Group.
-- Crav Social: a page he ran end to end.
+- Crav Social: a page he ran alone.
 
 ## Software
 - [sorted](https://sortedframes.com/): Mac app that sorts a whole photo shoot offline.
@@ -39,12 +39,12 @@
 - [CravAche](https://kirtanpurohit.com/work/cravache/): CravAche: a pixel survival game about running an Indian ad agency. Briefs pile up, clients change their minds, and your staff need sleep. By Kirtan Purohit.
 - [Shelter Property Expo 2026](https://kirtanpurohit.com/work/credai-nashik/): The website for CREDAI Nashik's Shelter Property Expo 2026, with a ground plan you can explore stall by stall. Front-end build by Kirtan Purohit.
 - [Deepdive Marketing](https://kirtanpurohit.com/work/deepdive/): Deepdive Marketing: 150K+ people follow a marketing page that runs itself. I didn't hire a team for it. I wrote one. By Kirtan Purohit, Ahmedabad.
-- [Fitkit Pro](https://kirtanpurohit.com/work/fitkit/): Fitkit Pro: a wrist band I already owned, bent into the app I actually wanted. Built for two: me and my girlfriend. By Kirtan Purohit, Ahmedabad.
+- [Fitkit Pro](https://kirtanpurohit.com/work/fitkit/): Fitkit Pro: a wrist band I already owned, bent into the app I wanted. Built for two: me and my girlfriend. By Kirtan Purohit, Ahmedabad.
 - [Retain+](https://kirtanpurohit.com/work/retain-plus/): Retain+: an internal tool I built for CrayWingz that tells every account manager, each Monday, where their client stands on the retainer. By Kirtan Purohit.
 - [Shivasva Lifespace](https://kirtanpurohit.com/work/shivasva/): Shivasva Lifespace: a real-estate developer's website. Kirtan Purohit built what runs it: the backend, the database, the CMS and the enquiry emails.
-- [sorted](https://kirtanpurohit.com/work/sorted/): sorted: sorts a whole shoot on your laptop. Nothing uploaded anywhere. Offline, on purpose. By Kirtan Purohit, creative producer and developer in Ahmedabad.
-- [Sparks](https://kirtanpurohit.com/work/sparks/): Sparks: a free browser app for DOPs and gaffers to plan the lighting on a photo of the location, with the numbers to back it up. By Kirtan Purohit, Ahmedabad.
-- [Spectra Museum](https://kirtanpurohit.com/work/spectra/): Spectra Museum: the website for Spectra, a multi-sensory museum in Ahmedabad. You don't scroll a page, you walk through all eight rooms. By Kirtan Purohit.
+- [sorted](https://kirtanpurohit.com/work/sorted/): sorted: sorts a whole shoot on your laptop. Nothing uploaded anywhere. By Kirtan Purohit, creative producer and developer in Ahmedabad.
+- [Sparks](https://kirtanpurohit.com/work/sparks/): Sparks: a free browser app for DOPs and gaffers to plan the lighting on a photo of the location and get the stops and the amps. By Kirtan Purohit, Ahmedabad.
+- [Spectra Museum](https://kirtanpurohit.com/work/spectra/): Spectra Museum: the website for Spectra, a multi-sensory museum in Ahmedabad. The landing page walks you through all eight rooms. By Kirtan Purohit.
 - [The Sportified](https://kirtanpurohit.com/work/sportified/): The Sportified: a World Cup that posted itself. Fixtures in at midnight, posts and reels out by breakfast, nobody at the desk. By Kirtan Purohit, Ahmedabad.
 - [Vibe Raas LED](https://kirtanpurohit.com/work/vibe-raas-led/): Vibe Raas LED: one laptop, three LED walls, eight visuals that dance to the mixer. Works with no internet. By Kirtan Purohit, Ahmedabad.
 - [Vibe Raas Tickets](https://kirtanpurohit.com/work/vibe-raas-tickets/): Vibe Raas Tickets: sellers type a sale into Telegram and get a QR pass back. At the pickup points, any phone scans it. 675 passes sold, 449 handed over.

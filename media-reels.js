@@ -902,7 +902,7 @@ function card(r, view, sec, tag) {
    playlist and the section key rides in the hash: #media/gujarat-titans/<id>/<section> */
 const JT_CITIES = [['Surendranagar', 'Tangaliya weaving'], ['Morbi', 'Tile factories'], ['Amreli', 'Lok gayak'], ['Ahmedabad'], ['Anand', 'Amul']];
 const JT_TYPES = [['documentary', 'Documentary'], ['city_video', 'City video'], ['vox_pop', 'Vox pop']];
-const JT_INTRO = 'Junior Titans went to 5 cities in 1 month, 2 days in each: Surendranagar, Morbi, Amreli, Ahmedabad and Anand. Every city got a vox pop and a city video to hype the event, and four got a documentary. I was the producer and the iPhone shooter, ran production with Ohm, and gave the concepts for the city videos. With us: 1 drone operator and 3 videographers.';
+const JT_INTRO = 'Junior Titans went to 5 cities in 1 month, 2 days in each: Surendranagar, Morbi, Amreli, Ahmedabad and Anand. Every city got a vox pop and a city video to hype the event, and four got a documentary. I was the producer and the iPhone shooter, ran production with Ohm, and gave the concepts for the city videos.';
 /* the reels that feature the players and the coach: tagged gt_section 'cricketers' in the data; gt_unconfirmed holds one back until Kirtan confirms it */
 const isPeople = (r) => r.gt_section === 'cricketers' && r.gt_unconfirmed !== true;
 function gtSections(byViews) {
