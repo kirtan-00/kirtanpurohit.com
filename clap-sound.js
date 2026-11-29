@@ -134,6 +134,12 @@ function cleanup(v) {
   try { v.out.disconnect(); } catch (e) { /* ignore */ }
 }
 
+// Build the context and its buffers off the touch path (idle time, no gesture). It starts suspended; the first real gesture
+// only calls resume(), which is cheap and is the part iOS wants inside a user gesture.
+export function warm() {
+  try { getCtx(); } catch (e) { /* no audio, no problem */ }
+}
+
 export function unlock() {
   try {
     const c = getCtx();

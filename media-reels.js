@@ -15,6 +15,7 @@ const INK = '#0c0d0f', PAPER = '#f1f2f0', BLUE = '#c9d8f7', PINK = '#f2a7b6', SK
 const FF = '"Schibsted Grotesk",system-ui,sans-serif';
 const ARRIVE = 'cubic-bezier(.16,1,.3,1)';
 const RM = matchMedia('(prefers-reduced-motion: reduce)');
+const INSIDE = new URLSearchParams(location.search).get('inside');   // ?inside=h keeps the sideways run on a phone
 /* a phone the way work-g.js sees one (its PHQ): narrow, or a phone on its side (short and coarse). LQ is only the second */
 const PHQ = '(max-width:760px),(pointer:coarse) and (max-height:500px)';
 const LQ = '(pointer:coarse) and (max-height:500px)';
@@ -509,6 +510,72 @@ html.lenis.lenis-smooth .mr-pl iframe,.mr-pl iframe{pointer-events:auto}
   .mr *,.mr-pl,.mr-pl *{transition:none!important}
   .mr-card:hover .mr-po img{transform:none}
 }
+/* ---------- the phone's vertical page (.wkg-pv): reels in a swipe row or a two column grid, the chart whole ---------- */
+.mr-lrow{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;overscroll-behavior-x:contain;touch-action:pan-x pan-y;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:0 calc(-1 * var(--gut,18px));padding:0 var(--gut,18px);grid-column:1/-1}
+.mr-lrow::-webkit-scrollbar{display:none}
+@keyframes mr-fin{from{opacity:0;transform:translate3d(0,14px,0)}}
+@media ${PHQ}{
+  .wkg-page.wkg-pv.mr-run{--hh:max(240px,calc(100dvh - var(--top) - var(--bot) - 150px))}
+  .wkg-page.wkg-pv.mr-run .wkg-hero.wkg-hfr{height:auto;min-height:max(100dvh,calc(var(--top) + var(--hh) + 150px + var(--bot)));padding:0}
+  .wkg-pv .mr-crew{display:none}
+}
+@media ${LQ}{
+  /* a phone on its side: the opening film beside its title and numbers, not stacked */
+  .wkg-page.wkg-pv.mr-run .wkg-hero.wkg-hfr{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:1fr auto;grid-template-areas:"m c" "m l";column-gap:28px;align-content:stretch;width:100%!important;height:auto;min-height:100dvh;padding:var(--top) var(--gut) var(--bot)}
+  .wkg-page.wkg-pv.mr-run .wkg-hfr .wkg-hm,.wkg-page.wkg-pv.mr-run .wkg-hfr .wkg-hm.mr-hland{grid-area:m;position:relative;left:auto;top:auto;right:auto;width:auto;height:max(200px,calc(100dvh - var(--top) - var(--bot)));aspect-ratio:9/16}
+  .wkg-page.wkg-pv.mr-run .wkg-hfr .wkg-hm.mr-hland{height:auto;width:min(56vw,calc(100dvh * var(--har,1.78)));aspect-ratio:var(--har,1.78)}
+  .wkg-page.wkg-pv.mr-run .wkg-hfr .wkg-hcap{grid-area:c;position:static;align-self:end}
+  .wkg-page.wkg-pv.mr-run .wkg-hfr .mr-hlab,.wkg-page.wkg-pv.mr-run .wkg-hfr .mr-hlab.mr-hlw{grid-area:l;position:static;width:auto;height:auto}
+}
+@media ${PHQ}{
+  .wkg-page.wkg-pv .mr-gp,.wkg-page.wkg-pv .mr-vxp{width:100%!important;max-width:none!important;padding:44px var(--gut) 0;overflow:visible!important;justify-content:flex-start}
+  .wkg-pv .mr-vxh{font-size:clamp(44px,13vw,64px);max-width:100%;width:auto}
+  .wkg-pv .mr-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;height:auto;margin-left:0;align-items:start}
+  .wkg-pv .mr-g[data-dense]{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .wkg-pv .mr-col{display:contents}
+  .wkg-pv .mr-lrow .mr-col{display:block;flex:0 0 72%;scroll-snap-align:start;scroll-margin-left:var(--gut,18px);width:auto;height:auto;content-visibility:visible}
+  .wkg-pv .mr-gt.mr-hit{display:block;min-width:0}
+  .wkg-pv .mr-g>.mr-lrow~*,.wkg-pv .mr-g>.mr-col{min-width:0}
+  .wkg-pv .mr-sL,.wkg-pv .mr-sW{grid-column:1/-1}
+  .wkg-pv .mr-sL{width:min(100%,calc(70dvh * .5625));justify-self:center}
+  .wkg-pv .mr-lrow .mr-sL{width:100%}
+  .wkg-pv .mr-gv .mr-sL.mr-lead{width:100%;justify-self:stretch;margin-bottom:12px}
+  .wkg-pv .mr-gv .mr-sW.mr-lead{margin-bottom:12px}
+  .wkg-pv .mr-gv .mr-cL .mr-gt{grid-row:auto}   /* the desktop column rule would stack both leads in one cell */
+  .wkg-pv .mr-gv .mr-gt.mr-sW{width:100%!important}
+  .wkg-pv .mr-gv .mr-lead .mr-tlb b{font-size:28px;letter-spacing:-.03em}
+  .wkg-pv .mr-gv .mr-lead .mr-tlb b small{font-size:16px}
+  .wkg-pv .mr-more{display:flex;width:max-content;max-width:100%;align-items:center;justify-content:center;min-height:52px;margin:24px auto 8px;padding:0 28px;border:1.5px solid ${INK};border-radius:999px;background:transparent;color:${INK};font:600 16px/1 ${FF};cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .wkg-pv .mr-more:active{background:${INK};color:${PAPER}}
+  .wkg-pv .mr-more:focus-visible{outline:3px solid ${COBALT};outline-offset:3px}
+  @media (prefers-reduced-motion:no-preference){.wkg-pv .mr-fin>.mr-gt{animation:mr-fin .5s ${ARRIVE} both}}
+  .wkg-pv .mr-tm{display:block;flex:none;width:100%;aspect-ratio:9/16;height:auto}
+  .wkg-pv .mr-sW .mr-tm{aspect-ratio:var(--tar,1.7778)}
+  .wkg-pv .mr-gv .mr-sL.mr-lead .mr-tm{aspect-ratio:4/5}   /* the lead is cropped to 4:5 so it is big, not a whole screen */
+  .wkg-pv .mr-tlb{height:auto;min-height:30px;padding:8px 0 4px;flex-wrap:wrap;justify-content:flex-start;gap:2px 8px;overflow:visible;white-space:normal}
+  .wkg-pv .mr-tm img,.wkg-pv .mr-tm video{position:absolute;inset:0}
+  .wkg-pv .mr-lrow .mr-tlb{flex-direction:column;align-items:flex-start;gap:2px}
+  /* the route and the chapters read as plain blocks */
+  .wkg-pv .wkg-pn.mr-route,.wkg-page.wkg-pv .mr-route{width:100%!important;overflow:visible!important}
+  .wkg-pv .mr-route>.wkg-pi{height:auto;overflow:visible}
+  .wkg-page.wkg-pv .mr-chd,.wkg-page.wkg-pv .mr-chd.mr-long{width:100%!important;max-width:none!important;overflow:visible}
+  .wkg-pv .mr-chd .wkg-chl{width:100%;min-width:0}
+  .wkg-pv .mr-chd .wkg-chl h3{white-space:normal}
+  .wkg-pv .mr-chd .wkg-chl p{width:auto;max-width:100%}
+  /* the views chart: every bar at once, across the screen; the pick and its buttons sit under it */
+  .wkg-page.wkg-pv .mr-tlp{width:100%!important;overflow:visible!important;padding-right:var(--gut);justify-content:flex-start!important}
+  .wkg-pv .mr-tlp .wkg-pi{width:100%!important}
+  .wkg-pv .mr-bars{width:100%;height:clamp(150px,24dvh,220px);touch-action:pan-y}
+  .wkg-pv .mr-mo{flex:var(--n,1) 1 0;min-width:0}.wkg-pv .mr-mo+.mr-mo{margin-left:2px}
+  .wkg-pv .mr-bar{flex:1 1 0;width:auto;min-width:0}
+  .wkg-pv .mr-bar i{left:15%;width:70%;margin-left:0;min-width:2px}
+  .wkg-pv .mr-ticks span{left:var(--tp,0)!important}
+  .wkg-pv .mr-tlp .mr-tread{display:none}
+  .wkg-pv .mr-tlp .mr-bar.mr-now i{background:${COBALT};box-shadow:none}
+  .wkg-pv .mr-tch{display:block;position:static;height:auto;pointer-events:auto}
+  .wkg-pv .mr-tctl{position:static;width:100%;margin-top:18px;opacity:1;visibility:visible;pointer-events:auto;transition:none}
+}
+
 `;
 
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
@@ -1092,10 +1159,45 @@ function widePlan(rows, phone, heroN, flat) {
 }
 function sizedGrid(view, rows, sec, heroN, onPlan, flat) {
   const s = el('section', 'wkg-pn mr-gp' + (flat ? ' mr-vxg' : '')), g = el('div', 'mr-g');
-  g._fill = (phone) => {
+  let more = null;
+  /* a client on the phone's vertical page: one or two big leads, then a plain two column grid of the first six, the rest behind one button */
+  const fillPv = (plan) => {
+    const all = []; plan.forEach(c => c.items.forEach(x => all.push({ x, w: c.t === 'W', big: c.t === 'L' })));
+    // one lead, or two when the section has two big films and the small ones then pair up (no lone tile at the end of the grid)
+    const bigs = all.filter(f => f.big), smalls = (n) => all.length - n - all.filter(f => f.w).length;
+    const nl = 1, leads = bigs.length ? bigs.slice(0, nl) : all.slice(0, 1);
+    const rest = [], held = []; let sN = 0;   // a landscape film waits one slot when it would leave a hole beside a lone small one
+    all.filter(f => !leads.includes(f)).forEach(f => {
+      if (f.w) { if (sN % 2) held.push(f); else rest.push(f); }
+      else { rest.push(f); sN++; if (sN % 2 === 0 && held.length) rest.push(...held.splice(0)); }
+    });
+    rest.push(...held);
+    const colOf = (f, lead) => {
+      const size = f.w ? 'W' : lead ? 'L' : 'S', col = el('div', `mr-col mr-c${size}`), t = gridTile(view, f.x.r, sec, size, f.x.tag);
+      if (f.w) t.style.setProperty('--tar', arOf(f.x.r).toFixed(3));
+      if (lead) t.classList.add('mr-lead');
+      col.appendChild(t); return col;
+    };
+    const first = rest.slice(0, 6), hidden = rest.slice(6);   // hidden films are not built at all: no poster, no video, until asked for
+    g.replaceChildren(...leads.map(f => colOf(f, true)), ...first.map(f => colOf(f, false)));
+    g.removeAttribute('data-dense'); g.style.setProperty('--lead', 0);
+    if (!hidden.length) return;
+    more = el('button', 'mr-more', `Show all ${all.length} films`); more.type = 'button';
+    more.addEventListener('click', () => {
+      const cols = hidden.map(f => colOf(f, false)); cols.forEach(c => c.classList.add('mr-fin'));
+      g.append(...cols); more.remove(); more = null;
+      cols[0].firstChild.focus({ preventScroll: true });
+      if (api.runs.relayout) api.runs.relayout();
+    });
+    s.appendChild(more);
+  };
+  g._fill = (phone, pv) => {
     const plan = widePlan(rows, phone, heroN, flat);
     if (onPlan) onPlan(plan);
-    g.replaceChildren(...plan.map(c => {
+    if (more) { more.remove(); more = null; }
+    g.classList.toggle('mr-gv', !!(pv && view.client));
+    if (pv && view.client) { fillPv(plan); return; }
+    const cols = plan.map(c => {
       const col = el('div', `mr-col mr-c${c.t}`);
       const tile = (x, size) => gridTile(view, x.r, sec, size, x.tag);
       if (c.t === 'W') { if (c.items.length === 1) col.classList.add('mr-cW1'); col.style.setProperty('--ar', Math.max(...c.items.map(x => arOf(x.r))).toFixed(3)); c.items.forEach(x => { const t = tile(x, 'W'); t.style.setProperty('--tar', arOf(x.r).toFixed(3)); col.appendChild(t); }); }
@@ -1103,7 +1205,12 @@ function sizedGrid(view, rows, sec, heroN, onPlan, flat) {
       else if (c.t === 'S') c.items.forEach(x => col.appendChild(tile(x, 'S')));
       else { const m = tile(c.items[0], 'M'), a = tile(c.items[1], 'S'), b = tile(c.items[2], 'S'); if (c.top) col.append(m, a, b); else col.append(a, b, m); }
       return col;
-    }));
+    });
+    // the phone's vertical page: the big films lead in one swipe row (a peek of the next one), the small ones follow in a two column grid
+    let ln = 0; if (pv) while (ln < plan.length && plan[ln].t === 'L') ln++;
+    if (pv && ln > 1) { const row = el('div', 'mr-lrow'); row.append(...cols.slice(0, ln)); g.replaceChildren(row, ...cols.slice(ln)); }
+    else g.replaceChildren(...cols);
+    g.toggleAttribute('data-dense', plan.reduce((n, c) => n + (c.t === 'S' ? c.items.length : 0), 0) > 12);   // many small films: three to a row on a phone
     let lead = 0; for (const c of plan) { if (c.t !== 'L') break; lead++; }
     g.style.setProperty('--lead', !phone && plan.some(c => c.t !== 'L' && c.t !== 'W') ? lead : 0);
   };
@@ -1122,7 +1229,8 @@ function graphPanel(rows, bigIds) {
   const say = ({ r }) => { for (const n of [read, cread]) n.replaceChildren(el('b', '', `${abbr(r.views) || 0} views`), document.createTextNode(dayOf(r.date))); };
   // phones: the bar under the chart (see .mr-tctl). It is in play only while it sits in a pinned run's scroller
   const hold = el('div', 'mr-tch'), ctl = el('div', 'mr-tctl'); ctl.setAttribute('role', 'group'); ctl.setAttribute('aria-label', 'Views chart');
-  const picking = () => hold.isConnected && hold.parentNode.classList.contains('wkg-pin') && PHONEQ.matches;
+  const pvOn = () => PHONEQ.matches && INSIDE !== 'h';   // the phone's vertical page: the chart shows once, whole, with its controls under it
+  const picking = () => hold.isConnected && PHONEQ.matches && (pvOn() || hold.parentNode.classList.contains('wkg-pin'));
   const marks = [], barEls = []; let cur = 0;
   const bars = el('div', 'mr-bars'), ticks = el('div', 'mr-ticks'); ticks.setAttribute('aria-hidden', 'true');
   const peak = rows.reduce((a, x) => ((Number(x.r.views) || 0) > (Number(a.r.views) || 0) ? x : a));
@@ -1132,8 +1240,8 @@ function graphPanel(rows, bigIds) {
     const { r, sec } = row, key = r.date.slice(0, 7);
     if (key !== moKey) {
       if (mo) x += 6;
-      mo = el('div', 'mr-mo'); bars.appendChild(mo); moKey = key;
-      if (x - lastTick >= 76) { const t = el('span', '', when(r.date)); t.style.left = x + 'px'; ticks.appendChild(t); lastTick = x; }
+      mo = el('div', 'mr-mo'); mo._n = 0; bars.appendChild(mo); moKey = key;
+      if (x - lastTick >= 76) { const t = el('span', '', when(r.date)); t.style.left = x + 'px'; t.style.setProperty('--tp', (i / rows.length * 100).toFixed(2) + '%'); ticks.appendChild(t); lastTick = x; }
     }
     const b = el('button', 'mr-bar' + (bigIds.has(r.id) ? ' mr-big' : '')); b.type = 'button'; b.style.setProperty('--i', i++);
     const bar = el('i'); bar.style.setProperty('--h', `${((Math.log10(Number(r.views) || 1) - lo) / (hi - lo || 1)) * 100}%`); b.appendChild(bar);
@@ -1145,19 +1253,26 @@ function graphPanel(rows, bigIds) {
     b.addEventListener('blur', () => { if (lit) { lit.classList.remove('mr-hl'); lit = null; } });
     const at = marks.length; marks.push(mark); barEls.push(b);
     b.addEventListener('click', () => { if (api.runs.dragged) return; mark(); if (picking()) { cur = at; return; } const n = hitFor(r.id, sec && sec.key); if (lit) { lit.classList.remove('mr-hl'); lit = null; } api.runs.jump(n); });
-    mo.appendChild(b); x += bw;
+    mo.appendChild(b); mo._n++; mo.style.setProperty('--n', mo._n); x += bw;
   });
   say(peak); cur = rows.indexOf(peak);
-  const step = (d) => { cur = (cur + d + rows.length) % rows.length; marks[cur](); api.runs.reveal(barEls[cur]); };
+  const step = (d) => { cur = (cur + d + rows.length) % rows.length; marks[cur](); if (!pvOn()) api.runs.reveal(barEls[cur]); };
   const btn = (text, label, fn) => { const b = el('button', 'mr-tcb', text); b.type = 'button'; b.setAttribute('aria-label', label); b.addEventListener('click', fn); return b; };
   const go = btn('Show video', 'Go to the picked video', () => { const row = rows[cur], n = hitFor(row.r.id, row.sec && row.sec.key); if (lit) { lit.classList.remove('mr-hl'); lit = null; } if (n) api.runs.jump(n); });
   go.classList.add('mr-tcg');
   ctl.append(cread, btn('Previous', 'Previous video in the chart', () => step(-1)), go, btn('Next', 'Next video in the chart', () => step(1)));
   hold.appendChild(ctl);
+  // a finger on the chart picks the nearest bar and slides along it; up and down still scrolls the page (touch-action pan-y)
+  const pickAt = (e) => { if (!pvOn()) return; let best = 0, bd = 1e9; barEls.forEach((b, k) => { const r = b.getBoundingClientRect(), d = Math.abs(r.left + r.width / 2 - e.clientX); if (d < bd) { bd = d; best = k; } }); if (best !== cur || !bars.querySelector('.mr-now')) { cur = best; marks[cur](); } };
+  let pdown = false; bars.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') return; pdown = true; pickAt(e); }); bars.addEventListener('pointermove', (e) => { if (pdown) pickAt(e); });
+  const pend = () => { pdown = false; }; bars.addEventListener('pointerup', pend); bars.addEventListener('pointercancel', pend);
+  // the month labels that would touch are left out (phone width)
+  const prune = () => { if (!pvOn() || !ticks.isConnected) return; let edge = -1e9; const lim = ticks.getBoundingClientRect().right; ticks.querySelectorAll('span').forEach(t => { t.style.visibility = ''; const r = t.getBoundingClientRect(); if (!r.width) return; if (r.left < edge + 10 || r.right > lim + 1) t.style.visibility = 'hidden'; else edge = r.right; }); };
+  if (window.ResizeObserver) new ResizeObserver(prune).observe(bars);
   if ('IntersectionObserver' in window) {
     // shown while the chart crosses the middle of the screen; placed under the month labels, wherever the screen puts them
     const io = new IntersectionObserver((es) => {
-      const e = es[es.length - 1], sc = s.closest('.wkg-sc'); if (!sc) return;
+      const e = es[es.length - 1], sc = s.closest('.wkg-sc'); if (!sc || pvOn()) return;
       if (hold.parentNode !== sc) sc.insertBefore(hold, sc.firstChild);
       const on = e.isIntersecting && picking();
       if (on) { if (!bars.querySelector('.mr-now')) barEls[cur].classList.add('mr-now'); requestAnimationFrame(place); }
@@ -1167,7 +1282,7 @@ function graphPanel(rows, bigIds) {
     io.observe(s); charts.add({ s, io, hold, place });
   }
   box.style.width = Math.max(x, innerWidth <= 760 ? innerWidth - 36 : 320) + 'px';
-  box.append(read, bars, ticks); s.appendChild(box);
+  box.append(read, bars, ticks); if (pvOn()) box.appendChild(hold); s.appendChild(box);
   return s;
 }
 /* Junior Titans as a road trip: the stops in the order their films were posted, each holding its films */
@@ -1271,7 +1386,7 @@ function buildRuns() {
         line: [countText(all), count && `${count} views`].filter(Boolean).join(', '),
         mark: () => markOf(slug), sheet: (done) => catSheet(slug, done),
         blocks, grid, crew, sib, heroCount, nextWord: i < CLIENTS.length - 1 ? 'Next client' : 'Next',
-        timeline: isClient && dated.length >= 20 ? () => graphPanel(dated, bigIds) : null,
+        timeline: isClient && dated.length >= 20 ? () => graphPanel(dated, bigIds) : null,   // the phone's vertical page takes it out of the page again (work-g layoutPage)
         heroDeco: (hm) => {
           const hit = el('span', 'mr-hit'); hit.tabIndex = 0; hit.setAttribute('role', 'link'); hit.dataset.id = heroReel.id;
           const sec = view.sections && view.sections.find(x => x.key !== 'vox-pops' && x.list.includes(heroReel)); if (sec) hit.dataset.sec = sec.key;

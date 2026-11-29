@@ -29,7 +29,13 @@ if (F) {
      unlock() runs once, on the first pointerdown or keydown anywhere on the page. */
   let snd = null, wantUnlock = false;
   const doUnlock = () => { try { snd && snd.unlock && snd.unlock(); } catch (e) {} };
-  import('./clap-sound.js').then((m) => { snd = m; if (wantUnlock) doUnlock(); }).catch(() => {});
+  /* the context is built at idle, never on the first touch (that cost 250 to 450 ms of freeze on the first swipe of a page). It sits
+     suspended; the first pointerdown or keydown still calls unlock(), which is only resume() by then: iOS wants that inside the gesture. */
+  import('./clap-sound.js').then((m) => {
+    snd = m; if (wantUnlock) doUnlock();
+    const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 1500));
+    idle(() => { try { snd.warm && snd.warm(); } catch (e) {} }, { timeout: 5000 });
+  }).catch(() => {});
   const firstGesture = () => {
     if (wantUnlock) return; wantUnlock = true; doUnlock();
     removeEventListener('pointerdown', firstGesture); removeEventListener('keydown', firstGesture);

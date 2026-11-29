@@ -44,10 +44,16 @@
 - [Shivasva Lifespace](https://kirtanpurohit.com/work/shivasva/): Shivasva Lifespace: a real-estate developer's website. Kirtan Purohit built what runs it: the backend, the database, the CMS and the enquiry emails.
 - [sorted](https://kirtanpurohit.com/work/sorted/): sorted: sorts a whole shoot on your laptop. Nothing uploaded anywhere. By Kirtan Purohit, creative producer and developer in Ahmedabad.
 - [Sparks](https://kirtanpurohit.com/work/sparks/): Sparks: a free browser app for DOPs and gaffers to plan the lighting on a photo of the location and get the stops and the amps. By Kirtan Purohit, Ahmedabad.
-- [Spectra Museum](https://kirtanpurohit.com/work/spectra/): Spectra Museum: the website for Spectra, a multi-sensory museum in Ahmedabad. The landing page walks you through all eight rooms. By Kirtan Purohit.
+- [Spectra Museum](https://kirtanpurohit.com/work/spectra/): Spectra Museum: the website for Spectra, a multi-sensory museum in Ahmedabad. The landing page walks you through all eight rooms. By Kirtan Purohit, Ahmedabad.
 - [The Sportified](https://kirtanpurohit.com/work/sportified/): The Sportified: a World Cup that posted itself. Fixtures in at midnight, posts and reels out by breakfast, nobody at the desk. By Kirtan Purohit, Ahmedabad.
 - [Vibe Raas LED](https://kirtanpurohit.com/work/vibe-raas-led/): Vibe Raas LED: one laptop, three LED walls, eight visuals that dance to the mixer. Works with no internet. By Kirtan Purohit, Ahmedabad.
 - [Vibe Raas Tickets](https://kirtanpurohit.com/work/vibe-raas-tickets/): Vibe Raas Tickets: sellers type a sale into Telegram and get a QR pass back. At the pickup points, any phone scans it. 675 passes sold, 449 handed over.
+
+## Services
+- [AI consulting, product and software development](https://kirtanpurohit.com/services/): What does Kirtan Purohit offer, and where can I see the work? AI consulting, AI product management and custom software, with proof on his own project pages.
+- [AI consultant for businesses](https://kirtanpurohit.com/services/ai-consultant/): Who is an AI consultant for businesses in Ahmedabad, and what has he built with AI? His own AI tools are the proof, and no outside client results are claimed.
+- [AI product manager and product developer](https://kirtanpurohit.com/services/ai-product-manager/): Who takes a product from problem to shipped, working with AI tools, in Ahmedabad? Kirtan Purohit, with the products he shipped as proof.
+- [Custom software, apps and bots](https://kirtanpurohit.com/services/software-development/): Who builds custom software, apps and bots for a business in Ahmedabad? Kirtan Purohit, with a ticket bot, a retainer tracker and a CMS backend as proof.
 
 ## Contact
 - Email: purohit.krick@gmail.com

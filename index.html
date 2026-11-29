@@ -1197,7 +1197,11 @@ let last = now(), t0 = now(), frames = 0, settled = false, dirty = true, drawnSm
 
 /* the loop parks once the wall has dissolved and wakes when the page scrolls back up to it */
 let parked = false;
+/* a project page covers the wall: while one is open the loop is parked (a project opened by a direct link would otherwise draw a full-screen frame every frame behind it) and wakes when the page closes */
+const lockCls = () => document.documentElement.classList.contains('wkg-lock');
+new MutationObserver(() => { if (!lockCls() && parked) { parked = false; last = now(); dirty = true; requestAnimationFrame(step); } }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 function step() {
+  if (lockCls()) { parked = true; return; }
   const t = now(), dt = Math.min(1 / 30, t - last); last = t;
   const s = scrollY / H;
   if (sm === null) sm = s;

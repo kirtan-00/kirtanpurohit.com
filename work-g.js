@@ -47,7 +47,9 @@ const RM = matchMedia('(prefers-reduced-motion: reduce)');
 /* ?inside=v: the project page as one vertical run instead of the horizontal one (same entry, back and content) */
 /* ?draft=1 shows the placeholders (000, number to come); the public site never does */
 const DRAFT = new URLSearchParams(location.search).get('draft') === '1';
-const VMODE = new URLSearchParams(location.search).get('inside') === 'v';
+const INSIDE = new URLSearchParams(location.search).get('inside');
+const VMODE = INSIDE === 'v';
+const FORCE_H = INSIDE === 'h';   // ?inside=h keeps the sideways run on a phone, for comparison
 const SPRING = 'cubic-bezier(.2,.8,.2,1)';
 const HOVER = matchMedia('(hover: hover) and (pointer: fine)');
 /* a phone, upright or on its side: a landscape phone is wider than 760 but short and coarse, and gets the phone layout and
@@ -55,6 +57,8 @@ const HOVER = matchMedia('(hover: hover) and (pointer: fine)');
 const PHQ = '(max-width:760px),(pointer:coarse) and (max-height:500px)';
 const PHONEQ = matchMedia(PHQ);
 const isPhone = () => PHONEQ.matches;
+/* phones (PHQ) get the vertical page, a plain native scroll; desktop keeps the sideways run. ?inside=v forces vertical, ?inside=h forces sideways */
+const wantV = () => VMODE || (isPhone() && !FORCE_H);
 const HIDE = new Set(['gujarat-titans']);
 const TEXT_ONLY = new Set(['fourside-studios', 'palladium', 'dvc']);
 
@@ -268,7 +272,7 @@ html.wkg-lock,html.wkg-lock body{overflow:hidden!important}
   .wkg-th{width:auto}.wkg-thn{display:block}
   .wkg-shr{font-size:19px}
 }
-.wkg-prog{position:absolute;left:var(--gut);right:var(--gut);bottom:clamp(26px,4vh,40px);z-index:3;height:2px;background:rgba(12,13,15,.16);pointer-events:none;opacity:0;transition:background-color .5s}
+.wkg-prog{position:absolute;left:var(--gut);right:var(--gut);bottom:calc(clamp(26px,4vh,40px) + env(safe-area-inset-bottom,0px));z-index:3;height:2px;background:rgba(12,13,15,.16);pointer-events:none;opacity:0;transition:background-color .5s}
 .wkg-prog i{position:absolute;inset:0;background:${INK};transform:scaleX(0);transform-origin:0 50%;transition:background-color .5s}
 .wkg-page.wkg-dark .wkg-prog{background:rgba(241,242,240,.3)}.wkg-page.wkg-dark .wkg-prog i{background:${PAPER}}
 
@@ -328,7 +332,8 @@ html.wkg-lock,html.wkg-lock body{overflow:hidden!important}
 
 /* text panels */
 .wkg-intro{width:clamp(560px,52vw,980px)}
-.wkg-lede{margin:0;max-width:22ch;font:500 clamp(30px,3.1vw,56px)/1.06 ${FF};letter-spacing:-.04em;text-wrap:pretty}
+.wkg-lede{margin:0;max-width:22ch;font:500 clamp(30px,3.1vw,56px)/1.06 ${FF};letter-spacing:-.04em;text-wrap:balance}
+.wkg-lede.wkg-lesson{text-wrap:pretty}
 .wkg-info{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px var(--cg);margin:clamp(28px,5vh,56px) 0 0;padding-top:20px;border-top:1px solid rgba(12,13,15,.2)}
 .wkg-info>div{min-width:0}
 .wkg-pi>.wkg-info:first-child{margin-top:0}
@@ -391,7 +396,7 @@ html.wkg-lock,html.wkg-lock body{overflow:hidden!important}
 .wkg-sdate b{font:500 clamp(34px,2.6vw,48px)/1 ${FF};letter-spacing:-.04em;font-variant-numeric:tabular-nums}
 .wkg-sdate span{font:500 15px/1.2 ${FF};color:rgba(12,13,15,.62)}
 .wkg-sdate span:only-child{font-size:clamp(20px,1.5vw,26px);color:inherit;letter-spacing:-.02em}
-.wkg-stxt{margin:0;max-width:30ch;font:400 clamp(17px,1.2vw,20px)/1.42 ${FF};letter-spacing:-.006em;text-wrap:pretty}
+.wkg-stxt{margin:0;max-width:30ch;font:400 clamp(17px,1.2vw,20px)/1.42 ${FF};letter-spacing:-.006em;text-wrap:balance}
 .wkg-fx .wkg-stops::before{transform:scaleX(0);transition:transform 2.4s cubic-bezier(.22,.8,.24,1)}
 .wkg-fx .wkg-in .wkg-stops::before,.wkg-fx .wkg-in.wkg-railp .wkg-stops::before{transform:none}
 .wkg-fx .wkg-dot{transform:scale(0);transition:transform .5s cubic-bezier(.2,1.7,.4,1) calc(.15s + var(--i) * .12s)}
@@ -501,7 +506,7 @@ html.wkg-lock,html.wkg-lock body{overflow:hidden!important}
   .wkg-fb{font-size:17px!important}
   .wkg-list{grid-template-columns:minmax(0,1fr);row-gap:52px}
   .wkg-cap h3{font-size:30px}
-  .wkg-page{--top:76px;--bot:64px;--pgap:max(18px,env(safe-area-inset-left))}   /* a landscape notch takes its inset (PHONE-AUDIT #17b) */
+  .wkg-page{--top:76px;--bot:calc(64px + env(safe-area-inset-bottom,0px));--pgap:max(18px,env(safe-area-inset-left))}   /* a landscape notch takes its inset (PHONE-AUDIT #17b) */
   /* Back, Projects and Contact float over the moving run: a scrim of the ground under them, once the run is past the
      hero, so text travelling up never shows through the pills (PHONE-AUDIT #2) */
   .wkg-page:not(.wkg-vm)::after{content:"";position:absolute;left:0;right:0;top:0;height:calc(var(--top) - 2px);z-index:2;pointer-events:none;background:linear-gradient(var(--wkg-gnow,transparent) 64%,transparent);opacity:0;transition:opacity .35s}
@@ -646,6 +651,62 @@ html.wkg-lock,html.wkg-lock body{overflow:hidden!important}
 .wkg-hero:not(.wkg-txt):not(.wkg-hfr) .wkg-gol{grid-column:1/-1}
 @media ${PHQ}{.wkg-gm{height:50px}.wkg-go,.wkg-links a.wkg-go{display:block}.wkg-gm{width:100%;justify-content:center}.wkg-gf{left:50%}.wkg-lbs{flex-direction:column;align-items:stretch}}
 @media (prefers-reduced-motion:reduce){.wkg-mi>img,.wkg-nm>img{transition:none}.wkg-cap h3,.wkg-cap h3::before{transition:none}}
+/* ---------- the phone's vertical page (.wkg-pv, set by layoutPage on a phone): a plain native scroll, one idea a screen ---------- */
+.wkg-rv{opacity:0;transform:translate3d(0,16px,0)}
+.wkg-rvin{opacity:1;transform:none;transition:opacity .4s ease-out var(--rd,0s),transform .4s ease-out var(--rd,0s)}
+@media ${PHQ}{
+  .wkg-page.wkg-pv .wkg-sc.wkg-native{overflow-x:hidden;overflow-y:auto;overscroll-behavior:none;touch-action:pan-x pan-y;scrollbar-width:none;-webkit-overflow-scrolling:touch}   /* sideways stays allowed: a child cannot re-enable what an ancestor turns off, and the reel rows swipe sideways */
+  .wkg-pv .wkg-sc::-webkit-scrollbar{display:none}
+  .wkg-pv .wkg-track,.wkg-pv .wkg-fr,.wkg-pv .wkg-fm,.wkg-pv .wkg-hm,.wkg-pv .wkg-hmi,.wkg-pv .wkg-nm,.wkg-pv .wkg-blr,.wkg-pv .wkg-bg i+i,.wkg-pv .wkg-mi{will-change:auto}
+  .wkg-pv .wkg-track{overflow-x:clip}
+  /* Back, Projects and Contact never sit over text, and nothing runs under the progress line: a scrim of the ground at each end */
+  .wkg-page.wkg-pv::after{content:"";position:absolute;left:0;right:0;top:0;height:calc(var(--top) - 2px);z-index:2;pointer-events:none;background:linear-gradient(var(--wkg-gnow,transparent) 64%,transparent);opacity:0;transition:opacity .35s}
+  .wkg-page.wkg-pv::before{content:"";position:absolute;left:0;right:0;bottom:0;height:calc(var(--bot) + 8px);z-index:2;pointer-events:none;background:linear-gradient(to top,var(--wkg-gnow,transparent) 62%,transparent);opacity:0;transition:opacity .35s}
+  .wkg-page.wkg-pv.wkg-scr::after{opacity:1}
+  .wkg-page.wkg-pv::before{opacity:1}   /* the bottom scrim is always there: it carries the progress line, and a tall opener never runs under it */
+  /* panels: one block, air between them, the gutter either side */
+  .wkg-page.wkg-pv .wkg-pn{padding:56px var(--gut) 0}
+  .wkg-page.wkg-pv .wkg-hero{padding:0}
+  .wkg-page.wkg-pv .wkg-media{padding-top:16px}
+  .wkg-page.wkg-pv .wkg-pn:not(.wkg-media):not(.wkg-hero)+.wkg-media{padding-top:40px}
+  .wkg-page.wkg-pv .wkg-media.wkg-hs{padding-top:16px}
+  /* the opener: text at its size, the picture takes what is left (fitHero sets its width), never under Back or the line */
+  .wkg-page.wkg-pv .wkg-hero.wkg-hfr{display:grid;grid-template-columns:minmax(0,1fr);align-content:center;row-gap:22px;height:auto;min-height:100vh;min-height:100dvh;padding:var(--top) var(--gut) var(--bot)}
+  .wkg-pv .wkg-hfr .wkg-hm{justify-self:start;width:100%;height:auto;max-height:none;min-height:0;aspect-ratio:var(--ar,1.6)}
+  .wkg-page.wkg-pv .wkg-hero.wkg-txt{display:flex;height:auto;min-height:100vh;min-height:100dvh;padding:var(--top) var(--gut) var(--bot)}
+  .wkg-page.wkg-pv .wkg-hero+.wkg-pn{padding-top:32px}
+  .wkg-pv .wkg-fm,.wkg-vm.wkg-sw.wkg-pv .wkg-fm{left:0;top:0;width:100%;height:100%}
+  .wkg-pv .wkg-media>.wkg-fr{margin-inline:auto;max-width:100%}
+  .wkg-pv .wkg-cap2{font-size:14px}
+  .wkg-pv .wkg-btag{font-size:13px}
+  /* text: a block of copy is broken by its own sub-blocks and by air; labels and body sit above the floors */
+  .wkg-pv .wkg-cols p{font-size:17px;line-height:1.5;margin-bottom:1.1em}
+  .wkg-pv .wkg-tl li{font-size:16px}
+  .wkg-pv .wkg-links a{min-height:44px;display:inline-flex;align-items:center}
+  .wkg-pv .wkg-facts,.wkg-pv .wkg-bts .wkg-facts,.wkg-pv .wkg-bts .wkg-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px var(--cg)}
+  .wkg-pv .wkg-credits dl{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .wkg-pv .wkg-fact:not(.wkg-num){grid-column:1/-1}
+  .wkg-pv .wkg-tl{grid-template-columns:minmax(0,1fr)}.wkg-pv .wkg-its{grid-template-columns:minmax(0,1fr)}
+  .wkg-pv .wkg-fact.wkg-num b,.wkg-pv .wkg-stat b{font-size:44px}
+  .wkg-pv .wkg-chips{gap:8px}
+  /* the wipes and the pictures take the full width */
+  .wkg-pv .wkg-cmp>.wkg-pi,.wkg-pv .wkg-bas{display:flex;flex-direction:column;gap:28px}
+  .wkg-pv .wkg-ba,.wkg-pv .wkg-bav{width:100%;max-width:100%}
+  .wkg-pv .wkg-bts>.wkg-pi{display:flex;flex-direction:column;gap:40px}
+  .wkg-pv .wkg-bts .wkg-bcol{flex:none;width:100%}
+  /* the end: the next project is a card to tap, there is no pull */
+  .wkg-page.wkg-pv .wkg-next{width:100%;min-height:0;margin:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:20px;padding:56px var(--gut) calc(var(--bot) + 16px)}
+  .wkg-pv .wkg-ncue{display:none}
+  .wkg-pv .wkg-nx{width:100%}
+  .wkg-pv .wkg-nt{font-size:clamp(44px,13vw,64px)}
+  .wkg-pv .wkg-nm,.wkg-pv .wkg-nm.wkg-v{width:100%;height:auto;margin:0;aspect-ratio:16/10;transform:none!important}
+  .wkg-pv .wkg-nm.wkg-v{width:62%;aspect-ratio:4/5}
+  /* only transform and opacity move on a phone: no clip, mask, filter or backdrop animation */
+  .wkg-pv .wkg-fx .mr-col:not(.mr-rv) .mr-tm,.wkg-fx.wkg-pv .mr-col:not(.mr-rv) .mr-tm{clip-path:none}
+  .wkg-fx.wkg-pv .mr-col .mr-tm{transition:none}
+  .wkg-fx.wkg-pv .mr-col:not(.mr-rv) .mr-tlb{opacity:1}
+}
+
 `;
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -986,6 +1047,8 @@ const RUN_API = {
   resume() { if (curPage) watchMedia(curPage); },
   reveal(n) { if (curPage && curPage.contains(n)) revealIn(curPage, n); },
   jump(n) { if (curPage && n && curPage.contains(n)) jumpTo(curPage, n); },
+  /* a phone's page grew in place (a client's "Show all films"): measure again, the reader stays exactly where they are */
+  relayout() { const page = curPage; if (!page || !page._pv || !page._live) return; const y = page._sc.scrollTop; layoutPage(page); page._sc.scrollTop = y; page._hx.s = -1; page._dirty = true; },
 };
 function showReels() {
   if (!ui.mr) ui.mr = el('div', 'mr');
@@ -2020,7 +2083,7 @@ function compareOf(p) {
     return fig;
   });
   // the first time the row comes into view, each wipe sweeps once so it reads as something to play with
-  if (!RM.matches && 'IntersectionObserver' in window) {
+  if (!RM.matches && !isPhone() && 'IntersectionObserver' in window) {
     const io = new IntersectionObserver((en) => { en.forEach(x => { if (!x.isIntersecting) return; io.unobserve(x.target); const f = x.target, o = { v: 88 }; gsap.to(o, { v: 50, duration: 1.5, ease: 'power3.inOut', delay: 0.25 + (s._ba.indexOf(f) * 0.15), onStart: () => f._set(88), onUpdate: () => f._set(o.v) }); }); }, { threshold: 0.5 });
     s._ba.forEach(f => io.observe(f));
   }
@@ -2090,7 +2153,7 @@ function wirePage(page) {
 /* a closed page lets go of everything that could keep it (and its hundreds of listeners) alive */
 function dropPage(page) {
   if (!page || page._dropped) return; page._dropped = true; page._live = false;
-  page._io && page._io.disconnect(); page._io = null;
+  page._io && page._io.disconnect(); page._io = null; page._rio && page._rio.disconnect(); page._rio = null;
   page._ro && page._ro.disconnect(); page._ro = null;
   page._back && page._back._off && page._back._off();
   page.querySelectorAll('video').forEach(v => { try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) {} });
@@ -2111,7 +2174,7 @@ function buildPage(p) {
   if (isFramed(p)) page.classList.add('wkg-hfrp');
   if (p.wing === 'software') page.classList.add('wkg-sw');   // screenshots: show every edge (logos sit in the corners)
   if (isText(p)) { page.classList.add('wkg-tx'); paint(page, p); if (isDark(schemeOf(p).pc)) page.classList.add('wkg-gd'); }
-  if (VMODE) { page.classList.add('wkg-vm'); page._v = true; }
+  if (wantV()) { page.classList.add('wkg-vm'); page._v = true; }
   if (!RM.matches) page.classList.add('wkg-fx');
   const bg = el('div', 'wkg-bg'); bg.append(el('i'), el('i'));
   const sc = el('div', 'wkg-sc'), track = el('div', 'wkg-track');
@@ -2119,7 +2182,13 @@ function buildPage(p) {
   track.appendChild(hero);
   // the hero's line breaks follow its column: split again whenever the lede's width changes (fonts, the picture's ratio)
   const ld = hero.querySelector('.wkg-hlede');
-  if (ld && window.ResizeObserver) { page._ro = new ResizeObserver(([e]) => { const w = e.contentRect.width; if (w && ld._lines && Math.abs(w - (ld._sw || 0)) > 1) splitLines([ld], !ld._shown && page.classList.contains('wkg-fx')); }); page._ro.observe(ld); }
+  if (ld && window.ResizeObserver) {
+    page._ro = new ResizeObserver((es) => { for (const e of es) {
+      if (e.target === ld) { const w = e.contentRect.width; if (w && ld._lines && Math.abs(w - (ld._sw || 0)) > 1) splitLines([ld], !ld._shown && page.classList.contains('wkg-fx')); }
+      else if (page._pv) fitHero(page);   // the opener's text changed height (fonts, the line splitting): the picture takes what is left
+    } });
+    page._ro.observe(ld); const hc = hero.querySelector('.wkg-hcap'); if (hc) page._ro.observe(hc);
+  }
   track.appendChild(introOf(p));
   if (p._run) return finishRun(p, page, bg, sc, track, hero);
   const bf = briefOf(p); if (bf) track.appendChild(bf);
@@ -2311,8 +2380,18 @@ const CLIP0 = 'inset(100% 0% 0% 0% round 14px)', CLIP1 = 'inset(0% 0% 0% 0% roun
 function layoutPage(page) {
   // a page laid out before the web fonts land measures the fallback font, so stacked panels can overflow once the real font arrives: lay it out again then
   if (document.fonts && document.fonts.status !== 'loaded' && !page._fontWait) { page._fontWait = true; document.fonts.ready.then(() => { page._fontWait = false; if (page.isConnected) { layoutPage(page); page._dirty = true; } }); }
-  const hx = page._hx, track = page._track, sc = page._sc, V = !!page._v;
+  const hx = page._hx, track = page._track, sc = page._sc;
+  // the page follows the screen it is on: a phone gets the vertical page, a desktop the sideways run (a window resized across the line, a phone turned)
+  const wv = wantV();
+  if (wv !== !!page._v) { page._v = wv; page.classList.toggle('wkg-vm', wv); track.style.transform = ''; sc.scrollTop = 0; sc.scrollLeft = 0; hx.x = hx.t = 0; hx.s = -1; hx.heroEnd = false; }
+  const V = !!page._v;
   const phone = isPhone(), fx = page.classList.contains('wkg-fx');
+  const pv = V && phone;   // the phone's vertical page: the browser scrolls it, nothing is moved by script
+  page._pv = pv; page.classList.toggle('wkg-pv', pv);
+  // the phone's vertical page has no views chart: it leaves the page (not hidden: nothing may measure it) and comes back on a wide screen
+  { const tl = track.querySelector(':scope>.mr-tlp');
+    if (pv && tl) { page._tlp = { n: tl, next: tl.nextSibling }; tl.remove(); sc.querySelectorAll(':scope>.mr-tch').forEach(h => h.remove()); }
+    else if (!pv && page._tlp) { const t = page._tlp; page._tlp = null; track.insertBefore(t.n, t.next && t.next.parentNode === track ? t.next : null); } }
   unstack(track);
   hx.native = !HOVER.matches || phone;
   hx.pin = phone && !V;                     // phones: vertical finger scroll drives the sideways run (see .wkg-pin)
@@ -2403,6 +2482,7 @@ function layoutPage(page) {
   if (page._p._run) sizeGrids(page, phone);
   prepText(page, fx);
   fitNums(track);
+  fitHero(page);
   hx.max = hx.pin ? Math.max(0, track.scrollWidth - innerWidth) : hx.native ? Math.max(0, V ? sc.scrollHeight - sc.clientHeight : sc.scrollWidth - sc.clientWidth)
     : Math.max(0, V ? track.offsetHeight - innerHeight : track.scrollWidth - innerWidth);
   const hero = page._hero;
@@ -2415,12 +2495,13 @@ function layoutPage(page) {
   hx.heroEnd = false;
   // frames: centre on the run, place in their row (for depth), settle scale
   hx.frames = [...track.querySelectorAll('.wkg-fr')].map(f => {
-    const o = f._fr || (f._fr = { f, m: f.firstChild, s: fx && !f._shown ? 1.14 : 1 });
+    const o = f._fr || (f._fr = { f, m: f.firstChild, s: fx && !f._shown && !pv ? 1.14 : 1 });
+    if (pv) { o.s = 1; if (f.style.clipPath) f.style.clipPath = ''; }
     const sib = [...f.parentNode.children].filter(x => x.classList.contains('wkg-fr'));
     o.k = sib.length > 1 ? sib.indexOf(f) : 0;
     o.c = posIn(f, track, V) + (V ? f.offsetHeight : f.offsetWidth) / 2;
     o.strip = !!f.parentNode.closest('.wkg-media,.wkg-ch'); o.tf = null; o.bo = -1;
-    if (fx && !f._shown) f.style.clipPath = CLIP0;
+    if (fx && !f._shown && !pv) f.style.clipPath = CLIP0;
     return o;
   });
   // the reveals, in run order
@@ -2436,7 +2517,7 @@ function layoutPage(page) {
     pn.querySelectorAll('.mr-col').forEach(n => add(n, 'col'));
   }
   items.sort((a, b) => a.pos - b.pos);
-  hx.rvq = items;
+  if (pv) pvWatch(page, items); else hx.rvq = items;
   // ground colours: text on the wing's ground, the pictures on paper; blended as the run moves, never cut
   const G = page.classList.contains('wkg-tx') ? schemeOf(page._p).pc : WING[page._p.wing].ground;
   const stops = [];
@@ -2528,12 +2609,13 @@ function splitLines(nodes, fx) {
   });
 }
 function prepText(page, fx) {
-  const tr = page._track;
-  const nodes = [...tr.querySelectorAll('.wkg-pn:not(.wkg-hero) :is(' + LINES_SEL + ')'), ...page._hero.querySelectorAll('.wkg-hlede')];
+  const tr = page._track, pv = !!page._pv;
+  // the phone page never splits its paragraphs into lines: they are plain text that fades in whole (only the opener's line is split, once)
+  const nodes = [...(pv ? [] : tr.querySelectorAll('.wkg-pn:not(.wkg-hero) :is(' + LINES_SEL + ')')), ...page._hero.querySelectorAll('.wkg-hlede')];
   splitLines(nodes, fx);
   for (const pn of tr.querySelectorAll('.wkg-pn:not(.wkg-hero)')) {
-    pn.querySelectorAll(WORDS_SEL).forEach(n => { if (!n._risen) { n._risen = true; rise(n, n.textContent); if (fx && !n._shown) gsap.set(n.querySelectorAll('.wkg-ln>span'), { yPercent: 115 }); } });
-    pn.querySelectorAll(FADE_SEL + ',' + NUMS_SEL).forEach(n => { if (!n._prep) { n._prep = true; if (fx && !n._shown) gsap.set(n, { autoAlpha: 0, y: 18 }); } });
+    pn.querySelectorAll(WORDS_SEL).forEach(n => { if (!n._risen) { n._risen = true; rise(n, n.textContent); if (fx && !n._shown && !pv) gsap.set(n.querySelectorAll('.wkg-ln>span'), { yPercent: 115 }); } });
+    pn.querySelectorAll(FADE_SEL + ',' + NUMS_SEL).forEach(n => { if (!n._prep) { n._prep = true; if (fx && !n._shown && !pv) gsap.set(n, { autoAlpha: 0, y: 18 }); } });
     pn.querySelectorAll('.wkg-fact,.wkg-credits dl>div').forEach((d, i) => d.style.setProperty('--rd', (i * 0.07).toFixed(2) + 's'));
   }
 }
@@ -2557,7 +2639,7 @@ function fire(page, it, delay) {
   const n = it.n;
   // a paragraph whose lines no longer fit its box (they were measured before something changed) is split again first,
   // so a line is never cut at the mask's edge
-  if (it.type === 'lines' && n._lines && n._lines.some(l => l.scrollWidth > n.clientWidth + 1)) splitLines([n], page.classList.contains('wkg-fx'));
+  if (!page._pv && it.type === 'lines' && n._lines && n._lines.some(l => l.scrollWidth > n.clientWidth + 1)) splitLines([n], page.classList.contains('wkg-fx'));
   n._shown = true;
   if (it.type === 'col') { n.classList.add('mr-rv'); return; }
   if (!page.classList.contains('wkg-fx')) { if (it.type === 'rule') it.pn.classList.add('wkg-in'); return; }
@@ -2575,6 +2657,7 @@ function fire(page, it, delay) {
 }
 function watchMedia(page) {
   if (page._io) page._io.disconnect();
+  if (page._pv) { page._io = pvMedia(page); return; }
   const io = new IntersectionObserver((es) => es.forEach(e => {
     (page._p._run ? [...e.target.querySelectorAll('video')] : [e.target.querySelector('video')]).forEach(v => { if (!v) return;
     if (e.isIntersecting) { const go = () => { if (!v.src && v.dataset.src) { v.src = v.dataset.src; v.preload = 'auto'; } if (!RM.matches && page === curPage && v.isConnected && !document.documentElement.classList.contains('mr-lock')) v.play().catch(() => {}); }; if (!v.src && window.requestIdleCallback) requestIdleCallback(go, { timeout: 400 }); else go(); }
@@ -2584,6 +2667,94 @@ function watchMedia(page) {
   page._track.querySelectorAll('.wkg-fr, .wkg-hm').forEach(f => io.observe(f));
   page._io = io;
 }
+
+/* ---------- the phone's vertical page (PHONE-SCROLL-COUNCIL, option A) ----------
+   The browser scrolls the page: no transform or scrollTop is written per frame. Script only reads the scroll position (the
+   progress line, the ground colour, the scrims) and lets things in as they arrive (IntersectionObserver). */
+function pvTick(page, dtMs) {
+  const hx = page._hx, sc = page._sc, s = sc.scrollTop;
+  if (s === hx.s && !page._dirty) return;
+  const dt = Math.min(0.05, (dtMs || 16.7) / 1000), prev = hx.x;
+  hx.s = s; hx.x = s; page._dirty = false;
+  const max = Math.max(0, sc.scrollHeight - sc.clientHeight);
+  page._prog.style.transform = `scaleX(${max ? clamp(s / max, 0, 1).toFixed(4) : 0})`;
+  hx.vel += ((s - prev) / dt - hx.vel) * (1 - Math.exp(-dt * 10));
+  if (page._p._run && page._p._run.onTick && hx.vel) page._p._run.onTick(page, hx.vel, dt);
+  const col = ground(page, s, innerHeight), onHero = s < hx.heroW * 0.55;
+  const base = page.classList.contains('wkg-tx') ? schemeOf(page._p).pc : WING[page._p.wing].ground;
+  const gn = col || base;
+  if (gn !== page._gn) { page._gn = gn; page.style.setProperty('--wkg-gnow', gn); }
+  if (!onHero !== page._scr) { page._scr = !onHero; page.classList.toggle('wkg-scr', !onHero); }
+  const dark = onHero ? hx.heroDark : isDark(gn);
+  if (dark !== page._dark) { page._dark = dark; page.classList.toggle('wkg-dark', dark); document.documentElement.dataset.ground = dark ? 'dark' : 'light'; }
+  const gc = onHero && !hx.framed ? (dark ? INK : PAPER) : gn;
+  if (gc !== page._gc) { page._gc = gc; document.documentElement.style.setProperty('--kp-ground', gc); }
+}
+/* things come in once, as they enter: opacity and a small rise, at most 50 ms apart inside one group */
+function pvWatch(page, items) {
+  const hx = page._hx; hx.rvq = [];
+  if (page._rio) { page._rio.disconnect(); page._rio = null; }
+  if (!items.length) return;
+  if (!page.classList.contains('wkg-fx')) { items.forEach(it => fire(page, it, 0)); return; }   // reduced motion: all shown
+  const map = new Map();
+  for (const it of items) { if (map.has(it.n)) continue; map.set(it.n, it); if (it.type !== 'rule') it.n.classList.add('wkg-rv'); }
+  const io = new IntersectionObserver((es) => {
+    let k = 0;
+    es.filter(e => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top).forEach(e => {
+      io.unobserve(e.target); const it = map.get(e.target); if (it) pvFire(it, Math.min(k++ * 0.05, 0.25), page);
+    });
+  }, { rootMargin: '0px 0px -6% 0px', threshold: 0 });
+  map.forEach((it, n) => io.observe(n));
+  page._rio = io;
+}
+function pvFire(it, delay, page) {
+  const n = it.n; n._shown = true;
+  if (it.type === 'rule') { it.pn._ruled = true; it.pn.classList.add('wkg-in'); return; }
+  if (it.type === 'col') n.classList.add('mr-rv');
+  n.style.setProperty('--rd', delay.toFixed(2) + 's'); n.classList.add('wkg-rvin');
+  if (it.type === 'num') countUp(n, delay);
+}
+/* videos: loaded when near, played only when half of one is in view and the scroll has rested, never more than two at once */
+function pvMedia(page) {
+  const sc = page._sc, vis = new Set(), vids = (n) => [...n.querySelectorAll('video')];
+  const give = (v) => { if (!v.src && v.dataset.src) { v.src = v.dataset.src; v.preload = 'metadata'; } };
+  const dist = (v) => { const r = v.getBoundingClientRect(); return Math.abs(r.top + r.height / 2 - innerHeight / 2); };
+  let t = 0;
+  const settle = () => {
+    if (page !== curPage || !page._live || RM.matches || document.documentElement.classList.contains('mr-lock')) { vis.forEach(v => v.pause()); return; }
+    const on = [...vis].filter(v => v.isConnected).sort((a, b) => dist(a) - dist(b));
+    on.forEach((v, i) => { if (i < 2) { give(v); v.play().catch(() => {}); } else v.pause(); });
+  };
+  const later = () => { clearTimeout(t); t = setTimeout(settle, 180); };
+  const near = new IntersectionObserver((es) => es.forEach(e => { if (e.isIntersecting) vids(e.target).forEach(give); }), { rootMargin: '60% 0px' });
+  const see = new IntersectionObserver((es) => { es.forEach(e => vids(e.target).forEach(v => {
+    if (e.intersectionRatio >= 0.5 || (e.isIntersecting && e.intersectionRect.height >= innerHeight * 0.45)) vis.add(v); else { vis.delete(v); v.pause(); }
+  })); later(); }, { threshold: [0, 0.25, 0.5, 0.75, 1] });
+  page._track.querySelectorAll('.wkg-fr, .wkg-hm').forEach(f => { if (f.querySelector('video')) { near.observe(f); see.observe(f); } });
+  if (!sc._pvs) { sc._pvs = true; sc.addEventListener('scroll', () => { if (page._pvl) page._pvl(); }, { passive: true }); }
+  page._pvl = later;
+  return { disconnect() { near.disconnect(); see.disconnect(); clearTimeout(t); vis.forEach(v => v.pause()); vis.clear(); } };
+}
+/* the framed opener on a phone: its text keeps its size, the picture takes what is left of the screen (never less than 150 px), at its own ratio */
+function fitHero(page) {
+  const hero = page._hero, hm = hero && hero._t;
+  if (!hm || !hero.classList.contains('wkg-hfr') || page._p._run) return;
+  if (!page._pv) { if (hm.style.width) hm.style.width = ''; return; }
+  const cap = hero.querySelector('.wkg-hcap'); if (!cap) return;
+  hm.style.width = '';
+  const cs = getComputedStyle(hero), pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom), gap = parseFloat(cs.rowGap) || 0;
+  const cw = hero.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  const ar = parseFloat(hm.style.getPropertyValue('--ar')) || 1.6;
+  const room = Math.max(150, innerHeight - pad - cap.offsetHeight - gap);
+  hm.style.width = Math.floor(Math.min(cw, room * ar)) + 'px';
+}
+/* where the reader is, as a place in a panel, so a real resize or turn puts them back */
+function pvAnchor(page) {
+  const s = page._sc.scrollTop;
+  for (const c of page._track.children) { const t = c.offsetTop; if (s < t + c.offsetHeight) return { c, f: clamp((s - t) / Math.max(1, c.offsetHeight), 0, 1) }; }
+  return null;
+}
+function pvRestore(page, a) { if (a && a.c.isConnected) page._sc.scrollTop = a.c.offsetTop + a.f * a.c.offsetHeight; page._hx.s = -1; }
 
 /* the run's engine, on the one GSAP ticker Lenis also runs on: a smoothed follow on the wheel (the Lusion constant),
    native on touch. Per frame it only writes transforms and opacities from numbers measured at layout. */
@@ -2646,6 +2817,7 @@ function ground(page, x, VIEW) {
 }
 function pageTick(time, dtMs) {
   const page = curPage; if (!page || !page._live) return;
+  if (page._pv) return pvTick(page, dtMs);
   const hx = page._hx, V = !!page._v, dt = Math.min(0.05, (dtMs || 16.7) / 1000), VIEW = V ? innerHeight : innerWidth;
   const prevX = hx.x;
   if (hx.pin) {
@@ -2824,6 +2996,7 @@ function gateMove(hx, d) {
 }
 /* back from the player: the reel that was playing is brought into view */
 function revealIn(page, n, force) {
+  if (page._pv) { const r = n.getBoundingClientRect(); if (force || r.top < 80 || r.bottom > innerHeight - 60) n.scrollIntoView({ block: 'center', inline: 'nearest' }); return; }
   const hx = page._hx, track = page._track, box = n.closest('.mr-vsc'), at = box ? box.closest('.mr-vox') : (n.closest('.mr-col') || n);
   const pos = clamp(posIn(at, track, false) - (box ? 0 : (innerWidth - at.offsetWidth) / 2), 0, hx.max);
   if (box) { const y = clamp(n.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop - 24, 0, Math.max(0, box.scrollHeight - box.clientHeight)); box.scrollTop = y; if (hx.gate) hx.gate.t = hx.gate.x = y; }
@@ -2843,7 +3016,7 @@ function sizeGrids(page, phone) {
   if (phone) { const cap = (innerWidth - 36 - G) / 2; if (w > cap) { w = cap; c = w * 16 / 9 + LS; } }
   const gh = c * rows + G * (rows - 1);
   for (const g of page._track.querySelectorAll('.mr-g')) {
-    if (g._ph !== phone) { g._ph = phone; g._fill(phone); }
+    const key = phone + ':' + !!page._pv; if (g._ph !== key) { g._ph = key; g._fill(phone, !!page._pv); }
     g.style.setProperty('--w', Math.floor(w) + 'px'); g.style.setProperty('--gh', Math.floor(gh) + 'px');
   }
   void cs;
@@ -2882,6 +3055,7 @@ function scrubGrids(hx, x, VIEW) {
 }
 /* a bar on the timeline: the run travels to that video on its usual follow, and focus goes with it */
 function jumpTo(page, n) {
+  if (page._pv) { n.scrollIntoView({ block: 'center', inline: 'nearest', behavior: RM.matches ? 'auto' : 'smooth' }); n.focus({ preventScroll: true }); return; }
   const hx = page._hx, box = n.closest('.mr-col') || n.closest('.wkg-fr') || n;
   const t = n.closest('.wkg-hero') ? 0 : clamp(posIn(box, page._track, false) - (innerWidth - box.offsetWidth) / 2, 0, hx.max);
   hx.lastIn = performance.now() + 400; hx.settled = true; hx.t = t;
@@ -2945,12 +3119,24 @@ function pageInput() {
     if (hx.pin) { hx.t = t; page._sc.scrollTo({ top: pinS(hx, t), behavior: RM.matches ? 'auto' : 'smooth' }); }
     else if (hx.native) { hx.t = t; page._sc.scrollTo({ [V ? 'top' : 'left']: t, behavior: RM.matches ? 'auto' : 'smooth' }); } else hx.t = t;
   });
-  addEventListener('resize', () => { if (curPage) { layoutPage(curPage); curPage._dirty = true; } });
+  // a phone's browser bars sliding in and out change the height by a little: the page is not laid out again for that, and on a
+  // real resize or turn the reader keeps their place
+  let lw = innerWidth, lh = innerHeight;
+  const relayout = () => {
+    const page = curPage; if (!page) return;
+    if (page._pv && page._live) {
+      if (innerWidth === lw && Math.abs(innerHeight - lh) < 150) return;
+      const a = pvAnchor(page); layoutPage(page); pvRestore(page, a);
+    } else layoutPage(page);
+    lw = innerWidth; lh = innerHeight; page._dirty = true;
+  };
+  addEventListener('resize', relayout);
+  { const on = () => { lw = -1; relayout(); }; if (PHONEQ.addEventListener) PHONEQ.addEventListener('change', on); else if (PHONEQ.addListener) PHONEQ.addListener(on); }
   // touch at the end: a fresh swipe onward (left, or up) past the push carries on; it never counts the momentum
   let tx = 0, ty = 0, tl = 0;
   addEventListener('touchstart', (e) => { if (!curPage || !e.touches[0]) return; tx = e.touches[0].clientX; ty = e.touches[0].clientY; tl = 0; }, { passive: true });
   addEventListener('touchmove', (e) => {
-    const page = curPage; if (!page || !e.touches[0] || !page._hx.pr || !page._hx.pr.on) return;
+    const page = curPage; if (!page || page._pv || !e.touches[0] || !page._hx.pr || !page._hx.pr.on) return;   // phones: the next project opens on a tap only, a bounce at the end is not a pull
     const dy = ty - e.touches[0].clientY, d = (page._hx.pin ? dy : Math.max(tx - e.touches[0].clientX, dy)) * 2.2;   // phones: up only, never sideways
     if (d > tl) { pushOn(page, d - tl); tl = d; }
   }, { passive: true });
@@ -3091,8 +3277,12 @@ async function show(id, fromEl) {
   page._back.focus({ preventScroll: true, focusVisible: false });
   busy = false; flush();
 }
+/* a back swipe from the left edge (iOS, Android) already animates the page away: a close that arrives straight after one skips its own */
+let edgeAt = -1e9;
+addEventListener('touchstart', (e) => { const t = e.touches && e.touches[0]; if (t && t.clientX <= 24) edgeAt = performance.now(); }, { passive: true, capture: true });
 async function hide() {
   if (!openId || !curPage) return;
+  const edge = performance.now() - edgeAt < 900;
   const id = openId, page = curPage; busy = true;
   page.querySelectorAll('video').forEach(v => v.pause());
   // the list stays where it was left (a phone can lose the document's scroll while the page is open)
@@ -3102,7 +3292,7 @@ async function hide() {
   const slot = p && p._run ? (reels && reels.boxOf(p)) : card && card.querySelector('.wkg-m');
   if (slot) { const r = slot.getBoundingClientRect(); if (!onScreen(r)) scrollTo(0, scrollY + r.top - (innerHeight - r.height) / 2); }
   const sr = slot && slot.getBoundingClientRect();
-  const canFly = !RM.matches && sr && onScreen(sr);
+  const canFly = !RM.matches && !edge && sr && onScreen(sr);
   if (gl) gl.pause(false);
   if (canFly) {
     // no rewind: the content goes, the hero picture is cut back in where it was, then it zooms into its card
@@ -3134,7 +3324,7 @@ async function hide() {
     slot.style.visibility = '';
     requestAnimationFrame(() => requestAnimationFrame(() => f.remove()));
   } else {
-    if (!RM.matches) await until(track(gsap.to(page, { yPercent: 100, duration: 0.7, ease: 'power3.inOut' })));
+    if (!RM.matches && !edge) await until(track(gsap.to(page, { yPercent: 100, duration: 0.7, ease: 'power3.inOut' })));
     dropPage(page);
     openId = null; curPage = null; delete document.documentElement.dataset.ground; document.documentElement.style.removeProperty('--kp-ground');
     lock(false);
