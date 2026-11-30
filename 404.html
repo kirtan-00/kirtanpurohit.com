@@ -1,98 +1,135 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-IN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>404 | Kirtan Purohit</title>
-<link rel="icon" href="data:,">
-<!-- Standalone on purpose: GitHub Pages serves this file for any missing URL at any depth, so nothing here uses a
-     relative path. Styles, script and data are inline; the only outside request is the font stylesheet (absolute URL).
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<!-- Standalone on purpose: this file is served for any missing URL at any depth, so every link is root-relative and
+     nothing else is fetched. Styles, script and data are inline; the only outside request is the font stylesheet.
      VIEWS is the real view count of every reel in content/media/reels.json, numbers only, embedded at build time. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&amp;family=Schibsted+Grotesk:wght@400..900&amp;display=swap" rel="stylesheet">
 <style>
-:root{--ink:#0c0d0f;--paper:#f1f2f0;--blue:#c9d8f7;--pink:#f2a7b6;--sky:#7d9bf0;--cobalt:#1c3bb0;--navy:#0f2545;
-  --arrive:cubic-bezier(.2,.8,.2,1)}
+:root{--ink:#0c0d0f;--paper:#f1f2f0;--blue:#c9d8f7;--pink:#f2a7b6;--cobalt:#1c3bb0;--navy:#0f2545;--rule:rgba(12,13,15,.2);--mute:rgba(12,13,15,.74);
+  --arrive:cubic-bezier(.2,.8,.2,1);--hud:64px}
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%;overflow:hidden;background:var(--ink);color:var(--paper);
-  font-family:"Bricolage Grotesque",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-body{touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;background:var(--blue)}
+body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:var(--blue);color:var(--ink);
+  font:400 18px/1.45 "Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-wrap:break-word}
 .disp{font-family:"Bowlby One","Arial Black",Impact,sans-serif;font-weight:400}
+a{color:var(--cobalt);text-decoration-thickness:1.5px;text-underline-offset:3px}
+a:focus-visible,button:focus-visible{outline:3px solid var(--cobalt);outline-offset:3px;border-radius:6px}
 
-#game{position:fixed;inset:0;overflow:hidden;cursor:ew-resize}
-/* the big 404 sits behind the play field */
-#big{position:absolute;left:50%;top:56%;transform:translate(-50%,-50%);font-size:min(46vw,62vh);line-height:.8;
-  color:var(--navy);letter-spacing:-.02em;white-space:nowrap;pointer-events:none}
+/* the error page: headline, one line, the way out */
+#top{flex:none;padding:calc(20px + env(safe-area-inset-top)) calc(clamp(18px,4.5vw,56px) + env(safe-area-inset-right)) 22px calc(clamp(18px,4.5vw,56px) + env(safe-area-inset-left))}
+h1{font-weight:500;font-size:clamp(30px,8.4vw,88px);line-height:1.04;letter-spacing:-.045em;padding-bottom:.1em;text-wrap:balance}
+.line{margin-top:6px;max-width:34em;font-weight:500;font-size:clamp(18px,2.2vw,26px);line-height:1.25;letter-spacing:-.02em;text-wrap:pretty}
+.line{padding-bottom:10px}
+.ln{position:relative;white-space:nowrap}
+.mk{position:absolute;left:-2px;bottom:-11px;width:calc(100% + 4px);height:12px;overflow:visible}
+.mk path{fill:none;stroke:var(--pink);stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+.guess{margin-top:10px;font-weight:500;font-size:18px}
+.guess[hidden]{display:none}
+.guess a{display:inline-flex;align-items:center;min-height:44px;font-weight:700;color:var(--cobalt)}
+nav{margin-top:10px;display:flex;flex-wrap:wrap;gap:0 clamp(18px,2.4vw,34px)}
+.pill{display:inline-flex;align-items:center;min-height:46px;font-weight:600;font-size:clamp(18px,1.9vw,23px);line-height:1.2;letter-spacing:-.015em;color:var(--ink);
+  text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:5px;
+  background:linear-gradient(var(--pink),var(--pink)) 0 68%/0 .7em no-repeat;transition:background-size .28s var(--arrive)}
+.pill:hover{background-size:100% .7em}
+.pill.solid{font-weight:800}
+
+/* quiet arrival: headline, line, links; the marker draws once after the line */
+@keyframes arrive{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.a1,.a2,.a3{animation:arrive .5s var(--arrive) both}
+.a2{animation-delay:.12s}
+.a3{animation-delay:.24s}
+.mk path{stroke-dasharray:1;stroke-dashoffset:0;animation:draw .5s ease-out .5s both}
+
+/* the game: below the headline, only when script has run */
+html:not(.js) #game{display:none}
+#game{position:relative;flex:1 0 auto;min-height:max(280px,55vh);min-height:max(280px,55svh);overflow:hidden;cursor:ew-resize;touch-action:none;
+  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;border-top:1.5px solid var(--rule)}
+#big{position:absolute;left:50%;top:calc(var(--hud) + (100% - var(--hud)) / 2);transform:translate(-50%,-50%);font-size:34vw;line-height:.8;
+  color:#b4c5ef;letter-spacing:-.02em;white-space:nowrap;pointer-events:none}
 #field{position:absolute;inset:0;z-index:1;pointer-events:none}
-/* the header is a solid block above the field: the way out, the line, the score. Figures fall out from behind it. */
-#head{position:absolute;left:0;right:0;top:0;z-index:5;background:var(--ink);padding-bottom:14px;pointer-events:none}
-
-/* top bar: the way out is always here */
-#top{position:relative;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;
-  padding:calc(14px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 0 calc(16px + env(safe-area-inset-left));pointer-events:none}
-#home{pointer-events:auto;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px 1px 13px;border-radius:22px;
-  background:var(--paper);color:var(--ink);font-weight:800;font-size:15px;text-decoration:none;white-space:nowrap;
-  transition:transform .3s var(--arrive),background-color .2s}
-#home:hover{background:var(--pink)}
-#home:active{transform:scale(.96)}
-#home:focus-visible,#again:focus-visible,#go:focus-visible{outline:2px solid var(--pink);outline-offset:3px}
-#home svg{width:16px;height:16px;flex:none}
-#say{text-wrap:balance;max-width:21em;text-align:right;font-size:15px;line-height:1.3;color:var(--blue);padding-top:3px}
-#wintitle[hidden]{display:none}
-#say b{display:block;font-weight:800;color:var(--paper)}
-
-/* score */
-#score{position:relative;margin-top:14px;text-align:center;pointer-events:none}
-#sum{width:fit-content;margin-left:auto;margin-right:auto;font-size:clamp(44px,9.5vw,104px);line-height:1;color:var(--paper);font-variant-numeric:tabular-nums}   /* its own width, so the bump never scales a full-width box past the screen */
+/* score strip: solid, so figures fall out from behind it */
+#hud{position:relative;z-index:5;background:var(--blue);display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 16px;
+  padding:10px calc(16px + env(safe-area-inset-right)) 10px calc(16px + env(safe-area-inset-left));box-shadow:0 1.5px 0 var(--rule);pointer-events:none}
+#left{font-size:15px;font-weight:600;line-height:1.25}
+#sum{width:fit-content;justify-self:end;font-size:clamp(30px,5vw,46px);line-height:1.1;font-variant-numeric:tabular-nums}
 #sum.bump{animation:bump .28s var(--arrive)}
 @keyframes bump{0%{transform:scale(1.09)}100%{transform:none}}
-#of{margin-top:8px;font-size:14px;font-weight:500;color:var(--blue)}
-#bar{width:min(320px,70vw);height:6px;margin:10px auto 0;border-radius:3px;background:rgba(201,216,247,.18);overflow:hidden}
-#bar i{display:block;height:100%;width:100%;background:var(--pink);transform-origin:0 50%;transform:scaleX(0);transition:transform .3s var(--arrive)}
+#bar{position:absolute;left:0;right:0;bottom:-2px;height:3px}
+#bar i{display:block;height:100%;width:100%;background:var(--cobalt);transform-origin:0 50%;transform:scaleX(0);transition:transform .3s var(--arrive)}
 
 /* falling view counts */
 .v{position:absolute;left:0;top:0;will-change:transform;white-space:nowrap;line-height:1;padding:.16em .42em .2em;border-radius:.5em;
   font-family:"Bowlby One","Arial Black",Impact,sans-serif;transform:translate3d(-999px,-999px,0)}
-.v.c0{background:var(--blue);color:var(--ink)}
-.v.c1{background:var(--pink);color:var(--ink)}
-.v.c2{background:var(--sky);color:var(--ink)}
-.v.c3{background:var(--paper);color:var(--ink)}
-.v small{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:800;font-size:.42em;margin-left:.3em;letter-spacing:.02em}
-/* the little "+7.4M" that pops off the paddle */
-.pop{position:absolute;left:0;top:0;font-weight:800;font-size:17px;color:var(--pink);white-space:nowrap;pointer-events:none;opacity:0}
+.v.c0{background:var(--cobalt);color:var(--paper)}
+.v.c1{background:var(--pink);color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.v.c2{background:var(--ink);color:var(--paper)}
+.v.c3{background:var(--paper);color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.v small{font-family:"Schibsted Grotesk",system-ui,sans-serif;font-weight:800;font-size:.42em;margin-left:.3em;letter-spacing:.02em}
+.pop{position:absolute;left:0;top:0;font-weight:800;font-size:17px;color:var(--cobalt);white-space:nowrap;pointer-events:none;opacity:0}
 .pop.on{animation:pop .7s var(--arrive) forwards}
 @keyframes pop{0%{opacity:1;translate:0 0}100%{opacity:0;translate:0 -46px}}
 
-#pad{position:absolute;left:0;top:0;height:20px;border-radius:10px;background:var(--paper);will-change:transform;
-  box-shadow:0 5px 0 var(--cobalt)}
-#pad.hit{background:var(--pink)}
-#hint{position:absolute;left:0;right:0;bottom:calc(22px + env(safe-area-inset-bottom));z-index:4;text-align:center;font-size:14px;
-  font-weight:500;color:var(--blue);pointer-events:none;transition:opacity .4s}
+#pad{position:absolute;left:0;top:0;height:20px;border-radius:10px;background:var(--ink);will-change:transform;box-shadow:0 5px 0 var(--cobalt)}
+#pad.hit{background:var(--pink);box-shadow:0 5px 0 var(--cobalt),inset 0 0 0 2px var(--ink)}
+#hint{position:absolute;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));z-index:4;text-align:center;font-size:14px;
+  font-weight:500;color:var(--mute);pointer-events:none;transition:opacity .4s}
 #hint.off{opacity:0}
 
-/* win card, and the start card for people who asked for less motion */
-.card{position:absolute;left:50%;top:50%;z-index:6;width:min(430px,calc(100vw - 32px));padding:26px 24px 24px;border-radius:22px;
-  background:var(--paper);color:var(--ink);text-align:center;transform:translate(-50%,-50%) scale(.94);opacity:0;visibility:hidden;
+/* start prompt (no box) and the win card */
+.card{position:absolute;left:50%;top:calc(var(--hud) + (100% - var(--hud)) / 2);z-index:6;width:min(430px,calc(100% - 32px));text-align:center;
+  transform:translate(-50%,-50%) scale(.94);opacity:0;visibility:hidden;
   transition:opacity .3s var(--arrive),transform .45s var(--arrive),visibility 0s .3s}
 .card.on{opacity:1;visibility:visible;transform:translate(-50%,-50%);transition-delay:0s}
-.card h2{font-size:clamp(30px,8vw,44px);line-height:1.05}
-.card p{margin:10px 0 18px;font-size:16px;line-height:1.4}
-.card button{font:inherit;font-weight:800;font-size:16px;min-height:46px;padding:0 22px 1px;border:0;border-radius:23px;
-  background:var(--ink);color:var(--paper);cursor:pointer}
-.card button:hover{background:var(--cobalt)}
+#win{width:min(980px,calc(100% - 32px));outline:0}
+#big{transition:opacity .3s var(--arrive)}
+#game.over #big{opacity:0}
+#start{top:var(--mid,50%)}
+#start p{margin:0 0 14px;font-size:18px;font-weight:600;line-height:1.3;text-wrap:balance}
+#win h2{font-size:clamp(84px,min(19vw,24vh),250px);line-height:.86;letter-spacing:-.02em;color:var(--cobalt)}
+#win h2[hidden]{display:none}
+#win p{margin:14px auto 16px;max-width:24em;font-size:clamp(17px,1.7vw,21px);font-weight:500;line-height:1.3;letter-spacing:-.01em;text-wrap:balance}
+/* the buttons are one of the falling figures, caught and waiting: same face, same pill, set down a little crooked */
+.card button{display:inline-flex;align-items:center;gap:.34em;font-family:"Bowlby One","Arial Black",Impact,sans-serif;font-weight:400;font-size:clamp(30px,4.2vw,44px);line-height:1;
+  min-height:56px;padding:.2em .5em .24em;border:0;border-radius:.5em;background:var(--pink);color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink),0 5px 0 var(--ink);
+  cursor:pointer;rotate:-4deg;transition:rotate .3s var(--arrive),translate .15s,box-shadow .15s,background .2s,color .2s;-webkit-tap-highlight-color:transparent}
+.card button svg{width:.6em;height:.66em;flex:none;overflow:visible}
+.card button svg path{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+#again{background:var(--cobalt);color:var(--paper);rotate:3deg}
+@media (hover:hover){.card button:hover{rotate:0deg;background:var(--ink);color:var(--paper);box-shadow:inset 0 0 0 2px var(--ink),0 5px 0 var(--cobalt)}}
+.card button:active{translate:0 4px;box-shadow:inset 0 0 0 2px var(--ink),0 1px 0 var(--ink)}
+.card button:focus-visible{outline:3px solid var(--cobalt);outline-offset:4px}
 
-@media (max-width:560px){
-  #top{flex-direction:column;align-items:flex-start;gap:10px}
-  #say{font-size:14px;max-width:none;text-align:left;padding:0 2px}
-  #say b{display:inline;margin-right:.35em}
-  #score{margin-top:12px}
+@media (max-width:480px){
+  .pill{font-size:17px}
+  .guess{font-size:17px}
+}
+/* landscape phone: one compact row so the field keeps most of the height */
+@media (max-height:500px) and (min-width:640px){
+  #top{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:24px;align-items:center;padding-top:calc(10px + env(safe-area-inset-top));padding-bottom:10px}
+  h1{font-size:30px}
+  .line{font-size:15px;margin-top:2px}
+  .mk{height:9px;bottom:-8px}
+  .guess{margin-top:0;font-size:15px}
+  nav{margin-top:0;justify-content:flex-end;max-width:440px;gap:6px 8px}
+  .pill{min-height:44px;font-size:15px}
+  #hud{padding-top:6px;padding-bottom:6px}
 }
 @media (prefers-reduced-motion:reduce){
+  .a1,.a2,.a3,.mk path{animation:none}
   #sum.bump,.pop.on{animation:none}
   .pop.on{opacity:0}
-  #bar i,.card,#home{transition:none}
+  #bar i,.card,.pill,#big{transition:none}
 }
 </style>
 <!-- Google tag. Loads only on the real domain, so local previews and test copies are never counted. -->
@@ -108,51 +145,109 @@ if (/(^|\.)kirtanpurohit\.com$/.test(location.hostname)) {
 </script>
 </head>
 <body>
-<main id="game">
+<header id="top">
+  <div>
+    <h1 class="a1">404. Page not found.</h1>
+    <p class="line a2">The page you wanted never made the cut. <span class="ln">These did.<svg class="mk" viewBox="0 0 360 14" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M3 8C38 3 66 11 108 6S188 3 230 8S300 10 357 5"/></svg></span></p>
+    <p class="guess a2" id="guess" hidden>Looking for <a id="guessLink" href="/"></a>?</p>
+  </div>
+  <nav class="a3" aria-label="Where to go instead">
+    <a class="pill" href="/">Home</a>
+    <a class="pill" href="/work/">Software</a>
+    <a class="pill" href="/media/">Films and reels</a>
+    <a class="pill" href="/services/">Services</a>
+    <a class="pill solid" href="mailto:purohit.krick@gmail.com">Email me</a>
+  </nav>
+</header>
+
+<div id="game">
   <div id="big" class="disp" aria-hidden="true">404</div>
   <div id="field" aria-hidden="true"><div id="pad"></div></div>
 
-  <div id="head">
-  <div id="top">
-    <a id="home" href="/"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 3 4.5 8l5 5"/></svg>Back to the site</a>
-    <p id="say"><b>404. Nothing here.</b>This page has zero views. The reels did better.</p>
-  </div>
-
-  <div id="score">
-    <h1 class="kp-sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">404, page not found</h1>
+  <div id="hud">
+    <div id="left">Catch the views.</div>
     <div id="sum" class="disp" aria-hidden="true">0</div>
     <div id="bar" aria-hidden="true"><i></i></div>
-    <div id="of"><span id="left">Catch the views.</span></div>
-  </div>
   </div>
 
   <p id="hint">Move to catch. Mouse, finger or arrow keys.</p>
 
-  <div class="card" id="start" role="dialog" aria-label="Catch the views">
-    <h2 class="disp">Catch the views</h2>
-    <p>Real view counts fall. You catch them. That is the whole game.</p>
-    <button id="go" type="button">Play</button>
+  <div class="card" id="start" role="group" aria-label="Catch the views">
+    <p>Catch the views. Real view counts fall.</p>
+    <button id="go" type="button"><svg viewBox="0 0 20 22" aria-hidden="true"><path d="M3.6 1.6C3 8 3.3 14.6 4 20.6M2.4 2.8C8 5.2 13.4 8.2 18.4 11.6M19 10.4C13.6 13.6 8.6 17 2.8 20.2"/></svg>Play</button>
   </div>
-  <div class="card" id="win" role="dialog" aria-label="Round over" aria-live="polite">
+  <div class="card" id="win" role="group" tabindex="-1" aria-label="Round over" aria-live="polite">
     <h2 class="disp" id="wintitle" hidden></h2>
     <p id="wintext"></p>
     <button id="again" type="button">Next round</button>
   </div>
-</main>
+</div>
 
 <script>
 (() => {
   'use strict';
-  /* Where "Back to the site" goes. '/' is right for a custom domain or a user site. For a GitHub project site
-     (name.github.io/repo/) set this to '/repo/'. Opened directly as a file next to index.html, it uses that instead. */
-  const SITE_HOME = '/';
+  document.documentElement.classList.add('js');
   const VIEWS = /*VIEWS*/[7367973,7089884,4875028,4604830,3662779,3420135,3144361,3074457,2574295,2533580,2498232,2233769,2216757,2163175,2111325,2083322,2069060,1952949,1847074,1745804,1650797,1604976,1600773,1557261,1513287,1492717,1485814,1483765,1468603,1457717,1452006,1442164,1350133,1350011,1291176,1240829,1206570,1170710,1169271,1159306,1083468,1072270,1054607,1046456,1037783,1029726,1027573,1025915,1010329,1007747,971755,939255,938912,933076,898576,881281,880488,879402,873548,868424,829814,826666,825303,786401,756976,743724,741658,738805,734985,715759,709327,708743,707896,695137,694357,689873,677346,673283,672542,666262,660422,660123,658462,656017,639315,636096,633685,626839,625840,607914,597788,590777,570122,567773,552998,546653,546594,544820,539828,524052,506569,505618,501840,491414,487084,486701,479704,475805,471779,442803,441831,440266,439217,425483,418807,417005,412717,407433,403601,402763,383596,373085,365093,359346,359270,353050,347058,329260,324509,318900,313845,312163,309862,306322,305565,294693,284589,271390,270810,264027,254544,247518,220581,214395,212827,209668,209535,205747,196685,188103,187835,185787,182387,181381,163892,162394,158969,151800,149005,141039,140068,138841,138403,128480,127867,127562,127415,123422,117689,115277,112874,112389,109197,108639,107311,102310,101421,100581,99009,95946,95427,95328,95129,95111,93429,92015,89544,85807,84656,83347,83096,81540,78576,76705,76577,75901,73913,73860,73048,72245,71128,70569,69050,66623,66134,62697,60638,59982,57257,56822,55689,55404,55315,55219,55093,53999,53795,53511,53046,52358,52145,51827,51513,51356,51259,50998,48327,47431,45771,44746,44156,43795,42544,42492,41614,39903,38625,38195,36267,35988,35845,35294,34869,34195,33937,33721,32090,30084,29581,28030,27376,26328,26066,25147,25011,24997,23671,23663,22990,22285,21760,21445,20887,19516,18819,18235,17257,16656,15815,14896,14284,14263,13429,13341,13108,13071,12862,12308,12175,12078,12069,11605,11400,11226,11061,10900,10601,9982,9897,9844,9270,8706,8705,8336,8243,7736,7609,7060,6928,6545,6033,5734,5640,5301,5013,4888,4887,4586,4565,4521,4474,4466,4391,4173,4140,4040,4031,3956,3931,3892,3880,3832,3677,3171,3169,2994,2925,2923,2869,2688,2663,2598,2580,2271,2264,2251,2244,2216,2157,1983,1978,1953,1897,1889,1859,1740,1729,1582,1568,1523,1347,1339,1268,1035,975,932]/*END*/;
   const ROUND = 36;      /* figures per round */
 
+  /* ---- route guess: shows one "Looking for X?" link when the missing path looks like a real page. Never navigates. ---- */
+  const W_ = '/work/', M_ = '/media/', S_ = '/services/';
+  const ROUTES = {
+    'clapper': ['Clapper', W_ + 'clapper/'], 'cravache': ['Cravache', W_ + 'cravache/'], 'credai-nashik': ['CREDAI Nashik', W_ + 'credai-nashik/'],
+    'deepdive': ['Deepdive', W_ + 'deepdive/'], 'fitkit': ['Fitkit', W_ + 'fitkit/'], 'fourside-studios': ['Fourside Studios', W_ + 'fourside-studios/'],
+    'page-22': ['Page 22', W_ + 'page-22/'], 'retain-plus': ['Retain+', W_ + 'retain-plus/'], 'shivasva': ['Shivasva', W_ + 'shivasva/'],
+    'sorted': ['sorted', W_ + 'sorted/'], 'sparks': ['Sparks', W_ + 'sparks/'], 'spectra': ['Spectra Museum', W_ + 'spectra/'],
+    'sportified': ['Sportified', W_ + 'sportified/'], 'vibe-raas-led': ['Vibe Raas LED', W_ + 'vibe-raas-led/'], 'vibe-raas-tickets': ['Vibe Raas Tickets', W_ + 'vibe-raas-tickets/'],
+    'gujarat-titans': ['Gujarat Titans', M_ + 'gujarat-titans/'], 'zepto': ['Zepto', M_ + 'zepto/'],
+    'ai-consultant': ['AI consultant', S_ + 'ai-consultant/'], 'ai-product-manager': ['AI product manager', S_ + 'ai-product-manager/'],
+    'software-development': ['software development', S_ + 'software-development/'],
+    'palladium': ['Palladium', '/#media/palladium'], 'shivalik': ['Shivalik', '/#media/shivalik'], 'kaavyaratna': ['Kaavyaratna', '/#media/kaavyaratna'],
+    'abh-developers': ['ABH Developers', '/#media/abh-developers'], 'sahaj-group': ['Sahaj Group', '/#media/sahaj-group'], 'crav-social': ['Crav Social', '/#media/crav-social'],
+    'stellar-skoda': ['Stellar Skoda', '/#media/stellar-skoda'], 'mmv': ['MMV', '/#media/mmv']
+  };
+  const ALIASES = {
+    'retain': 'retain-plus', 'fourside': 'fourside-studios', 'credai': 'credai-nashik', 'shelter': 'credai-nashik', 'vibe-raas': 'vibe-raas-led',
+    'tickets': 'vibe-raas-tickets', 'titans': 'gujarat-titans', 'gt': 'gujarat-titans',
+    'software': ['Software', W_], 'projects': ['Software', W_], 'portfolio': ['the home page', '/'],
+    'films': ['Films and reels', M_], 'reels': ['Films and reels', M_], 'media': ['Films and reels', M_],
+    'ai': ['Services', S_], 'consultant': 'ai-consultant', 'services': ['Services', S_], 'hire': ['Services', S_],
+    'contact': ['the home page', '/'], 'about': ['the home page', '/']
+  };
+  const target_ = (k) => typeof ALIASES[k] === 'string' ? ROUTES[ALIASES[k]] : (ALIASES[k] || ROUTES[k]);
+  function lev(a, b) {
+    let p = [], c = [], i, j;
+    for (j = 0; j <= b.length; j++) p[j] = j;
+    for (i = 1; i <= a.length; i++) {
+      c = [i];
+      for (j = 1; j <= b.length; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      p = c;
+    }
+    return p[b.length];
+  }
+  function guess(path) {
+    let s = String(path || '').toLowerCase();
+    s = s.replace(/^\/site-options\/site(?=\/|$)/, '').replace(/^\/site-options(?=\/|$)/, '');
+    s = s.replace(/index\.html$/, '').replace(/\.html$/, '').replace(/\/+$/, '');
+    const seg = s.split('/').filter(Boolean).pop();
+    if (!seg) return null;
+    const keys = Object.keys(ROUTES).concat(Object.keys(ALIASES));
+    let k = ROUTES[seg] || ALIASES[seg] ? seg : null;                                    /* exact, then alias (same table lookup) */
+    if (!k && seg.length >= 3) k = keys.filter((x) => x.indexOf(seg) === 0).sort((a, b) => a.length - b.length)[0] || null;   /* prefix */
+    if (!k && seg.length >= 4) {                                                          /* edit distance 2 or less */
+      let best = 3;
+      keys.forEach((x) => { const d = lev(seg, x); if (d < best) { best = d; k = x; } });
+    }
+    const t = k && target_(k);
+    return t ? { name: t[0], href: t[1] } : null;
+  }
+  window.ROUTE_GUESS = guess;
+  const g = guess(location.pathname);
+  if (g) { const a = document.getElementById('guessLink'); a.textContent = g.name; a.href = g.href; document.getElementById('guess').hidden = false; }
+
+  /* ---- the game ---- */
   const $ = (id) => document.getElementById(id);
   const game = $('game'), field = $('field'), pad = $('pad'), sumEl = $('sum'), barEl = $('bar').firstElementChild,
-    leftEl = $('left'), hint = $('hint'), win = $('win'), start = $('start'), head = $('head');
-  $('home').href = /\/404\.html$/.test(location.pathname) ? location.pathname.replace(/404\.html$/, 'index.html') : SITE_HOME;
+    leftEl = $('left'), hint = $('hint'), win = $('win'), start = $('start'), hud = $('hud'), big = $('big');
 
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fmt = (n) => n >= 1e6 ? [(n / 1e6).toFixed(n >= 1e7 ? 0 : 1).replace(/\.0$/, ''), 'M']
@@ -160,8 +255,7 @@ if (/(^|\.)kirtanpurohit\.com$/.test(location.hostname)) {
   const fmtSum = (n) => n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? Math.round(n / 1e3) + 'K' : String(n);
 
   /* The deck: every reel's real figure, each dealt once, in an order that leans toward the hits. A round is the next
-     ROUND figures off the deck, and the target is exactly what that round drops. Nothing is repeated to reach a number;
-     when the whole deck has been dealt it is shuffled again. */
+     ROUND figures off the deck, and the target is exactly what that round drops. When the deck runs out it is shuffled again. */
   let deck = [], round = 0, queue = [], roundTotal = 0, dropped = 0;
   function shuffle() { deck = VIEWS.map((v) => [Math.pow(Math.random(), 1 / Math.pow(v, 0.5)), v]).sort((a, b) => b[0] - a[0]).map((x) => x[1]); }
   function deal() {
@@ -170,7 +264,6 @@ if (/(^|\.)kirtanpurohit\.com$/.test(location.hostname)) {
     roundTotal = queue.reduce((a, b) => a + b, 0);
   }
 
-  /* a small pool of nodes, reused */
   const POOL = 9, items = [];
   for (let i = 0; i < POOL; i++) {
     const n = document.createElement('div'); n.className = 'v';
@@ -181,17 +274,27 @@ if (/(^|\.)kirtanpurohit\.com$/.test(location.hostname)) {
   for (let i = 0; i < 4; i++) { const n = document.createElement('div'); n.className = 'pop'; field.appendChild(n); pops.push(n); }
   let popI = 0;
 
-  let W = 0, H = 0, headH = 0, padW = 0, padX = 0, padY = 0, target = 0, sum = 0, caught = 0, last = 0, nextAt = 0,
-    running = false, raf = 0, won = false, played = 0, keyDir = 0, first = true, hitT = 0;
+  let W = 0, H = 0, headH = 0, padW = 0, padX = 0, padY = 0, target = 0, sum = 0, caught = 0, missed = 0, last = 0, nextAt = 0,
+    running = false, raf = 0, won = false, played = 0, keyDir = 0, first = true, hitT = 0, begun = false;
 
+  /* the big 404 is sized from the space actually left under the score strip, never from the viewport */
+  function fitBig() {
+    const aw = W * 0.9, ah = (H - headH) * 0.78;
+    if (aw <= 0 || ah <= 0) return;
+    big.style.fontSize = '100px';
+    const bw = big.offsetWidth || 210;
+    big.style.fontSize = Math.max(40, Math.min(100 * aw / bw, ah / 0.8)).toFixed(1) + 'px';
+  }
   function size() {
-    W = game.clientWidth; H = game.clientHeight; headH = head.offsetHeight;
+    W = game.clientWidth; H = game.clientHeight; headH = hud.offsetHeight;
+    game.style.setProperty('--hud', headH + 'px');
     padW = Math.max(96, Math.min(190, W * 0.3));
-    padY = H - Math.max(86, H * 0.13);
+    padY = Math.max(headH + 60, H - Math.max(66, H * 0.12));
+    game.style.setProperty('--mid', (headH + (padY - headH) / 2) + 'px');
     pad.style.width = padW + 'px';
     target = Math.max(padW / 2, Math.min(W - padW / 2, target || W / 2));
     if (!padX) padX = target;
-    drawPad();
+    drawPad(); fitBig();
   }
   function drawPad() { pad.style.transform = `translate3d(${(padX - padW / 2).toFixed(1)}px,${padY}px,0)`; }
 
@@ -199,20 +302,19 @@ if (/(^|\.)kirtanpurohit\.com$/.test(location.hostname)) {
     if (!queue.length) return;
     const it = items.find((i) => !i.on); if (!it) return;
     const val = queue.shift(), [num, unit] = fmt(val); dropped++;
-    const big = Math.min(1, Math.log10(val) / 7);                    /* bigger counts are bigger and slower */
-    const fs = Math.round((W < 560 ? 20 : 26) + big * big * (W < 560 ? 24 : 40));
+    const big_ = Math.min(1, Math.log10(val) / 7);                  /* bigger counts are bigger and slower */
+    const fs = Math.round((W < 560 ? 20 : 26) + big_ * big_ * (W < 560 ? 24 : 40));
     it.n.className = 'v c' + ((Math.random() * 4) | 0);
     it.n.style.fontSize = fs + 'px';
     it.n.innerHTML = num + (unit ? '<small>' + unit + '</small>' : '');
     it.w = it.n.offsetWidth; it.h = it.n.offsetHeight;
     const ramp = Math.min(1, played / 60);
-    it.vy = (H * (0.30 + ramp * 0.24)) * (1.25 - big * 0.45) * (calm ? 0.7 : 1);
-    if (first) {                                                     /* the first one lands on you: a point in the first second */
-      first = false; it.x = padX - it.w / 2; it.y = headH - it.h * 0.5; it.vy = H * 0.52;
+    it.vy = ((H - headH) * (0.34 + ramp * 0.26)) * (1.25 - big_ * 0.45) * (calm ? 0.7 : 1);
+    if (first) {                                                    /* the first one lands on you: a point in the first second */
+      first = false; it.x = padX - it.w / 2; it.y = headH - it.h * 0.5; it.vy = (H - headH) * 0.6;
     } else {
-      /* never further from the paddle than you can reasonably travel */
       const reach = W * (0.55 + ramp * 0.3), lo = Math.max(8, padX - reach), hi = Math.min(W - it.w - 8, padX + reach - it.w);
-      it.x = lo + Math.random() * Math.max(0, hi - lo); it.y = headH - it.h;      /* starts hidden behind the header */
+      it.x = lo + Math.random() * Math.max(0, hi - lo); it.y = headH - it.h;      /* starts hidden behind the strip */
     }
     it.x = Math.max(8, Math.min(W - it.w - 8, it.x));
     it.rot = (Math.random() - 0.5) * 10; it.val = val; it.on = true;
@@ -232,13 +334,13 @@ if (/(^|\.)kirtanpurohit\.com$/.test(location.hostname)) {
     pad.classList.add('hit'); hitT = performance.now() + 140;
     hint.classList.add('off');
   }
-  function label() { leftEl.textContent = `Round ${round}. ${fmtSum(sum)} of ${fmtSum(roundTotal)} caught.`; }
+  function label() { leftEl.textContent = caught + missed ? `Round ${round}. ${caught} caught, ${missed} missed.` : `Round ${round}. ${ROUND} view counts to catch.`; }
 
   function finish() {
     won = true; running = false;
     $('wintitle').textContent = Math.round(sum / roundTotal * 100) + '%'; $('wintitle').hidden = false;
-    $('wintext').textContent = `Round ${round}: you caught ${fmtSum(sum)} of the ${fmtSum(roundTotal)} views that fell, in ${caught} of ${ROUND} catches. Every figure is a real reel.`;
-    win.classList.add('on'); $('again').focus({ preventScroll: true });
+    $('wintext').textContent = `${fmtSum(sum)} of ${fmtSum(roundTotal)} views caught. ${caught} of ${ROUND} reels.`;
+    game.classList.add('over'); win.classList.add('on'); win.focus({ preventScroll: true });
   }
 
   function frame(now) {
@@ -255,7 +357,7 @@ if (/(^|\.)kirtanpurohit\.com$/.test(location.hostname)) {
       const py = it.y; it.y += it.vy * dt;
       const bottom = it.y + it.h;
       if (py + it.h <= padY + 14 && bottom >= padY && it.x + it.w > l - 4 && it.x < r + 4) { catchIt(it); continue; }
-      if (it.y > H + 10) { it.on = false; it.n.style.transform = 'translate3d(-999px,-999px,0)'; continue; }
+      if (it.y > H + 10) { it.on = false; it.n.style.transform = 'translate3d(-999px,-999px,0)'; missed++; label(); continue; }
       it.n.style.transform = `translate3d(${it.x.toFixed(1)}px,${it.y.toFixed(1)}px,0) rotate(${it.rot.toFixed(1)}deg)`;
     }
     if (!queue.length && !items.some((i) => i.on)) { finish(); return; }      /* the round is over when its last figure has landed or gone */
@@ -263,25 +365,28 @@ if (/(^|\.)kirtanpurohit\.com$/.test(location.hostname)) {
   }
 
   function play() {
-    if (running || won || document.hidden) return;
+    if (!begun || running || won || document.hidden) return;
     running = true; last = performance.now(); if (nextAt < last) nextAt = last;
     if (!raf) raf = requestAnimationFrame(frame);
   }
   function pause() { running = false; if (raf) { cancelAnimationFrame(raf); raf = 0; } }
+  function begin() { if (begun) return; begun = true; start.classList.remove('on'); play(); }
   function reset() {                       /* the next round: fresh figures off the deck, score back to zero */
-    deal(); sum = 0; caught = 0; won = false; nextAt = 0;
+    deal(); sum = 0; caught = 0; missed = 0; won = false; nextAt = 0;
     sumEl.textContent = '0'; barEl.style.transform = 'scaleX(0)'; label();
-    win.classList.remove('on'); play();
+    game.classList.remove('over'); win.classList.remove('on'); play();
   }
 
-  /* input: the paddle sits under the pointer; arrow keys (or A and D) slide it */
-  const aim = (x) => { target = Math.max(padW / 2, Math.min(W - padW / 2, x)); };
-  game.addEventListener('pointermove', (e) => aim(e.clientX));
-  game.addEventListener('pointerdown', (e) => { if (!e.target.closest('a,button')) aim(e.clientX); });
+  /* input: the paddle sits under the pointer; arrow keys (or A and D) slide it. Nothing falls until the first of:
+     Play, a pointer move or touch in the field, an arrow key. Reduced motion: Play or an arrow key only. */
+  const aim = (x) => { target = Math.max(padW / 2, Math.min(W - padW / 2, x - game.getBoundingClientRect().left)); };
+  game.addEventListener('pointermove', (e) => { aim(e.clientX); if (!calm) begin(); });
+  game.addEventListener('pointerdown', (e) => { if (e.target.closest('a,button')) return; aim(e.clientX); if (!calm) begin(); });
   addEventListener('keydown', (e) => {
-    const k = e.key;
-    if (k === 'ArrowLeft' || k === 'a' || k === 'A') { keyDir = -1; e.preventDefault(); }
-    else if (k === 'ArrowRight' || k === 'd' || k === 'D') { keyDir = 1; e.preventDefault(); }
+    const k = e.key, L = k === 'ArrowLeft' || k === 'a' || k === 'A', R = k === 'ArrowRight' || k === 'd' || k === 'D';
+    if (!L && !R) return;
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    keyDir = L ? -1 : 1; e.preventDefault(); begin();
   });
   addEventListener('keyup', (e) => {
     const k = e.key;
@@ -289,17 +394,19 @@ if (/(^|\.)kirtanpurohit\.com$/.test(location.hostname)) {
     if ((k === 'ArrowRight' || k === 'd' || k === 'D') && keyDir > 0) keyDir = 0;
   });
   addEventListener('blur', () => { keyDir = 0; });
-  document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); else if (!start.classList.contains('on')) play(); });
-  addEventListener('resize', size);
+  win.addEventListener('keydown', (e) => { if (won && e.target === win && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); reset(); } });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); else play(); });
+  if (window.ResizeObserver) new ResizeObserver(size).observe(game); else addEventListener('resize', size);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(size);
   $('again').addEventListener('click', reset);
-  $('go').addEventListener('click', () => { start.classList.remove('on'); play(); });
+  $('go').addEventListener('click', begin);
 
   deal(); size(); label();
+  start.classList.add('on');
   /* for tests and the curious */
-  window.CATCH = { get round() { return round; }, get roundTotal() { return roundTotal; }, get headH() { return headH; }, get sum() { return sum; }, get caught() { return caught; }, get running() { return running; }, get padX() { return padX; },
+  window.CATCH = { get round() { return round; }, get roundTotal() { return roundTotal; }, get headH() { return headH; }, get sum() { return sum; }, get caught() { return caught; },
+    get running() { return running; }, get begun() { return begun; }, get padX() { return padX; },
     items: () => items.filter((i) => i.on).map((i) => ({ x: i.x + i.w / 2, y: i.y, val: i.val })) };
-  if (calm) start.classList.add('on');      /* asked for less motion: nothing falls until they press Play */
-  else play();
 })();
 </script>
 </body>
