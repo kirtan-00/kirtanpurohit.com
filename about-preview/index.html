@@ -1,0 +1,1644 @@
+<!doctype html>
+<html lang="en" data-wing="software" data-d="j">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<title>About (preview) | Kirtan Purohit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- The site's own Schibsted Grotesk for everything printed, plus ONE pen face, Reenie Beanie, for the thin handwritten notes only
+     (type council: the typewriter face is gone, the old typewriter lines now use the grotesk). display=swap so notes never block the page. -->
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..900&family=Reenie+Beanie&display=swap" rel="stylesheet">
+<style>
+/* Colours are the site's own (work-g.js line 61). Marker rules, shared with mock-contact-scribble.html:
+   flat strokes, round caps, no opacity or blending on a stroke.
+   On the wing ground the marker is --line (pink on blue, cobalt on pink). On paper it is ink, with cobalt as the second pen. */
+:root{--ink:#0c0d0f;--paper:#f1f2f0;--blue:#c9d8f7;--pink:#f2a7b6;--sky:#7d9bf0;--cobalt:#1c3bb0;--navy:#0f2545;
+  --ff:"Schibsted Grotesk",system-ui,sans-serif;
+  --mono:"Schibsted Grotesk",system-ui,sans-serif;   /* the old typewriter slot, now the grotesk (kept as a name so every rule below still works) */
+  --hand:"Reenie Beanie","Nanum Pen Script",cursive;--ns:44px;--ns2:34px;--pen:var(--cobalt);
+  --arrive:cubic-bezier(.2,.8,.2,1);--leave:cubic-bezier(.6,0,.85,.3);
+  --ground:var(--blue);--line:var(--pink);--alt:var(--pink);--soft:rgba(12,13,15,.72);
+  --gut:clamp(16px,4.4vw,64px)}
+html[data-wing="media"]{--ground:var(--pink);--line:var(--cobalt);--alt:var(--blue)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--ground);color:var(--ink);font-family:var(--ff);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;-webkit-text-size-adjust:100%}
+body{min-height:100vh;overflow-x:hidden;font:400 clamp(18px,1.45vw,22px)/1.4 var(--ff);letter-spacing:-.012em}
+a{color:inherit}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.kp-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* one direction at a time once scripts run; with scripts off all three read top to bottom */
+.dir{position:relative;overflow-x:clip}
+.js .dir{display:none}
+.js[data-d="j"] #dj,.js[data-d="1"] #d1,.js[data-d="2"] #d2,.js[data-d="3"] #d3{display:block}
+
+/* ---------- the marker: every stroke on this page is one of these ---------- */
+svg.mks{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.mk path{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+.mk .v1,.mk .v2{visibility:hidden}
+.m{position:absolute;display:block;pointer-events:none;color:var(--ink)}
+.c-line{color:var(--line)}.c-cob{color:var(--cobalt)}.c-ink{color:var(--ink)}
+/* draw-on: only armed when scripts run (class js), so a page with scripts off never hides anything */
+.js .mk path{stroke-dasharray:1 1;stroke-dashoffset:1;transition:stroke-dashoffset var(--dur,.5s) var(--arrive) var(--dl,0s)}
+.js .on>.mks .mk path,.js .mk.on path{stroke-dashoffset:0}
+.js .m:not(.on) path,.js .hw:not(.on) path,.js .mk.solo:not(.on) path{visibility:hidden!important}
+.noanim .mk path,.noanim .cover{transition:none!important}
+/* boil: three takes of the same stroke, swapped at about 8 a second, only while on screen */
+@keyframes boil{0%{visibility:visible}33.4%,100%{visibility:hidden}}
+@media (prefers-reduced-motion:no-preference){
+  html[data-boil="on"] .live.on .mk.bo path,html[data-boil="on"] .mk.bo.solo.live.on path{animation:boil .39s steps(1,end) infinite}
+  html[data-boil="on"] .live.on .mk.bo .v1,html[data-boil="on"] .mk.bo.solo.live.on .v1{animation-delay:-.26s}
+  html[data-boil="on"] .live.on .mk.bo .v2,html[data-boil="on"] .mk.bo.solo.live.on .v2{animation-delay:-.13s}
+}
+@media (prefers-reduced-motion:reduce){.mk path,.cover,.scrap,.sc-in{transition:none!important}}
+
+/* a word in the marker. The real word stays in the page as text; the strokes sit on top of it. */
+.hw{position:relative;display:inline-block;height:var(--hh,1em);vertical-align:middle;font:400 16px/1 var(--mono);color:var(--ink);white-space:nowrap}
+.js .hw{color:transparent}
+.js .hw .hw-t{position:absolute;inset:0;overflow:hidden;color:transparent;user-select:none}
+.hw svg{color:var(--hc,var(--ink))}
+/* stand-in for a longer line in his hand: typewriter text in a marker box, labelled */
+.ph{position:relative;display:inline-block;max-width:100%;padding:0 .12em .3em 0;font:400 var(--ns)/1.2 var(--hand);letter-spacing:0;color:var(--pen);transform:rotate(-2deg);transform-origin:left center;text-wrap:balance}
+.ph small,.ph .m{display:none}   /* the gaps for his own handwriting are set as pen notes now; the little "[your handwriting]" tag and box are not needed */
+
+/* tape, torn at both ends */
+.tape{position:absolute;display:block;width:84px;height:26px;background:var(--tape,var(--sky));
+  clip-path:polygon(0 8%,3% 0,6% 10%,9% 0,100% 0,97% 14%,100% 30%,97% 46%,100% 62%,97% 80%,100% 100%,8% 100%,4% 90%,0 100%,3% 80%,0 62%,3% 44%,0 26%)}
+html[data-wing="media"] .tape{--tape:var(--paper)}
+
+/* ---------- shared: the three sentences, the contact lines ---------- */
+.name{font:600 clamp(54px,9.6vw,150px)/.92 var(--ff);letter-spacing:-.055em;text-wrap:balance;padding-bottom:.08em}
+.say p{font:500 clamp(26px,3.3vw,50px)/1.1 var(--ff);letter-spacing:-.04em;text-wrap:balance;max-width:22em}
+.say p+p{margin-top:.55em}
+.reach{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.mail{position:relative;display:inline-flex;align-items:center;min-height:44px;font:700 clamp(21px,5.6vw,60px)/1.2 var(--ff);letter-spacing:-.035em;white-space:nowrap;text-decoration:none}
+.insta{display:inline-flex;align-items:baseline;gap:.5em;min-height:44px;padding-top:8px;font:600 clamp(22px,2.4vw,34px)/1.15 var(--ff);letter-spacing:-.03em;text-decoration:none}
+.insta small{font:500 16px/1.3 var(--ff);letter-spacing:-.005em;color:var(--soft)}
+@media (hover:hover){.mail:hover,.insta:hover{text-decoration:underline;text-decoration-thickness:.07em;text-underline-offset:.14em}}
+
+/* ================= 1. BLACKOUT ================= */
+#d1{padding:clamp(84px,11vh,120px) var(--gut) 120px}
+.b-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,600px);gap:clamp(28px,5vw,90px);align-items:start}
+.b-left{position:sticky;top:clamp(84px,11vh,120px)}
+.b-left .name{font-size:clamp(54px,11.4vw,176px)}
+.b-left .ph{margin-top:34px}
+.b-arr{position:relative;display:inline-block;width:110px;height:52px;margin:30px 0 0 22px;vertical-align:top}
+.b-arr .m{inset:0}
+.b-go{position:relative;display:inline-flex;align-items:center;min-height:48px;margin-top:30px;padding:0 20px;font:700 18px/1 var(--mono);letter-spacing:0;transition:transform .16s var(--arrive)}
+.b-go:active{transform:scale(.96)}
+.b-go .m{inset:0}
+.b-sheet{position:relative;background:var(--paper);padding:34px clamp(20px,3vw,44px) 40px;transform:rotate(-.9deg);box-shadow:3px 4px 0 rgba(12,13,15,.16);touch-action:pan-y;cursor:crosshair;-webkit-user-select:none;user-select:none}
+.b-sheet .tape{left:50%;top:-13px;margin-left:-42px;transform:rotate(-3deg)}
+.b-hd{display:flex;justify-content:space-between;gap:12px;padding:0 0 9px;border-bottom:3px double var(--ink);font:700 14px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.b-ttl{margin:18px 0 6px;font:700 clamp(19px,1.7vw,24px)/1.25 var(--mono);letter-spacing:0}
+.b-bio{font:400 clamp(16px,1.3vw,19px)/2.5 var(--mono);letter-spacing:0;hyphens:none}
+.b-bio b{font-weight:400}.b-bio s{text-decoration:none}
+.b-bio .w{white-space:nowrap}
+.b-ft{margin-top:14px;padding-top:9px;border-top:1px solid var(--ink);font:400 14px/1.3 var(--mono)}
+.b-say{margin-top:clamp(90px,14vh,170px);display:grid;grid-template-columns:minmax(0,1fr);gap:26px}
+.b-say .say p{position:relative;padding-left:1.25em}
+.b-say .say .m{left:0;top:.12em;width:.82em;height:.8em}
+.b-chart{margin-top:clamp(110px,18vh,220px)}
+.b-chart h2{position:relative;display:inline-block;font:600 clamp(54px,9.6vw,150px)/.92 var(--ff);letter-spacing:-.055em;padding-bottom:.08em}
+.b-chart h2 .m{left:0;right:-.1em;bottom:-.16em;height:.2em}
+.ch{position:relative;margin-top:clamp(50px,7vh,84px);display:grid;grid-template-columns:clamp(96px,16vw,220px) clamp(120px,20vw,280px) minmax(0,1fr);column-gap:clamp(18px,4vw,70px);align-items:start}
+.ch-ax{left:-10px;right:-10px;top:58px;height:14px}
+.ch-lab{height:58px;display:flex;align-items:flex-start}
+.ch-me{position:relative;height:74px;margin-top:14px}
+.ch-long{position:relative;height:clamp(1700px,260vh,2500px);margin-top:14px;overflow:hidden}
+.ch-me .m,.ch-long .m{inset:0}
+.js .cover{position:absolute;left:-12px;right:-12px;top:0;height:100%;background:var(--ground)}
+.ch-notes{position:relative;height:clamp(1700px,260vh,2500px);margin-top:72px}
+.ch-notes .ph{position:absolute;left:0;max-width:min(100%,300px)}
+.ch-notes .ph:nth-child(1){top:14%}.ch-notes .ph:nth-child(2){top:46%}.ch-notes .ph:nth-child(3){top:76%}
+.ch-end{position:relative;display:flex;align-items:center;gap:18px;margin:26px 0 0 clamp(114px,calc(16vw + 4vw),290px)}
+.ch-end .arr{position:relative;width:74px;height:40px;flex:none;transform:rotate(180deg)}
+.ch-end .arr .m{inset:0}
+.b-reach{margin-top:clamp(100px,16vh,200px)}
+@media (max-width:820px){
+  .b-top{grid-template-columns:minmax(0,1fr)}
+  .b-left{position:static}
+  .b-left .ph{margin-top:22px}
+  .b-arr{width:70px;height:40px;transform:rotate(62deg);margin:34px 0 0 26px}
+  .ch{grid-template-columns:84px 112px minmax(0,1fr);column-gap:14px}
+  .ch-end{margin-left:98px}
+}
+
+/* ================= 2. ONE LINE ================= */
+#d2{padding:clamp(84px,11vh,120px) var(--gut) 150px}
+#o-ink{color:var(--line)}
+.o-about{position:relative;display:inline-block;font:600 clamp(54px,12.4vw,196px)/.92 var(--ff);letter-spacing:-.055em;padding-bottom:.06em}
+.o-about s{text-decoration:none}
+.o-about .m{left:-.06em;right:-.08em;top:.18em;bottom:.1em}
+.o-arr{position:absolute;left:112%;top:34%;width:.9em;height:.46em;transform:rotate(118deg)}
+.o-arr .m{inset:0}
+#d2 .name{font-size:clamp(54px,12.4vw,196px);margin-top:.04em;position:relative}
+.st{position:relative;width:min(46vw,620px);margin-top:clamp(120px,19vh,210px)}
+.st.r{margin-left:auto}
+.st .lab{position:relative;display:block;width:fit-content;padding:9px 20px 7px;background:var(--paper);transform:rotate(-3deg);margin:0 0 22px -8px;
+  clip-path:polygon(0 0,100% 0,98.4% 18%,100% 36%,98.4% 56%,100% 76%,98.4% 100%,0 100%,1.6% 80%,0 60%,1.6% 40%,0 20%)}
+.st.r .lab{transform:rotate(2.4deg)}
+.st .lab h2{font:700 18px/1 var(--mono);letter-spacing:.04em;text-transform:uppercase}
+.st .lab .hw{--hh:24px;display:block}
+.big{position:relative;display:inline-block;font:600 clamp(46px,7.4vw,118px)/.94 var(--ff);letter-spacing:-.05em;padding-bottom:.08em;text-wrap:balance}
+.st p.t{margin-top:16px;font:500 clamp(21px,2vw,30px)/1.22 var(--ff);letter-spacing:-.025em;max-width:22em;text-wrap:pretty}
+.ring{position:relative;white-space:nowrap}
+.ring .m{left:-.08em;right:-.2em;top:-.1em;bottom:-.14em}   /* was -.34em on the left, which put the ring over the r of "engineer" */
+.big .u2{left:0;right:-.04em;bottom:-.1em;height:.22em}
+.o-plus{display:flex;align-items:center;gap:14px;margin-top:26px}
+.o-plus .hw{--hh:clamp(34px,4.4vw,62px);--hc:var(--ink)}
+.o-more{position:absolute;left:.04em;bottom:100%;--hh:clamp(30px,3.6vw,52px);margin-bottom:.1em;transform:rotate(-5deg)}
+.st.claude .big{margin-top:clamp(40px,5vw,66px)}
+.frames{position:relative;display:flex;gap:0;margin:6px 0 30px;height:clamp(170px,19vw,250px)}
+.fr{position:relative;flex:0 0 auto;width:clamp(120px,14.5vw,196px);height:clamp(146px,17.6vw,236px);background:var(--paper);padding:9px 9px 34px;box-shadow:2px 3px 0 rgba(12,13,15,.16)}
+.fr:nth-child(1){transform:rotate(-5deg)}.fr:nth-child(2){transform:rotate(3deg) translate(-12px,16px)}.fr:nth-child(3){transform:rotate(-2deg) translate(-26px,-4px)}
+.fr span{display:flex;align-items:center;justify-content:center;width:100%;height:100%;background:rgba(12,13,15,.1);font:400 15px/1 var(--mono)}
+.fr .tape{left:50%;top:-12px;width:64px;height:22px;margin-left:-32px;transform:rotate(4deg)}
+.st.dead{width:min(40vw,520px)}
+.st.dead .big{color:var(--ink)}
+.st.dead .big .m{left:-.04em;right:-.04em;top:.06em;bottom:.04em}
+.st.dead .ph{margin-top:22px}
+.o-end{position:relative;margin-top:clamp(150px,24vh,260px);display:flex;flex-direction:column;align-items:center;text-align:center}
+.o-end .reach{align-items:center}
+.o-end .insta{margin-top:clamp(40px,6vh,70px)}
+@media (max-width:820px){
+  #d2{padding-left:74px;padding-right:16px}
+  .st,.st.dead{width:auto;margin-top:150px}
+  .st.r{margin-left:0}
+  .st.dead{margin-left:64px}
+  .frames{height:auto;margin-bottom:26px}
+  .fr{width:31%;height:auto;aspect-ratio:5/6;padding:6px 6px 22px}
+  .fr:nth-child(2){transform:rotate(3deg) translate(-4px,12px)}.fr:nth-child(3){transform:rotate(-2deg) translate(-8px,-2px)}
+  .o-end{margin-left:-58px;margin-top:190px}
+  .o-arr{display:none}
+}
+
+/* ================= 3. THE DESK ================= */
+#d3{padding:0}
+.desk{position:relative;height:max(100vh,880px);min-height:880px;overflow:hidden}
+.scrap{position:absolute;left:var(--x);top:var(--y);width:var(--w);touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none;will-change:transform}
+.scrap:active{cursor:grabbing}
+.sc-in{position:relative;display:block;transform:rotate(var(--r,0deg));transition:transform .2s var(--arrive),box-shadow .2s var(--arrive);box-shadow:2px 3px 0 rgba(12,13,15,.16)}
+.scrap.held .sc-in{transform:rotate(calc(var(--r,0deg) * .35)) scale(1.025);box-shadow:7px 11px 0 rgba(12,13,15,.13)}
+.scrap.going{transition:transform .55s var(--arrive)}
+.scrap a,.scrap button{cursor:pointer}
+.scrap:focus-visible{outline:none}.scrap:focus-visible .sc-in{outline:2px solid var(--ink);outline-offset:4px}
+.paper{background:var(--paper);--bg:var(--paper)}
+.s-main .sc-in{padding:clamp(30px,3.2vw,48px) clamp(24px,3vw,46px) clamp(30px,3vw,44px)}
+.s-main .name{font-size:clamp(46px,5.6vw,84px)}
+.s-main .say{margin-top:26px}
+.s-main .say p{font-size:clamp(22px,2.05vw,30px);line-height:1.16;letter-spacing:-.03em}
+.s-main .reach{margin-top:30px;gap:2px}
+.s-main .mail{font-size:clamp(19px,1.9vw,27px)}
+.s-main .insta{font-size:clamp(19px,1.7vw,24px);padding-top:0}
+.s-main .tape{left:-34px;top:4px;transform:rotate(-38deg)}
+.s-main .tape+.tape{left:auto;right:-34px;top:2px;transform:rotate(36deg)}
+.s-cert .sc-in{padding:12px}
+.cert{border:1px solid var(--cobalt);outline:3px solid var(--cobalt);outline-offset:3px;margin:6px;padding:22px 16px 18px;text-align:center;color:var(--navy)}
+.cert small{display:block;font:700 13px/1.3 var(--mono);letter-spacing:.14em;text-transform:uppercase}
+.cert strong{display:block;margin:12px 0 4px;font:600 clamp(26px,2.4vw,34px)/1.02 var(--ff);letter-spacing:-.04em;text-wrap:balance}
+.cert span{display:block;font:400 15px/1.5 var(--mono)}
+.s-cert .ph{position:absolute;right:6px;bottom:-62px;transform:rotate(-5deg)}   /* the card sits at +3deg, so the note is turned -5 to read at -2 like the rest */
+.s-call .sc-in{padding:22px 20px 64px;clip-path:polygon(0 0,100% 0,100% 88%,93% 93%,86% 87%,78% 94%,70% 88%,61% 95%,52% 89%,44% 96%,35% 90%,26% 96%,17% 90%,9% 95%,0 90%);box-shadow:none}
+.call h2{font:700 20px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;padding-bottom:9px;border-bottom:3px double var(--ink)}
+.call dl{margin-top:10px;font:400 15px/1.3 var(--mono)}
+.call dl div{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid rgba(12,13,15,.3)}
+.call dt{flex:0 0 5.6em;font-weight:700}
+.call dd{position:relative}
+.call dd .m{left:-.5em;right:-.6em;top:-.4em;bottom:-.45em}
+.s-venn .sc-in{padding:14px 14px 12px}
+.venn{position:relative;height:190px}
+.venn .m{inset:0}
+.venn .hw{position:absolute;--hh:19px}
+.venn .v-f{left:13%;top:44%}.venn .v-c{right:13%;top:44%}.venn .v-m{left:50%;top:40%;--hh:26px;transform:translateX(-50%)}
+.s-venn figcaption{font:400 14px/1.3 var(--mono);text-align:center;padding-top:4px}
+.sticky .sc-in{padding:20px 16px 18px;min-height:150px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px}
+.s-nice .sc-in{background:var(--sky);--bg:var(--sky)}
+.s-nice .hw{--hh:46px}
+.s-nice .m{left:14%;right:12%;bottom:22px;height:14px}
+.s-list .sc-in{background:var(--alt);--bg:var(--alt);align-items:stretch;padding:26px 18px 18px}
+.s-list ul{list-style:none;font:400 15px/1.3 var(--mono)}
+.s-list li{position:relative;padding:6px 0 6px 30px}
+.s-list li .m{left:0;top:4px;width:20px;height:18px}
+.s-list li.no .m{left:26px;right:0;top:50%;width:auto;height:10px;margin-top:-5px}
+.s-list small{font:400 13px/1.2 var(--mono)}
+.s-note .sc-in{background:var(--paper);--bg:var(--paper);min-height:0;padding:22px 14px 16px}
+.s-photo .sc-in{background:var(--paper);padding:9px 9px 38px}
+.s-photo span{display:flex;align-items:center;justify-content:center;aspect-ratio:1/1;background:rgba(12,13,15,.1);font:400 15px/1 var(--mono)}
+.s-tape{width:96px}
+.s-tape .sc-in{height:28px;box-shadow:none;background:var(--tape,var(--sky));clip-path:polygon(0 8%,3% 0,6% 10%,9% 0,100% 0,97% 14%,100% 30%,97% 46%,100% 62%,97% 80%,100% 100%,8% 100%,4% 90%,0 100%,3% 80%,0 62%,3% 44%,0 26%)}
+html[data-wing="media"] .s-tape .sc-in{--tape:var(--paper)}
+.tidy{position:absolute;left:var(--x);top:var(--y);z-index:60;display:inline-flex;align-items:center;justify-content:center;min-width:112px;min-height:56px;padding:10px 22px;transform:rotate(-4deg);transition:transform .16s var(--arrive)}
+.tidy:active{transform:rotate(-4deg) scale(.95)}
+.tidy .m{inset:0}
+.tidy .hw{--hh:30px}
+.tidy .hw-t{font-size:18px}
+.h-p{display:none}
+.d-hint{position:absolute;left:var(--gut);bottom:18px;font:400 14px/1.3 var(--mono);color:var(--ink)}
+@media (max-width:820px){
+  .desk{height:auto;min-height:0;overflow:visible;padding:84px 16px 150px;display:flex;flex-direction:column;align-items:flex-start}
+  .scrap{position:relative;left:auto;top:auto;width:var(--pw,86%);margin:0 0 12px var(--px,0%);order:var(--o,5)}
+  .s-main{--pw:100%;order:0;margin-bottom:8px}
+  .s-main .tape{left:-30px;top:-4px;width:70px;height:22px}.s-main .tape+.tape{right:-30px;top:-6px}
+  .s-cert .ph{right:6px;bottom:-52px}
+  .s-cert{margin-bottom:64px}
+  .s-tape{position:absolute;left:var(--tx);top:var(--ty);width:84px;margin:0}
+  .tidy{position:relative;left:auto;top:auto;order:1;align-self:flex-end;margin:12px 6px 18px 0}
+  .d-hint{position:static;order:2;margin:0 0 18px}
+  .h-d{display:none}.h-p{display:inline}
+}
+
+/* ================= J. THE JOURNEY: one line, then the desk ================= */
+#dj{padding:clamp(84px,11vh,120px) var(--gut) 0;--line:var(--pink);--ground:var(--blue);--alt:var(--pink);background:var(--blue)}
+#dj .tape{--tape:var(--sky)}
+#j-ink{color:var(--pink);z-index:0}
+#j-ink path{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+#j-ink path.v1,#j-ink path.v2{visibility:hidden}
+#dj>*:not(svg){position:relative;z-index:1}
+#dj .name{font-size:clamp(54px,12.4vw,196px);margin-top:.04em}
+.j-grid{left:calc(100% + 8vw);top:-40px;width:30vw;height:320px}
+.j-plus{display:flex;margin-top:26px}
+.j-plus .hw{--hh:clamp(34px,4.4vw,62px)}
+#dj .frames{margin-top:34px;margin-bottom:0}
+.st p.slot{margin-top:0;font:500 clamp(26px,3.3vw,50px)/1.1 var(--ff);letter-spacing:-.04em;max-width:14em;text-wrap:balance}
+#j-deg{margin-top:clamp(150px,22vh,240px)}
+/* college: two taped video cards (links, to fill) and the YouTube channel button */
+#j-sw .vids{display:flex;gap:6%;margin:34px 0 34px}
+.vc{position:relative;display:block;flex:1 1 0;min-width:0;background:var(--paper);padding:9px 9px 38px;box-shadow:2px 3px 0 rgba(12,13,15,.16);color:var(--ink);text-decoration:none;transition:transform .2s}
+.vc:nth-child(1){transform:rotate(-3deg)}.vc:nth-child(2){transform:rotate(2.5deg) translateY(10px)}
+.vc span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;width:100%;aspect-ratio:4/3;background:rgba(12,13,15,.1);font:400 14px/1 var(--mono)}
+.vc .play{display:block;flex:none;width:52px;height:56px;overflow:visible;fill:none;stroke:var(--pink);stroke-width:6.2;stroke-linecap:round;stroke-linejoin:round}
+.vc .play path{stroke-dasharray:1 1.2}
+.vc .play path+path{stroke-width:5.2}
+.js .vc .play:not(.on) path{visibility:hidden;stroke-dashoffset:1}
+.js .vc .play.on path{stroke-dashoffset:0;transition:stroke-dashoffset .22s ease-out}
+.js .vc .play.on path+path{transition-duration:.18s;transition-delay:.22s}
+@media (prefers-reduced-motion:reduce){.js .vc .play path{visibility:visible!important;stroke-dashoffset:0!important;transition:none!important}}
+.vc b{position:absolute;left:9px;right:9px;bottom:9px;font:600 15px/1.1 var(--mono);letter-spacing:0;padding-bottom:.2em}
+.vc .tape{left:50%;top:-12px;width:64px;height:22px;margin-left:-32px;transform:rotate(4deg)}
+.yt{display:inline-flex;align-items:center;gap:12px;min-height:48px;margin-top:22px;padding:0 24px 0 18px;border:2.5px solid var(--ink);border-radius:999px;background:var(--paper);color:var(--ink);font:600 clamp(17px,1.5vw,21px)/1 var(--ff);letter-spacing:-.02em;text-decoration:none;box-shadow:2px 3px 0 rgba(12,13,15,.16);transition:transform .15s,background .15s,color .15s}
+.yt .tri{display:block;flex:none;width:15px;height:17px;overflow:visible;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.yt:active{transform:translateY(1px)}
+@media (hover:hover){.yt:hover{background:var(--ink);color:var(--paper)}.vc:hover{transform:rotate(0) translateY(-3px)}}
+.yt:focus-visible,.vc:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
+/* the split: two photos, the line forks, the right one is the road taken */
+#j-split .sp{display:flex;justify-content:space-between;margin-top:78px}
+#j-split .fr{width:44%;height:auto;aspect-ratio:5/6;padding:9px 9px 34px;transform:none}
+#j-split .fr:nth-child(1){transform:rotate(-3deg)}#j-split .fr:nth-child(2){transform:rotate(2.5deg) translateY(14px)}
+.j-land{position:absolute;left:var(--x);top:var(--y);width:250px;height:250px;pointer-events:none}
+#jdesk{margin:clamp(200px,30vh,320px) calc(var(--gut) * -1) 0}
+@media (min-width:821px){#jdesk{height:max(100vh,1080px);min-height:1080px}}
+.s-blank .sc-in{min-height:120px;padding:18px 14px;display:flex;align-items:center;justify-content:center;font:400 16px/1.3 var(--mono);letter-spacing:0;text-align:center}
+.s-blank.b-sky .sc-in{background:var(--sky)}.s-blank.b-pink .sc-in{background:var(--pink)}
+.s-card .sc-in{padding:26px 28px 24px}
+.s-card h2{font:600 clamp(40px,4.4vw,64px)/.95 var(--ff);letter-spacing:-.05em;padding-bottom:.1em}
+.s-card .reach{margin-top:10px;gap:2px}
+.s-card .mail{font-size:clamp(19px,1.9vw,27px)}
+.s-card .insta{font-size:clamp(19px,1.7vw,24px);padding-top:0}
+.s-card .tape{left:50%;top:-13px;margin-left:-42px;transform:rotate(-3deg)}
+.s-books .sc-in{box-shadow:none;display:flex;flex-direction:column-reverse;padding:0 0 4px}
+.s-books span{display:flex;align-items:center;height:34px;margin-top:2px;padding:0 14px;font:400 14px/1 var(--mono);letter-spacing:0;background:var(--navy);color:var(--paper);
+  width:calc(78% + var(--i) * 4%);margin-left:calc(var(--i) * 3%);transform:rotate(calc((var(--i) - 2) * 1.6deg));box-shadow:2px 2px 0 rgba(12,13,15,.16)}
+.s-books span:nth-child(2){background:var(--paper);color:var(--ink);height:28px;width:70%}
+.s-books span:nth-child(3){background:var(--cobalt);height:40px}
+.s-books span:nth-child(4){background:var(--sky);color:var(--ink);height:26px;width:66%;margin-left:16%}
+.s-books span:nth-child(5){background:var(--paper);color:var(--ink);width:74%;transform:rotate(-9deg) translate(6px,-4px)}
+.s-pen .sc-in{box-shadow:none;background:none}
+.s-pen svg{display:block;width:100%;height:auto}
+#jdesk .s-list .sc-in{background:var(--pink)}
+#jdesk .c-desk{color:var(--pink)}
+@media (max-width:820px){
+  :root{--ns:34px;--ns2:30px}
+  #dj{padding-left:74px;padding-right:16px}
+  #dj>.o-about,#dj>.name{margin-left:-58px}
+  #dj .st{width:auto;margin-top:190px}
+  .j-grid{left:0;top:-170px;width:100%;height:130px}
+  #dj #j-deg{margin-top:290px}
+  #j-split .sp{margin-top:66px}
+  #j-split .fr{padding:6px 6px 24px}
+  #j-sw .vids{gap:5%}
+  .vc{padding:6px 6px 36px}
+  .vc span{font-size:12px;gap:8px}
+  .vc .play{width:40px;height:43px;stroke-width:7.6}.vc .play path+path{stroke-width:6.4}
+  .vc b{left:6px;right:6px;bottom:6px;font-size:12px}
+  #jdesk{margin:260px -16px 0 -74px}
+  .j-land{position:relative;left:auto;top:auto;order:0;width:230px;height:230px;margin:0 0 10px 30px}
+  #jdesk .s-card{--pw:92%;order:1}
+  #jdesk .tidy{order:2}
+  #jdesk .d-hint{order:3}
+  .s-pen{position:absolute;left:44%;top:250px;width:200px}
+}
+
+.dup{position:relative;display:inline-block}
+.name.dup .m{left:-.04em;right:-.06em;top:.2em;bottom:.12em}
+.big.dup .m{left:-.04em;right:-.06em;top:.14em;bottom:.1em}
+.u3{left:0;right:-.04em;height:.12em}.u3.a{bottom:-.16em}.u3.b{bottom:-.29em;left:.08em}.u3.c{bottom:-.42em;right:.22em}
+#dj .big .u2{bottom:-.24em}
+#dj .j-plus{margin-top:calc(.3em + 52px)}
+
+.ch-notes .ph:nth-child(4){top:91%}
+#jdesk .s-list li.sq{padding:2px 0 2px 46px}
+@media (min-width:821px){#j-next{min-height:300px}}
+/* ================= PEN NOTES: the small sub text. Thin cobalt pen (Reenie Beanie) on the clean grotesk; one ink, one size per screen, one tilt ================= */
+.pn{display:block;font:400 var(--ns)/1.2 var(--hand);letter-spacing:0;color:var(--pen);padding:0 .12em .3em 0;transform:rotate(-2deg);transform-origin:left center;text-wrap:balance;font-synthesis:none}
+.pn svg.pa{display:inline-block;flex:none;width:44px;height:26px;overflow:visible;fill:none;stroke:var(--pen);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pn svg.pa *{vector-effect:non-scaling-stroke}
+.pn-row{display:flex;align-items:flex-start;gap:10px}
+.pn-row .pa{margin-top:.2em}
+.pn svg.pa-up{transform:rotate(-58deg);margin-top:.35em}
+#dj>.pn-top{margin-top:clamp(70px,9vh,88px);max-width:min(100%,760px)}
+#dj>.pn-top+#j-deg{margin-top:clamp(40px,8vh,90px)}
+#dj .j-plus{display:block;max-width:min(100%,520px)}
+.d-hint.pn{position:absolute;left:var(--gut);bottom:10px;max-width:min(46vw,640px);margin:0}
+.s-card .pn.lbl{position:absolute;left:0}
+.scrap .lbl{position:absolute;left:4px;top:100%;margin-top:6px;width:max-content;max-width:min(240px,calc(100vw - 32px))}
+.s-list small{display:none}
+#jdesk .s-list ul{font:400 var(--ns2)/1.1 var(--hand);color:var(--pen)}
+#jdesk .s-list li{padding:2px 0 .3em 30px}
+#jdesk .s-list li.sq{font-size:var(--ns2)}
+#jdesk .s-list li .m{top:6px}
+#jdesk .s-list li.no .m{top:48%}
+/* the interest objects: a book stack, headphones, a screen, a browser window. Flat shapes, hard shadow, the same as the other scraps. */
+.scrap[data-open]{cursor:pointer}
+.scrap[data-open]:active{cursor:grabbing}
+@media (hover:hover){.scrap[data-open]:hover .sc-in{transform:rotate(calc(var(--r,0deg) * .5)) translateY(-3px)}.scrap[data-open].held .sc-in{transform:rotate(calc(var(--r,0deg) * .35)) scale(1.025)}}
+.s-shape .sc-in,.s-shape.held .sc-in,.scrap.s-shape.held .sc-in{box-shadow:none;background:none}
+.scrap.s-books.held .sc-in,.scrap.s-pen.held .sc-in,.scrap.s-tape.held .sc-in,.scrap.s-call.held .sc-in{box-shadow:none}   /* cut-out shapes never get the rectangle shadow when picked up */
+.s-shape svg{display:block;width:100%;height:auto;filter:drop-shadow(2px 3px 0 rgba(12,13,15,.16))}
+.s-shape.held svg{filter:drop-shadow(7px 11px 0 rgba(12,13,15,.13))}
+.s-books .sc-in{overflow:visible}
+
+@media (max-width:820px){
+  .d-hint.pn{position:static;order:3;max-width:none;margin:0 0 18px}
+  #j-deg p.t{line-height:1.8}
+  .ring .m{top:-.12em;bottom:-.16em}
+  .scrap .lbl{position:relative;left:0;top:auto;margin:2px 0 0;max-width:100%;width:auto}
+  #dj>.pn-top{margin-top:48px;margin-left:-58px;max-width:280px}
+  .ch-notes .ph{left:12px;max-width:calc(100% - 12px)}
+  #dj>.pn-top .pa{display:none}
+  #dj>.pn-top+#j-deg,#dj #j-deg{margin-top:240px}
+  .s-tape[data-id="tape3"]{display:none}
+  #jdesk .s-shape{--pw:58%}
+}
+/* ================= THE INTEREST PAGE: opens over the page from a desk object; has its own #hash ================= */
+#ip{position:fixed;inset:0;z-index:300;overflow:auto;overscroll-behavior:contain;background:var(--blue);color:var(--ink);visibility:hidden;opacity:0;transform:translateY(28px);
+  transition:opacity .32s var(--arrive),transform .5s var(--arrive),visibility 0s linear .5s}
+#ip.open{visibility:visible;opacity:1;transform:none;transition-delay:0s}
+#ip:focus{outline:none}
+.ip-in{position:relative;max-width:1500px;margin:0 auto;padding:clamp(88px,12vh,120px) var(--gut) 140px}
+.ip-x{position:fixed;right:max(16px,env(safe-area-inset-right));top:max(16px,env(safe-area-inset-top));z-index:2;display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 18px 0 20px;background:var(--paper);color:var(--ink);font:600 18px/1 var(--ff);letter-spacing:-.01em;border-radius:0;box-shadow:2px 3px 0 rgba(12,13,15,.16);transition:transform .16s var(--arrive)}
+.ip-x:active{transform:scale(.96)}
+.ip-x svg{width:16px;height:16px;fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round}
+.ip-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(28px,5vw,90px);align-items:start}
+.ip-head{position:sticky;top:clamp(84px,11vh,120px)}
+#ip-h{font:600 clamp(56px,7.6vw,124px)/.95 var(--ff);letter-spacing:-.055em;padding-bottom:.14em;text-wrap:balance;overflow-wrap:break-word}
+#ip-h:focus{outline:none}
+.ip-notes{margin-top:18px;display:flex;flex-direction:column;gap:6px;max-width:15em}
+.ip-notes .pn{max-width:min(100%,520px)}
+.ip-src{display:inline-flex;align-items:center;min-height:48px;margin-top:22px;font:700 clamp(21px,2.4vw,30px)/1.2 var(--ff);letter-spacing:-.03em;text-decoration:underline;text-decoration-thickness:.07em;text-underline-offset:.16em}
+.ip-sheet{position:relative;background:var(--paper);padding:clamp(28px,3vw,46px) clamp(22px,3vw,46px) clamp(30px,3vw,46px);transform:rotate(-.5deg);box-shadow:3px 4px 0 rgba(12,13,15,.16)}
+.ip-sheet .tape{left:50%;top:-13px;margin-left:-42px;transform:rotate(-3deg);--tape:var(--sky)}
+.ip-sheet h3{margin:1.5em 0 .4em;font:700 clamp(18px,1.5vw,22px)/1.25 var(--ff);letter-spacing:-.015em}
+.ip-sheet section+section{margin-top:clamp(26px,3vw,40px)}
+.ip-sheet h3:first-child{margin-top:0}
+.ip-sheet h2.ip-sec{margin:0 0 .6em;padding-bottom:.35em;border-bottom:3px double var(--ink);font:700 clamp(20px,1.7vw,26px)/1.2 var(--ff);letter-spacing:-.02em}
+.ip-sheet ul{list-style:none}
+.ip-sheet li{padding:.5em 0;border-bottom:1px solid rgba(12,13,15,.2);font:500 clamp(18px,1.45vw,22px)/1.4 var(--ff);letter-spacing:-.012em;overflow-wrap:anywhere}
+.ip-sheet li:last-child{border-bottom:0}
+.ip-sheet ul.ip-gifs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.ip-sheet ul.ip-gifs li{padding:0;border:0}
+.ip-sheet ul.ip-gifs img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:rgba(12,13,15,.08)}
+.ip-sheet li a{text-decoration:underline;text-decoration-thickness:.06em;text-underline-offset:.15em}
+.ip-sheet li small{display:block;margin-top:.2em;font:400 clamp(16px,1.25vw,19px)/1.45 var(--ff);letter-spacing:-.005em;color:var(--soft)}
+@media (max-width:820px){
+  .ip-grid{grid-template-columns:minmax(0,1fr)}
+  .ip-head{position:static}
+  #ip-h{font-size:clamp(52px,16vw,88px)}
+  .ip-in{padding-top:92px}
+}
+@media (prefers-reduced-motion:reduce){#ip,.ip-x{transition:none!important;transform:none!important}}
+
+/* ---------- switcher (tooling, not part of the design; same box as the Contact mock) ---------- */
+#sw{position:fixed;right:10px;bottom:10px;z-index:99;display:flex;flex-direction:column;align-items:flex-end;gap:6px;font:500 13px/1.3 var(--ff);letter-spacing:0;max-width:calc(100vw - 20px)}
+#sw button{min-height:44px;min-width:44px;justify-content:center;padding:0 12px;border:1px solid var(--ink);border-radius:4px;background:var(--paper);color:var(--ink);font:500 13px/1.2 var(--ff);display:inline-flex;align-items:center}
+#sw button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+#swp{display:none;width:min(320px,calc(100vw - 20px));max-height:calc(100vh - 80px);overflow:auto;padding:12px;border:1px solid var(--ink);border-radius:4px;background:var(--paper)}
+#sw.open #swp{display:block}
+#swp p{margin:10px 0 4px}#swp p:first-child{margin-top:0}
+#swp .r{display:flex;flex-wrap:wrap;gap:6px}
+#swp .note{margin-top:12px;padding-top:10px;border-top:1px solid var(--ink)}
+html:not(.js) #sw{display:none}
+html:not(.js) .dir:not(#dj){display:none}
+</style>
+</head>
+<body>
+
+<!-- =====================================================================================================
+     J. THE JOURNEY (the chosen direction): one marker line tells the story, then lands on the desk
+     ===================================================================================================== -->
+<section class="dir" id="dj" data-dir="j" aria-label="About Kirtan Purohit">
+  <svg class="mks" id="j-ink" aria-hidden="true"></svg>
+
+  <p class="o-about" aria-hidden="true"><s>About</s><i class="m c-ink" data-m="strike"></i><span class="o-arr"><i class="m c-ink" data-m="arrow" data-w="fat"></i></span></p>
+  <h1 class="name" id="j-name">Kirtan Purohit</h1>
+  <p class="pn pn-top pn-row"><svg class="pa pa-up" viewBox="0 0 44 26" aria-hidden="true"><path d="M2 22C14 24 29 16 41 5M30 3L41 5M41 5L37 16"/></svg><span>creative producer and developer, Ahmedabad</span></p>
+
+  <div class="st l" id="j-deg">
+    <i class="m c-line j-grid" data-m="grid" data-w="2" data-still aria-hidden="true"></i>
+    <div class="lab"><h2><span class="hw" data-hw="DEGREE">Degree</span></h2></div>
+    <p class="big">Computer engineer</p>
+    <p class="t">I'm a computer engineer <span class="ring">by education.<i class="m c-cob" data-m="ring" data-w="1.8" aria-hidden="true"></i></span></p>
+  </div>
+
+  <div class="st r" id="j-sw">
+    <div class="lab"><h2><span class="hw" data-hw="COLLEGE">College</span></h2></div>
+    <p class="t">In college I made a Red Bull video and the Indus garba video. That is what got me into media.</p>
+    <div class="vids">
+      <a class="vc" href="#" data-todo="link: red bull video"><i class="tape" aria-hidden="true"></i><span><svg class="play" viewBox="0 0 60 64" aria-hidden="true"><path pathLength="1" d="M14 8C24 14 40 24 52 31C41 39 24 50 12 58C14 44 13 24 11 5"/><path pathLength="1" d="M19 15C19 28 20 40 20 49C23 47 26 45 28 43C28 36 27 28 28 21C31 24 33 26 35 27C35 31 35 35 35 38"/></svg>[video still]</span><b>Red Bull video</b></a>
+      <a class="vc" href="#" data-todo="link: indus garba video"><i class="tape" aria-hidden="true"></i><span><svg class="play" viewBox="0 0 60 64" aria-hidden="true"><path pathLength="1" d="M10 11C22 13 41 25 54 33C42 41 25 49 13 56C10 42 12 25 15 7"/><path pathLength="1" d="M18 20C18 30 20 42 21 49C24 46 27 44 29 42C29 35 28 29 28 25C31 27 34 29 36 30C36 33 36 36 36 39"/></svg>[video still]</span><b>Indus garba video</b></a>
+    </div>
+    <p class="t">I also made vlogs in college. That is how I learned editing.</p>
+    <a class="yt" href="#" data-todo="link: youtube channel" target="_blank" rel="noopener"><svg class="tri" viewBox="0 0 16 18" aria-hidden="true"><path d="M2.6 2C6 5 10 7.5 14 9.2C10 11.5 6 14 2.7 16.6C3.5 11 3.1 6 2.3 1.2"/></svg>My YouTube channel</a>
+  </div>
+
+  <div class="st l" id="j-split">
+    <div class="lab"><h2><span class="hw" data-hw="AFTER COLLEGE">After college</span></h2></div>
+    <p class="t slot">[what the two photos are: from Kirtan]</p>
+    <div class="sp">
+      <div class="fr" data-todo="photo: left"><i class="tape" aria-hidden="true"></i><span>[photo]</span></div>
+      <div class="fr" data-todo="photo: right"><i class="tape" aria-hidden="true"></i><span>[photo]</span></div>
+    </div>
+  </div>
+
+  <div class="st l" id="j-cw">
+    <div class="lab"><h2><span class="hw" data-hw="CRAYWINGZ">CrayWingz</span></h2></div>
+    <p class="big dup" aria-hidden="true">4 years<i class="m c-ink" data-m="strike"></i></p><br>
+    <p class="big">4 years<i class="m u2 c-line" data-m="under2" data-w="8" aria-hidden="true"></i></p>
+    <div class="j-plus"><p class="pn pn-row"><svg class="pa pa-up" viewBox="0 0 44 26" aria-hidden="true"><path d="M2 22C14 24 29 16 41 5M30 3L41 5M41 5L37 16"/></svg><span>on media: reels, digital video commercials, documentaries, for brands</span></p></div>
+    <p class="t">I've been working with CrayWingz for 4&nbsp;years.</p>
+    <div class="frames">
+      <div class="fr"><i class="tape" aria-hidden="true"></i><span>[photo]</span></div>
+      <div class="fr"><i class="tape" aria-hidden="true"></i><span>[photo]</span></div>
+      <div class="fr"><i class="tape" aria-hidden="true"></i><span>[photo]</span></div>
+    </div>
+  </div>
+
+  <div class="st r" id="j-next">
+    <p class="t slot">[next part of the story: from Kirtan]</p>
+  </div>
+
+  <!-- where the line lands -->
+  <div class="desk" id="jdesk">
+    <div class="j-land" id="j-land" aria-hidden="true" style="--x:27%;--y:50%"></div>
+
+    <div class="scrap s-venn" data-id="venn" tabindex="0" style="--x:2.5%;--y:57%;--w:300px;--r:2.5deg;--o:6;--pw:82%;--px:14%">
+      <figure class="sc-in paper">
+        <div class="venn" aria-hidden="true">
+          <i class="m c-desk" data-m="venn" data-w="6"></i>
+          <span class="hw v-f" data-hw="FILMS">films</span><span class="hw v-c" data-hw="CODE">code</span><span class="hw v-m" data-hw="ME">me</span>
+        </div>
+        <figcaption class="kp-sr">Films, code, and me in the overlap.</figcaption>
+      </figure>
+    </div>
+
+    <div class="scrap sticky s-nice" data-id="nice" tabindex="0" style="--x:4.5%;--y:7%;--w:178px;--r:-6deg;--o:8;--pw:46%;--px:4%">
+      <div class="sc-in"><span class="hw" data-hw="VICE!">vice!</span><i class="m c-desk" data-m="under" data-w="6" aria-hidden="true"></i></div>
+    </div>
+
+    <div class="scrap s-blank b-sky" data-id="blank1" tabindex="0" style="--x:19%;--y:22%;--w:170px;--r:4deg;--o:9;--pw:46%;--px:50%">
+      <div class="sc-in">[your thing]</div>
+    </div>
+
+    <div class="scrap s-cert" data-id="cert" tabindex="0" style="--x:68%;--y:9%;--w:360px;--r:3deg;--o:4;--pw:88%;--px:0%">
+      <div class="sc-in paper">
+        <div class="cert">
+          <small>Degree certificate</small>
+          <strong>Computer Engineering</strong>
+          <span>awarded to Kirtan Purohit</span>
+          <span>Indus University, [year]</span>
+        </div>
+        <span class="ph"><small>[your handwriting]</small>[your note]<i class="m c-line" data-m="box" data-w="4" aria-hidden="true"></i></span>
+      </div>
+    </div>
+
+    <div class="scrap s-photo" data-id="photo" tabindex="0" style="--x:86.5%;--y:42%;--w:168px;--r:5deg;--o:10;--pw:44%;--px:52%">
+      <div class="sc-in"><span>[photo]</span></div>
+    </div>
+
+    <div class="scrap s-call" data-id="call" tabindex="0" style="--x:67%;--y:50%;--w:290px;--r:-4deg;--o:7;--pw:80%;--px:4%">
+      <div class="sc-in paper call">
+        <h2>Call sheet</h2>
+        <dl>
+          <div><dt>Shoot</dt><dd>[shoot]</dd></div>
+          <div><dt>Call time</dt><dd>[call time]<i class="m c-cob" data-m="ring" data-w="1.8" aria-hidden="true"></i></dd></div>
+          <div><dt>Location</dt><dd>[location]</dd></div>
+          <div><dt>Role</dt><dd>[your role]</dd></div>
+        </dl>
+      </div>
+    </div>
+
+    <div class="scrap s-books" data-id="books" data-open="books" role="button" tabindex="0" aria-label="Books: open my reading lists" style="--x:46%;--y:34%;--w:210px;--r:-3deg;--o:5;--pw:58%;--px:38%">
+      <div class="sc-in"><span style="--i:0">[book]</span><span style="--i:1">[book]</span><span style="--i:2">[book]</span><span style="--i:3">[book]</span><span style="--i:4">[book]</span></div>
+      <p class="pn lbl">my reading lists</p>
+    </div>
+
+    <div class="scrap s-shape s-tv" data-id="tv" data-open="tv" role="button" tabindex="0" aria-label="TV shows: open my favorite shows" style="--x:6%;--y:33%;--w:190px;--r:-3.5deg;--o:6;--pw:52%;--px:6%">
+      <div class="sc-in"><svg viewBox="0 0 200 150" aria-hidden="true"><path d="M70 30L52 4M130 30L150 6" stroke="#0c0d0f" stroke-width="5" stroke-linecap="round" fill="none"/><rect x="0" y="28" width="200" height="104" fill="#0f2545"/><rect x="14" y="42" width="140" height="76" fill="#7d9bf0"/><rect x="166" y="48" width="20" height="20" fill="#f2a7b6"/><rect x="166" y="78" width="20" height="8" fill="#f1f2f0"/><rect x="166" y="94" width="20" height="8" fill="#f1f2f0"/><rect x="26" y="132" width="22" height="12" fill="#0c0d0f"/><rect x="152" y="132" width="22" height="12" fill="#0c0d0f"/></svg></div>
+      <p class="pn lbl">tv shows</p>
+    </div>
+
+    <div class="scrap s-shape s-blog" data-id="blogs" data-open="blogs" role="button" tabindex="0" aria-label="Blogs: open my favorite blogs" style="--x:26%;--y:66%;--w:190px;--r:3deg;--o:7;--pw:52%;--px:40%">
+      <div class="sc-in"><svg viewBox="0 0 200 150" aria-hidden="true"><rect x="0" y="0" width="200" height="150" fill="#f1f2f0"/><rect x="0" y="0" width="200" height="24" fill="#7d9bf0"/><rect x="10" y="9" width="7" height="7" fill="#f1f2f0"/><rect x="22" y="9" width="7" height="7" fill="#f1f2f0"/><rect x="14" y="40" width="112" height="16" fill="#0c0d0f"/><rect x="14" y="68" width="172" height="6" fill="#0c0d0f" opacity=".22"/><rect x="14" y="82" width="160" height="6" fill="#0c0d0f" opacity=".22"/><rect x="14" y="96" width="172" height="6" fill="#0c0d0f" opacity=".22"/><rect x="14" y="110" width="104" height="6" fill="#0c0d0f" opacity=".22"/><rect x="14" y="126" width="46" height="12" fill="#f2a7b6"/></svg></div>
+      <p class="pn lbl">blogs</p>
+    </div>
+
+    <div class="scrap s-shape s-phones" data-id="phones" data-open="podcasts" role="button" tabindex="0" aria-label="Podcasts: open my favorite shows" style="--x:75%;--y:76%;--w:150px;--r:-5deg;--o:8;--pw:44%;--px:50%">
+      <div class="sc-in"><svg viewBox="0 0 160 150" aria-hidden="true"><path d="M26 92V76C26 36 52 14 80 14S134 36 134 76V92" fill="none" stroke="#0f2545" stroke-width="14" stroke-linecap="round"/><rect x="8" y="78" width="36" height="62" fill="#1c3bb0"/><rect x="116" y="78" width="36" height="62" fill="#1c3bb0"/><rect x="38" y="86" width="10" height="46" fill="#f1f2f0"/><rect x="112" y="86" width="10" height="46" fill="#f1f2f0"/></svg></div>
+      <p class="pn lbl">my favorite shows</p>
+    </div>
+
+    <div class="scrap s-blank" data-id="blank4" tabindex="0" style="--x:60%;--y:30%;--w:170px;--r:-5deg;--o:13;--pw:50%;--px:44%">
+      <div class="sc-in paper">[your thing]</div>
+    </div>
+
+    <div class="scrap s-card" data-id="card" tabindex="0" style="--x:32%;--y:10%;--w:min(34vw,480px);--r:-1.4deg">
+      <div class="sc-in paper">
+        <i class="tape" aria-hidden="true"></i>
+        <h2>Say hi</h2>
+        <div class="reach">
+          <a class="mail" href="mailto:purohit.krick@gmail.com">purohit.krick@gmail.com</a>
+          <a class="insta" href="https://www.instagram.com/kirtanheypurohit/" target="_blank" rel="noopener">Instagram <small>@kirtanheypurohit</small></a>
+        </div>
+      </div>
+    </div>
+
+    <div class="scrap sticky s-list" data-id="list" tabindex="0" style="--x:50%;--y:60%;--w:236px;--r:-2deg;--o:11;--pw:66%;--px:30%">
+      <div class="sc-in">
+        <small>[your handwriting: your list]</small>
+        <ul>
+          <li class="no"><i class="m c-ink" data-m="under" data-w="5" aria-hidden="true"></i>[your thing]</li>
+          <li class="no"><i class="m c-ink" data-m="under" data-w="5" aria-hidden="true"></i>[your thing]</li>
+          <li><i class="m c-ink" data-m="tick" data-w="4" aria-hidden="true"></i>[your thing]</li>
+          <li class="no"><i class="m c-ink" data-m="under" data-w="5" aria-hidden="true"></i>[your thing]</li>
+          <li class="no"><i class="m c-ink" data-m="under" data-w="5" aria-hidden="true"></i>[your thing]</li>
+          <li class="sq">[your thing]</li>
+          <li class="sq">[your thing]</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="scrap s-blank" data-id="blank2" tabindex="0" style="--x:3%;--y:77%;--w:190px;--r:-3deg;--o:12;--pw:54%;--px:2%">
+      <div class="sc-in paper">[your thing]</div>
+    </div>
+
+    <div class="scrap s-blank b-pink" data-id="blank3" tabindex="0" style="--x:88%;--y:66%;--w:160px;--r:7deg;--o:14;--pw:44%;--px:50%">
+      <div class="sc-in">[your thing]</div>
+    </div>
+
+    <div class="scrap s-pen" data-id="pen" aria-hidden="true" style="--x:36%;--y:79%;--w:250px;--r:-17deg">
+      <i class="sc-in"><svg viewBox="0 0 250 34"><rect x="34" y="4" width="150" height="26" fill="#0c0d0f"/><rect x="184" y="2" width="58" height="30" fill="#0f2545"/><rect x="242" y="9" width="6" height="16" fill="#0f2545"/><path d="M34 6 L14 11 L14 23 L34 28 Z" fill="#f1f2f0"/><path d="M14 12 L2 15 L2 20 L14 22 Z" fill="#f2a7b6"/><rect x="60" y="10" width="84" height="4" fill="#f1f2f0"/></svg></i>
+    </div>
+
+    <div class="scrap s-tape" data-id="tape1" aria-hidden="true" style="--x:58%;--y:4%;--r:-12deg;--tx:70%;--ty:300px"><i class="sc-in"></i></div>
+    <div class="scrap s-tape" data-id="tape2" aria-hidden="true" style="--x:17%;--y:21%;--r:28deg;--tx:4%;--ty:330px"><i class="sc-in"></i></div>
+    <div class="scrap s-tape" data-id="tape3" aria-hidden="true" style="--x:93%;--y:63%;--r:-64deg;--tx:76%;--ty:66%"><i class="sc-in"></i></div>
+
+    <button class="tidy" type="button" id="jtidy" style="--x:90%;--y:3%"><span class="hw" data-hw="TIDY">Tidy</span><i class="m c-desk" data-m="box" data-w="5" aria-hidden="true"></i></button>
+    <p class="d-hint pn">everything on the desk moves. <span class="h-d">drag it. tap the books, tv, headphones or blog.</span><span class="h-p">swipe a scrap sideways to pick it up. tap the books, tv, headphones or blog.</span></p>
+  </div>
+</section>
+
+<!-- =====================================================================================================
+     1. BLACKOUT
+     ===================================================================================================== -->
+<section class="dir" id="d1" data-dir="1" aria-label="Direction 1: Blackout">
+  <div class="b-top">
+    <div class="b-left">
+      <h1 class="name">Kirtan Purohit</h1>
+      <button class="b-go" type="button" id="b-go"><span id="b-go-t">Black it out</span><i class="m c-line" data-m="box" data-w="5" aria-hidden="true"></i></button><span class="b-arr" aria-hidden="true"><i class="m c-line" data-m="arrow" data-w="fat"></i></span>
+      <br>
+      <span class="ph"><small>[your handwriting]</small>[your one line under your name]<i class="m c-line" data-m="box" data-w="4" aria-hidden="true"></i></span>
+    </div>
+    <article class="b-sheet" id="b-sheet">
+      <i class="tape" aria-hidden="true"></i>
+      <div class="b-hd"><span>Biographical note</span><span>Page 1 of 1</span></div>
+      <h2 class="b-ttl">Kirtan Purohit, creative producer and developer</h2>
+      <!-- <b> words survive the marker. <s data-c> words are blacked out and corrected by hand above the line. Everything else goes. -->
+      <p class="b-bio" id="b-bio">Kirtan Purohit is a creative producer and developer based in Ahmedabad. For the purposes of this note <s data-c="I'M">the subject is</s> <b>a computer engineer by education.</b> <s data-c="I'VE">He has</s> <b>been working with CrayWingz for <span class="yrs">4&nbsp;years</span> on media and other projects.</b> He makes reels, digital video commercials and documentaries for brands. It was <b>then</b> that <b>Claude supported</b> <s data-c="MY">his</s> <b>engineering degree to write more code than</b> <s data-c="I">he</s> <b>could ever write in</b> <s data-c="MY">his</s> <b>life.</b> The software around that work is built by the subject himself. Enquiries may be directed to the address given below.</p>
+      <p class="b-ft">Issued for general reference.</p>
+      <svg class="mks" id="b-ink" aria-hidden="true"></svg>
+    </article>
+  </div>
+
+  <div class="b-say">
+    <div class="say">
+      <p><i class="m c-line" data-m="tick" data-w="6" aria-hidden="true"></i>I'm a computer engineer by education.</p>
+      <p><i class="m c-line" data-m="tick" data-w="6" aria-hidden="true"></i>I've been working with CrayWingz for 4&nbsp;years on media and other projects.</p>
+      <p><i class="m c-line" data-m="tick" data-w="6" aria-hidden="true"></i>Then Claude supported my engineering degree to write more code than I could ever write in my life.</p>
+    </div>
+  </div>
+
+  <div class="b-chart">
+    <h2>Code I wrote<i class="m c-line" data-m="under" data-w="9" aria-hidden="true"></i></h2>
+    <div class="ch">
+      <i class="m ch-ax c-ink" data-m="axis" data-w="6" aria-hidden="true"></i>
+      <div>
+        <div class="ch-lab"><span class="hw" style="--hh:34px" data-hw="ME">Me</span></div>
+        <div class="ch-me"><i class="m c-line" data-m="scribble" data-w="13" aria-hidden="true"></i></div>
+      </div>
+      <div>
+        <div class="ch-lab"><span class="hw" style="--hh:34px" data-hw="WITH CLAUDE">With Claude</span></div>
+        <div class="ch-long" id="ch-long"><i class="m c-line on" data-m="scribble" data-w="13" data-still data-manual aria-hidden="true"></i><div class="cover" id="ch-cover"></div></div>
+      </div>
+      <div class="ch-notes">
+        <span class="ph"><small>[your handwriting]</small>[your note, a little way down]<i class="m c-ink" data-m="box" data-w="4" aria-hidden="true"></i></span>
+        <span class="ph"><small>[your handwriting]</small>[your note, about halfway]<i class="m c-ink" data-m="box" data-w="4" aria-hidden="true"></i></span>
+        <span class="ph"><small>[your handwriting]</small>[your note, still going]<i class="m c-ink" data-m="box" data-w="4" aria-hidden="true"></i></span>
+      </div>
+    </div>
+    <div class="ch-end">
+      <span class="arr" aria-hidden="true"><i class="m c-ink" data-m="arrow" data-w="7"></i></span>
+      <span class="ph"><small>[your handwriting]</small>[your line for where the bar finally stops]<i class="m c-ink" data-m="box" data-w="4" aria-hidden="true"></i></span>
+    </div>
+  </div>
+
+  <div class="b-reach reach">
+    <a class="mail" href="mailto:purohit.krick@gmail.com">purohit.krick@gmail.com</a>
+    <a class="insta" href="https://www.instagram.com/kirtanheypurohit/" target="_blank" rel="noopener">Instagram <small>@kirtanheypurohit</small></a>
+  </div>
+</section>
+
+<!-- =====================================================================================================
+     2. ONE LINE
+     ===================================================================================================== -->
+<section class="dir" id="d2" data-dir="2" aria-label="Direction 2: One line">
+  <svg class="mks" id="o-ink" aria-hidden="true"></svg>
+  <p class="o-about" aria-hidden="true"><s>About</s><i class="m c-ink" data-m="strike"></i><span class="o-arr"><i class="m c-ink" data-m="arrow" data-w="fat"></i></span></p>
+  <h1 class="name" id="o-name">Kirtan Purohit</h1>
+
+  <div class="st l" data-fx="">
+    <div class="lab"><h2><span class="hw" data-hw="DEGREE">Degree</span></h2></div>
+    <p class="big">Computer engineer</p>
+    <p class="t">I'm a computer engineer <span class="ring">by education.<i class="m c-line" data-m="circle" data-w="5" aria-hidden="true"></i></span></p>
+  </div>
+
+  <div class="st r" data-fx="loop">
+    <div class="lab"><h2><span class="hw" data-hw="CRAYWINGZ">CrayWingz</span></h2></div>
+    <p class="big">4 years<i class="m u2 c-line" data-m="under2" data-w="8" aria-hidden="true"></i></p>
+    <div class="o-plus" aria-hidden="true"><span class="hw" data-hw="MEDIA">media</span></div>
+    <p class="t">I've been working with CrayWingz for 4&nbsp;years on media and other projects.</p>
+  </div>
+
+  <div class="st l" data-fx="">
+    <div class="lab"><h2><span class="hw" data-hw="SHOOTS">Shoots</span></h2></div>
+    <div class="frames">
+      <div class="fr"><i class="tape" aria-hidden="true"></i><span>[photo]</span></div>
+      <div class="fr"><i class="tape" aria-hidden="true"></i><span>[photo]</span></div>
+      <div class="fr"><i class="tape" aria-hidden="true"></i><span>[photo]</span></div>
+    </div>
+    <span class="ph"><small>[your handwriting]</small>[your line about the first shoot]<i class="m c-ink" data-m="box" data-w="4" aria-hidden="true"></i></span>
+  </div>
+
+  <div class="st r dead" data-fx="dead">
+    <p class="big">[Dead end]<i class="m c-ink" data-m="x" data-w="fat" aria-hidden="true"></i></p>
+    <br>
+    <span class="ph"><small>[your handwriting]</small>[the thing you tried that went nowhere]<i class="m c-ink" data-m="box" data-w="4" aria-hidden="true"></i></span>
+  </div>
+
+  <div class="st l claude" data-fx="loops">
+    <div class="lab"><h2><span class="hw" data-hw="CLAUDE">Claude</span></h2></div>
+    <br>
+    <p class="big"><span class="hw o-more" data-hw="MORE" aria-hidden="true">more</span>Code</p>
+    <p class="t">Then Claude supported my engineering degree to write more code than I could ever write in my life.</p>
+  </div>
+
+  <div class="o-end">
+    <div class="reach">
+      <a class="mail" id="o-mail" href="mailto:purohit.krick@gmail.com">purohit.krick@gmail.com</a>
+      <a class="insta" href="https://www.instagram.com/kirtanheypurohit/" target="_blank" rel="noopener">Instagram <small>@kirtanheypurohit</small></a>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================================================================
+     3. THE DESK
+     ===================================================================================================== -->
+<section class="dir" id="d3" data-dir="3" aria-label="Direction 3: The desk">
+  <div class="desk" id="desk">
+
+    <div class="scrap s-venn" data-id="venn" tabindex="0" style="--x:2.5%;--y:53%;--w:310px;--r:2.5deg;--o:4;--pw:82%;--px:14%">
+      <figure class="sc-in paper">
+        <div class="venn" aria-hidden="true">
+          <i class="m c-ink" data-m="venn" data-w="5"></i>
+          <span class="hw v-f" data-hw="FILMS">films</span><span class="hw v-c" data-hw="CODE">code</span><span class="hw v-m" style="--hc:var(--cobalt)" data-hw="ME">me</span>
+        </div>
+        <figcaption>Films, code, and me in the overlap.</figcaption>
+      </figure>
+    </div>
+
+    <div class="scrap sticky s-nice" data-id="nice" tabindex="0" style="--x:5%;--y:9%;--w:178px;--r:-6deg;--o:6;--pw:46%;--px:4%">
+      <div class="sc-in"><span class="hw" data-hw="VICE!">vice!</span><i class="m c-ink" data-m="under" data-w="5" aria-hidden="true"></i></div>
+    </div>
+
+    <div class="scrap s-cert" data-id="cert" tabindex="0" style="--x:63%;--y:7%;--w:372px;--r:3deg;--o:3;--pw:88%;--px:0%">
+      <div class="sc-in paper">
+        <div class="cert">
+          <small>Degree certificate</small>
+          <strong>Computer Engineering</strong>
+          <span>awarded to Kirtan Purohit</span>
+          <span>Indus University, [year]</span>
+        </div>
+        <span class="ph"><small>[your handwriting]</small>[your note]<i class="m c-cob" data-m="box" data-w="4" aria-hidden="true"></i></span>
+      </div>
+    </div>
+
+    <div class="scrap s-photo" data-id="photo" tabindex="0" style="--x:86.5%;--y:36%;--w:168px;--r:5deg;--o:7;--pw:44%;--px:52%">
+      <div class="sc-in"><span>[photo]</span></div>
+    </div>
+
+    <div class="scrap s-call" data-id="call" tabindex="0" style="--x:68%;--y:50%;--w:300px;--r:-4deg;--o:5;--pw:80%;--px:4%">
+      <div class="sc-in paper call">
+        <h2>Call sheet</h2>
+        <dl>
+          <div><dt>Shoot</dt><dd>[shoot]</dd></div>
+          <div><dt>Call time</dt><dd>[call time]<i class="m c-cob" data-m="circle" data-w="4" aria-hidden="true"></i></dd></div>
+          <div><dt>Location</dt><dd>[location]</dd></div>
+          <div><dt>Role</dt><dd>[your role]</dd></div>
+        </dl>
+      </div>
+    </div>
+
+    <div class="scrap s-main" data-id="main" tabindex="0" style="--x:22%;--y:11%;--w:min(42vw,610px);--r:-1.4deg">
+      <div class="sc-in paper">
+        <i class="tape" aria-hidden="true"></i><i class="tape" aria-hidden="true"></i>
+        <h1 class="name">Kirtan Purohit</h1>
+        <div class="say">
+          <p>I'm a computer engineer by education.</p>
+          <p>I've been working with CrayWingz for 4&nbsp;years on media and other projects.</p>
+          <p>Then Claude supported my engineering degree to write more code than I could ever write in my life.</p>
+        </div>
+        <div class="reach">
+          <a class="mail" href="mailto:purohit.krick@gmail.com">purohit.krick@gmail.com</a>
+          <a class="insta" href="https://www.instagram.com/kirtanheypurohit/" target="_blank" rel="noopener">Instagram <small>@kirtanheypurohit</small></a>
+        </div>
+      </div>
+    </div>
+
+    <div class="scrap sticky s-list" data-id="list" tabindex="0" style="--x:58%;--y:71%;--w:236px;--r:5deg;--o:8;--pw:66%;--px:30%">
+      <div class="sc-in">
+        <small>[your handwriting: your list]</small>
+        <ul>
+          <li><i class="m c-ink" data-m="tick" data-w="4" aria-hidden="true"></i>[thing one]</li>
+          <li><i class="m c-ink" data-m="tick" data-w="4" aria-hidden="true"></i>[thing two]</li>
+          <li class="no"><i class="m c-ink" data-m="under" data-w="5" aria-hidden="true"></i>[thing you dropped]</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="scrap sticky s-note" data-id="note" tabindex="0" style="--x:41%;--y:84%;--w:210px;--r:-3deg;--o:9;--pw:60%;--px:2%">
+      <div class="sc-in"><span class="ph"><small>[your handwriting]</small>[your note]<i class="m c-ink" data-m="box" data-w="4" aria-hidden="true"></i></span></div>
+    </div>
+
+    <div class="scrap s-tape" data-id="tape1" aria-hidden="true" style="--x:50%;--y:4%;--r:-12deg;--tx:70%;--ty:26px"><i class="sc-in"></i></div>
+    <div class="scrap s-tape" data-id="tape2" aria-hidden="true" style="--x:13%;--y:40%;--r:28deg;--tx:4%;--ty:54px"><i class="sc-in"></i></div>
+    <div class="scrap s-tape" data-id="tape3" aria-hidden="true" style="--x:91%;--y:78%;--r:-64deg;--tx:76%;--ty:66%"><i class="sc-in"></i></div>
+
+    <button class="tidy" type="button" id="tidy" style="--x:90%;--y:5%"><span class="hw" data-hw="TIDY">Tidy</span><i class="m c-line" data-m="box" data-w="5" aria-hidden="true"></i></button>
+    <p class="d-hint" id="d-hint">Everything on the desk moves. <span class="h-d">Drag it.</span><span class="h-p">Swipe a scrap sideways to pick it up.</span></p>
+  </div>
+</section>
+
+<div id="sw">
+  <div id="swp">
+    <p>Page</p><div class="r" data-k="d"><button data-v="j">About (the one)</button></div>
+    <p>Earlier sketches</p><div class="r" data-k="d"><button data-v="1">1 Blackout</button><button data-v="2">2 One line</button><button data-v="3">3 The desk</button></div>
+    <p>Jiggle</p><div class="r" data-k="boil"><button data-v="on">On</button><button data-v="off">Off</button></div>
+    <p class="note">All marker strokes are placeholders. The real ones come from your hand. Anything in [square brackets] is a blank for you to fill.</p>
+  </div>
+  <button id="swt" type="button" aria-expanded="false">About mock</button>
+</div>
+
+<!-- the interest page: opens from a desk object, lives at #books / #blogs / #podcasts / #tv. Content is his own blog, copied in content-interests.json -->
+<div id="ip" role="dialog" aria-modal="true" aria-labelledby="ip-h" aria-hidden="true">
+  <button class="ip-x" type="button" id="ip-x" aria-label="Close and go back to the desk"><span>Close</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2L14 14M14 2L2 14"/></svg></button>
+  <div class="ip-in">
+    <div class="ip-grid">
+      <header class="ip-head">
+        <h2 id="ip-h" tabindex="-1"></h2>
+        <div class="ip-notes" id="ip-notes"></div>
+        <a class="ip-src" id="ip-src" target="_blank" rel="noopener">on my blog</a>
+      </header>
+      <div class="ip-sheet"><i class="tape" aria-hidden="true"></i><div id="ip-list"></div></div>
+    </div>
+  </div>
+</div>
+<script type="application/json" id="interest-data">{"books":{"name":"Books","src":"https://imkirtanpurohit.wordpress.com/books/","notes":["I will not finish books I don’t like."],"groups":[{"section":"Current Reading Lists (2021)","heading":"What I’m reading now","items":[{"title":"The outer limits of reasoning by Noson S. Yanofsky"},{"title":"The Anthropocene reviewed by john green(I am an absolutely fan of this podcast so I am going to both read and listen to this book cause that’s how you define mad fandom)"},{"title":"Elegant Universe by Brian Greene"}]},{"section":"Current Reading Lists (2021)","heading":"On the deck","items":[{"title":"Waking up by Sam Harris"},{"title":"Outgrowing god by Richard Dawkings"},{"title":"Unweaving the Rainbow by Richard Dawkings"},{"title":"Things to make and do in forth diminution by Matt Parker"}]},{"section":"My All-Time Recommended reading lists","heading":"To Understand the physical world","items":[{"title":"A short history of nearly everything by Bill Bryson"},{"title":"The big picture by Sean Carroll"},{"title":"Humble pi by Matt Parker"},{"title":"Our Mathematical universe by Max Tagmark"},{"title":"Alex’s Adventures in numberland by Alex Bellos"}]},{"section":"My All-Time Recommended reading lists","heading":"To Learn/Improve","items":[{"title":"The Subtle Art of Not Giving a Fuck by Mark Manson"},{"title":"Atomic Habits by James clear"},{"title":"Ultralearning by Scott H. Young"},{"title":"Steal like an artist by Austin Aleon"}]},{"section":"My All-Time Recommended reading lists","heading":"To Understand rockets!","items":[{"title":"Ignition! An Informal History of Liquid Rocket Propellants by John Drury Clark"},{"title":"Rocket Propulsion Elements by George Paul Sutton and Oscar Biblarz [Still reading… it’s long af]"}]},{"section":"My All-Time Recommended reading lists","heading":"Mind Fuck","items":[{"title":"Something deeply hidden by Sean Carroll"},{"title":"Relativity: The Special and the General Theory by Albert Einstein"},{"title":"Until the end of time by Brian Greene"},{"title":"Free will by Sam Harris"}]},{"section":"My All-Time Recommended reading lists","heading":"Engineering","items":[{"title":"What if by Randall Munore"},{"title":"Elon musk by Ashlee Vance"},{"title":"How to by Randall Munore"},{"title":"The Design of Everyday Things"},{"title":"Endurance by astronaut scott kelly"},{"title":"Spaceman by Michael J. Massimino"},{"title":"An astronaut’s guide to life on earth by Astronaut Chris Hadfield"}]},{"section":"My All-Time Recommended reading lists","heading":"Fiction","items":[{"title":"The Midnight library"},{"title":"The Martian(highly recommend the audio version)"},{"title":"and if for some reason you are living under a rock: HARRY POTTER series by jk rowling. yeah even if you had watched the movies!"}]}]},"blogs":{"name":"Blogs","src":"https://imkirtanpurohit.wordpress.com/blogs/","notes":["Let’s start with my favorite blogpost."],"groups":[{"heading":"Science & engineering","items":[{"title":"xkcd.xom","url":"http://xkcd.com","comment":"it’s filled with funny comic strips and only smart people understand the humor that’s why it’s a dumbmennt free zone. FUN FACT:this guy was a NASA engineer, he left NASA to draw comics on the Blogo-blag."},{"title":"what if?","url":"https://what-if.xkcd.com/1/","comment":"again from that NASA nerd"},{"title":"wait but why?","url":"https://waitbutwhy.com/2014/05/fermi-paradox.html","comment":"The site covers a range of subjects as a long-form blog. topics like how to name your baby? to more serious one like is there life out there in the universe? all with funny illustrations."}]},{"heading":"Personal devlopment","items":[{"title":"https://markmanson.net/archive","url":"https://markmanson.net/archive","comments":["He can give you the best advise on the internet, even batter than mrflappybird082","He is also author of stable art of not giving a fuck."]},{"title":"https://www.scotthyoung.com/","url":"https://www.scotthyoung.com/","comment":"This guy completed MIT’s computer science course in one year and even without enrolling to the school. He learnt from https://ocw.mit.edu/(a free website by mit).he has shared is journey on his website with some really cool articles."}]}]},"podcasts":{"name":"Podcasts","src":"https://imkirtanpurohit.wordpress.com/podcasts/","notes":["I love podcasts.","Listen while running, cycling, landing a space shuttle(not this maybe)."],"groups":[{"items":[{"title":"Anthropocene reviewed","comment":"The Anthropocene is the current geological age, in which human activity has profoundly shaped the planet and its biodiversity.so in this show writer john Greene reviews different human things and activates.","url":"https://open.spotify.com/episode/2vALa3Bd32dOqr0tvV9mR8"},{"title":"Star talk","comment":"star talk is a podcast where as Neil likes to say “Your place in the universe where Science and pop culture collides” hosted by famous astrophysicist sir Neil degrease Tyson(guy from cosmos tv show). so if you just want to know some cool stuff about space and science this show is for you.","url":"https://open.spotify.com/episode/7hST6Pq6en11TeN52nZCmb"},{"title":"The Joe Rogan experience","comment":"Joe Rogan is a comedian and in this show he talks to celebrities ,physicists and athletes.This is world’s No.1 podcast show with 150million+ monthly listeners","url":"https://open.spotify.com/episode/3zf2RC8AxxOhtBDftnmtLa"},{"title":"No stupid questions","comment":"First 30 seconds of this trailers is just an ad (why right?). anyways this show is about answering questions. And there’s only one rule there are no stupid questions.","url":"https://open.spotify.com/episode/16vgh4RfFncXGNiNXVMvDB"},{"title":"Freakonomics radio","comment":"This show is also about answering questions. This is almost same as no stupid questions(maybe because both are a part of treeconomics radio)","url":"https://open.spotify.com/episode/7az2tIW7C5tyIf4kgZcjKW"},{"title":"Lex Friedman","comment":"Lex is a professor & researcher at M.I.T. this show contains conversations about AI, science, technology, history, philosophy and the nature of intelligence, consciousness, love, and power.","url":"https://open.spotify.com/episode/0uGLujDgVPl0w0oXS1GsxG"},{"title":"2 Funny Astronauts","comment":"Podcast from Mike Massimino and Garrett Reisman. Every week they discuss the bizarre, crazy, and surprising world of being 2 Funny Astronauts!","url":"https://open.spotify.com/episode/07Zz78DvCtsNeeuomhxqGq"},{"title":"Lore","comment":"This show is about dark historical tales. Each episode explores the mysterious creatures, tragic events, and unusual places that fill the pages of history. Because sometimes the truth is more frightening than fiction.","url":"https://open.spotify.com/episode/6QKVv6Ssk8SPjtDTYxy717"},{"title":"Making Sense","comment":"Join neuroscientist, philosopher, and best-selling author Sam Harris as he explores important and controversial questions about the human mind, society, and current events.","url":"https://open.spotify.com/episode/15NRkoeogYLqimoKsh9i63"}]}]},"tv":{"name":"TV shows","src":"https://imkirtanpurohit.wordpress.com/favorite-tv-shows/","notes":["Can you guess? same shows? (high-five)"],"groups":[{"items":[{"title":"big bang theory","comment":"sheldor","gif":"https://media.giphy.com/media/3ohryD06NMpRUCxsuQ/giphy.gif"},{"title":"friends","comment":"True lub","gif":"https://media.giphy.com/media/eJS4WUQ7MkNKx3qxPN/giphy.gif"},{"title":"how i met your mother","comment":"Go for stinson","gif":"https://media.giphy.com/media/Aw2V3gGD5znfG/giphy.gif"},{"title":"the office","gif":"https://media.giphy.com/media/IwAZ6dvvvaTtdI8SD5/giphy.gif"},{"title":"breaking bad","gif":"https://media.giphy.com/media/3oFzmkkwfOGlzZ0gxi/giphy.gif"},{"title":"jake peralta","comment":"Jakey","gif":"https://media.giphy.com/media/idLqszwLKkqRyljzvr/giphy.gif"},{"title":"modern family","gif":"https://media.giphy.com/media/pRymn62KKMRxe/giphy.gif"},{"title":"two and a half man","gif":"https://media.giphy.com/media/wKv0c7ozj3UZy/giphy.gif"},{"title":"the mindy project","gif":"https://media.giphy.com/media/3oz8xBKCPps1fLQali/giphy.gif"}]}]}}</script>
+
+<script>
+(() => {
+'use strict';
+const H = document.documentElement; H.classList.add('js');
+const Q = new URLSearchParams(location.search);
+const pick = (k, ok, d) => { const v = Q.get(k); return ok.includes(v) ? v : d; };
+const S = { d: pick('d', ['j', '1', '2', '3'], 'j'), wing: pick('wing', ['software', 'media'], 'software'), boil: pick('boil', ['on', 'off'], 'on') };
+const SEEK = Q.has('t') ? Math.max(0, Math.min(1, parseFloat(Q.get('t')) || 0)) : null;
+const FALLBACK = Q.has('fallback');                       // force the scripted scroll path, for testing browsers without scroll timelines
+const RM = matchMedia('(prefers-reduced-motion: reduce)');
+const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
+const NS = 'http://www.w3.org/2000/svg';
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const f1 = n => (Math.round(n * 10) / 10).toString();
+const rng = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+if (SEEK != null) H.classList.add('noanim');
+
+/* =========================== the marker engine ===========================
+   A mark is a list of strokes; a stroke is a list of [x,y] points with a kind: 'c' a flowing curve, 'k' straight runs with soft corners.
+   Each mark is written three times with slightly different wobble (v0, v1, v2); CSS swaps them for the stop-motion boil. */
+const st = (p, k) => { p.k = k || 'c'; return p; };
+function fill(p, step) {                                  // add points along long straight runs so the wobble has something to move
+  const out = [p[0]];
+  for (let i = 1; i < p.length; i++) {
+    const a = p[i - 1], b = p[i], n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / step));
+    for (let j = 1; j <= n; j++) out.push([a[0] + (b[0] - a[0]) * j / n, a[1] + (b[1] - a[1]) * j / n]);
+  }
+  out.k = p.k; return out;
+}
+function dOf(p, amp, r) {
+  const q = p.map(v => [v[0] + (r() - .5) * 2 * amp, v[1] + (r() - .5) * 2 * amp]), n = q.length;
+  if (n === 1) return `M${f1(q[0][0])} ${f1(q[0][1])}l.1 0`;
+  if (n === 2) return `M${f1(q[0][0])} ${f1(q[0][1])}L${f1(q[1][0])} ${f1(q[1][1])}`;
+  let d = `M${f1(q[0][0])} ${f1(q[0][1])}`;
+  if (p.k === 'k') {
+    for (let i = 1; i < n - 1; i++) {
+      const a = q[i - 1], b = q[i], c = q[i + 1], k = .24;
+      d += `L${f1(b[0] + (a[0] - b[0]) * k)} ${f1(b[1] + (a[1] - b[1]) * k)}Q${f1(b[0])} ${f1(b[1])} ${f1(b[0] + (c[0] - b[0]) * k)} ${f1(b[1] + (c[1] - b[1]) * k)}`;
+    }
+  } else {
+    for (let i = 1; i < n - 1; i++) d += `Q${f1(q[i][0])} ${f1(q[i][1])} ${f1((q[i][0] + q[i + 1][0]) / 2)} ${f1((q[i][1] + q[i + 1][1]) / 2)}`;
+  }
+  return d + `L${f1(q[n - 1][0])} ${f1(q[n - 1][1])}`;
+}
+const lenOf = strokes => strokes.reduce((s, p) => { for (let i = 1; i < p.length; i++) s += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); return s; }, 0);
+function ink(svg, strokes, o) {
+  o = o || {};
+  const g = document.createElementNS(NS, 'g'), takes = o.boil === false ? 1 : 3, amp = o.amp == null ? Math.max(.6, o.lw * .16) : o.amp;
+  g.setAttribute('class', 'mk' + (takes > 1 ? ' bo' : '') + (o.cls ? ' ' + o.cls : ''));
+  const len = lenOf(strokes), dur = o.dur || clamp(len * 1.1, 200, 900);
+  g.style.setProperty('--dur', Math.round(dur) + 'ms');
+  if (o.dl) g.style.setProperty('--dl', Math.round(o.dl) + 'ms');
+  for (let v = 0; v < takes; v++) {
+    const r = rng((o.seed || 1) * 97 + v * 31 + 5), p = document.createElementNS(NS, 'path');
+    p.setAttribute('d', strokes.map(s => dOf(s, amp, r)).join(''));
+    p.setAttribute('pathLength', '1'); p.setAttribute('stroke-width', f1(o.lw)); p.setAttribute('class', 'v' + v);
+    g.appendChild(p);
+  }
+  svg.appendChild(g); return g;
+}
+
+/* the shapes. Each takes the box it lives in and returns strokes. */
+const SHAPE = {
+  circle(w, h, r) {
+    const p = [], a0 = -2.4 + r() * .4, P = r() * 6.28, N = 44;
+    for (let i = 0; i < N; i++) { const k = i / (N - 1), a = a0 + k * 6.283 * 1.13, g = 1 + .04 * Math.sin(a * 3 + P) + .07 * k; p.push([w / 2 + w / 2 * g * Math.cos(a), h / 2 + h / 2 * g * Math.sin(a) + h * .04 * Math.sin(a * 2 + P)]); }
+    return [st(p)];
+  },
+  ring(w, h, r) {                                           // one clean closed ellipse: starts and ends at the same spot, wobble of a pixel or two, no spiral growth
+    const p = [], a0 = -1.9 + r() * .3, P = r() * 6.28, N = 40;
+    const sq = (v, e) => Math.sign(v) * Math.pow(Math.abs(v), e);   // a squared-off oval, so a long word sits inside it without its corners poking out
+    for (let i = 0; i <= N; i++) { const k = i / N, a = a0 + k * 6.283, g = 1 + .012 * Math.sin(a * 3 + P); p.push([w / 2 + w / 2 * g * sq(Math.cos(a), .62), h / 2 + h / 2 * g * sq(Math.sin(a), .62)]); }
+    p[N] = [p[0][0] + 1.5, p[0][1] + 1];
+    return [st(p)];
+  },
+  box(w, h, r) {
+    const o = () => 3 + r() * 7, e = () => (r() - .5) * 5;
+    return [st(fill([[-o(), e()], [w + o(), e()]], 46)), st(fill([[w + e(), -o()], [w + e(), h + o()]], 46)), st(fill([[w + o(), h + e()], [-o(), h + e()]], 46)), st(fill([[e(), h + o()], [e(), -o()]], 46))];
+  },
+  under(w, h, r) { const P = r() * 6.28, p = []; for (let i = 0; i <= 12; i++) { const k = i / 12; p.push([w * k, h * (.5 + .22 * Math.sin(k * 5 + P)) - h * .25 * k]); } return [st(p)]; },
+  under2(w, h, r) { const a = SHAPE.under(w, h * .5, r)[0], b = []; for (let i = 0; i <= 9; i++) { const k = i / 9; b.push([w * .96 - w * .66 * k, h * (.82 + .08 * Math.sin(k * 4))]); } return [a, st(b)]; },
+  tick(w, h) { return [st([[0, h * .52], [w * .34, h * .98], [w * .52, h * .6], [w, 0]])]; },
+  x(w, h) { return [st(fill([[w * .04, h * .1], [w * .97, h * .92]], 60)), st(fill([[w * .95, h * .06], [w * .05, h * .96]], 60))]; },
+  caret(w, h) { return [st([[0, h], [w / 2, 0], [w, h]], 'k')]; },
+  strike(w, h, r) {                                         // two fat passes over a big clean word
+    const y1 = h * .36, y2 = h * .66, e = () => (r() - .5) * h * .05;
+    return [st(fill([[0, y1 + e()], [w, y1 + e()]], 70)), st(fill([[w * .98, y2 + e()], [w * .03, y2 + e()]], 70))];
+  },
+  arrow(w, h, r) {                                          // points right; turn the box to aim it
+    const p = [], P = r() * 6.28; for (let i = 0; i <= 12; i++) { const k = i / 12; p.push([w * .96 * k, h / 2 - h * .26 * Math.sin(k * 3.14) + h * .03 * Math.sin(k * 9 + P)]); }
+    const tx = w * .96, ty = h / 2;
+    return [st(p), st([[tx - w * .26, ty - h * .46], [tx - w * .1, ty - h * .2], [tx, ty]]), st([[tx, ty], [tx - w * .1, ty + h * .24], [tx - w * .3, ty + h * .44]])];
+  },
+  scribble(w, h, r, lw) {                                   // a block filled the way a marker fills it: side to side
+    const p = [], pitch = lw * .58, rows = Math.max(2, Math.round((h - lw) / pitch));
+    for (let i = 0; i <= rows; i++) { const y = lw / 2 + (h - lw) * i / rows, e = () => r() * w * .05; p.push(i % 2 ? [w - lw / 2 - e(), y] : [lw / 2 + e(), y]); }
+    return [st(p, 'k')];
+  },
+  star(w, h) { const a = []; for (let i = 0; i < 5; i++) { const t = -1.57 + i * 2.513; a.push([w / 2 + Math.cos(t) * w / 2, h / 2 + Math.sin(t) * h / 2]); } return [st(a, 'k')]; },   // four of the five strokes
+  grid(w, h, r) {                                           // a patch of graph paper, ruled by hand
+    const o = [], step = Math.max(22, Math.min(w, h) / 9);
+    for (let x = step * .5; x < w; x += step) o.push(st([[x + (r() - .5) * 2, -r() * 10], [x + (r() - .5) * 2, h + r() * 10]]));
+    for (let y = step * .5; y < h; y += step) o.push(st([[-r() * 10, y + (r() - .5) * 2], [w + r() * 10, y + (r() - .5) * 2]]));
+    return o;
+  },
+  axis(w, h, r) { return [st(fill([[0, h * .5 + (r() - .5) * 3], [w, h * .5 + (r() - .5) * 3]], 90))]; },
+  venn(w, h, r) {
+    const ring = (cx, cy, rx, ry) => { const p = [], a0 = r() * 6.28, P = r() * 6.28; for (let i = 0; i < 44; i++) { const k = i / 43, a = a0 + k * 6.283 * 1.1, g = 1 + .035 * Math.sin(a * 3 + P) + .05 * k; p.push([cx + rx * g * Math.cos(a), cy + ry * g * Math.sin(a)]); } return st(p); };
+    return [ring(w * .355, h * .5, w * .265, h * .43), ring(w * .645, h * .5, w * .265, h * .43)];
+  },
+};
+const LW = { star: 3, grid: 2, circle: 5, box: 4, under: 6, under2: 7, tick: 5, x: 7, caret: 5, arrow: 6, scribble: 13, axis: 6, venn: 5 };
+
+/* a stand-in alphabet: single-stroke capitals on a 4 by 6 grid, so short marker words can be drawn as strokes.
+   These are not his letters. They hold the place until his are recorded. */
+const G = {
+  A: [[[0, 6], [2, 0], [4, 6]], [[.9, 4], [3.1, 4]]],
+  C: [[[3.8, 1.1], [2.8, 0], [1.3, 0], [0, 1.5], [0, 4.5], [1.3, 6], [2.8, 6], [3.8, 4.9]]],
+  D: [[[0, 0], [0, 6]], [[0, 0], [2.3, 0], [3.8, 1.7], [3.8, 4.3], [2.3, 6], [0, 6]]],
+  E: [[[3.5, 0], [0, 0], [0, 6], [3.5, 6]], [[0, 3], [2.7, 3]]],
+  F: [[[3.5, 0], [0, 0], [0, 6]], [[0, 3], [2.7, 3]]],
+  G: [[[3.8, 1.1], [2.8, 0], [1.3, 0], [0, 1.5], [0, 4.5], [1.3, 6], [2.8, 6], [3.8, 4.8], [3.8, 3.3], [2.2, 3.3]]],
+  H: [[[0, 0], [0, 6]], [[4, 0], [4, 6]], [[0, 3], [4, 3]]],
+  I: [[[.6, 0], [.6, 6]]],
+  K: [[[0, 0], [0, 6]], [[3.7, 0], [0, 3.5]], [[1.4, 2.5], [3.8, 6]]],
+  L: [[[0, 0], [0, 6], [3.3, 6]]],
+  M: [[[0, 6], [0, 0], [2.2, 3.7], [4.4, 0], [4.4, 6]]],
+  N: [[[0, 6], [0, 0], [3.8, 6], [3.8, 0]]],
+  O: [[[2, 0], [.8, .5], [0, 1.9], [0, 4.1], [.8, 5.5], [2, 6], [3.2, 5.5], [4, 4.1], [4, 1.9], [3.2, .5], [1.8, 0]]],
+  P: [[[0, 6], [0, 0], [2.5, 0], [3.6, 1], [3.6, 2.4], [2.5, 3.4], [0, 3.4]]],
+  R: [[[0, 6], [0, 0], [2.5, 0], [3.6, 1], [3.6, 2.4], [2.5, 3.4], [0, 3.4]], [[1.7, 3.4], [3.8, 6]]],
+  S: [[[3.6, 1], [2.6, 0], [1.2, 0], [.2, 1], [.2, 2.1], [1.2, 3], [2.6, 3], [3.6, 3.9], [3.6, 5], [2.6, 6], [1.2, 6], [.2, 5]]],
+  T: [[[0, 0], [4, 0]], [[2, 0], [2, 6]]],
+  U: [[[0, 0], [0, 4.3], [1.2, 6], [2.8, 6], [4, 4.3], [4, 0]]],
+  V: [[[0, 0], [2, 6], [4, 0]]],
+  W: [[[0, 0], [1.2, 6], [2.5, 2.2], [3.8, 6], [5, 0]]],
+  Y: [[[0, 0], [2, 3], [4, 0]], [[2, 3], [2, 6]]],
+  Z: [[[0, 0], [3.8, 0], [0, 6], [3.8, 6]]],
+  '!': [[[.6, 0], [.6, 3.9]], [[.6, 5.7], [.6, 6]]],
+  "'": [[[.7, 0], [.3, 1.5]]],
+  '+': [[[0, 3.2], [3, 3.2]], [[1.5, 1.7], [1.5, 4.7]]],
+};
+const CURVY = 'CDGOPRSU';
+function wordStrokes(text, hgt, seed) {
+  const r = rng(seed), u = hgt / 6.9, out = []; let x = u * .5;
+  for (const ch of text) {
+    if (ch === ' ') { x += u * 2.5; continue; }
+    const g = G[ch]; if (!g) continue;
+    const gw = Math.max(...g.flat().map(p => p[0])), dy = (r() - .5) * u * .7 + u * .45, sl = (r() - .5) * .12, sc = 1 + (r() - .5) * .1;
+    for (const s of g) out.push(st(s.map(p => [x + (p[0] + (6 - p[1]) * sl) * u * sc, dy + p[1] * u * sc]), CURVY.includes(ch) && s.length > 4 ? 'c' : 'k'));
+    x += (gw * sc + 1.25) * u;
+  }
+  return { strokes: out, w: x - u * .5, lw: Math.max(2.4, hgt * .115) };
+}
+
+/* build every local mark and marker word in the direction on screen. Reads first, then writes. */
+let seedN = 7;
+function buildMarks(root) {
+  const hw = $$('.hw', root), ms = $$('.m', root);
+  hw.forEach(el => { if (!el._t) { const t = document.createElement('span'); t.className = 'hw-t'; t.textContent = el.textContent; el.textContent = ''; el.appendChild(t); el._t = 1; el._seed = seedN += 13; } });
+  const hh = hw.map(el => el.offsetHeight);
+  hw.forEach((el, i) => {
+    const w = wordStrokes(el.dataset.hw, hh[i], el._seed);
+    el.style.width = Math.ceil(w.w) + 'px';
+    let svg = $('svg', el); if (svg) svg.remove();
+    svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'mks'); svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('viewBox', `0 0 ${Math.ceil(w.w)} ${hh[i]}`);
+    el.appendChild(svg); ink(svg, w.strokes, { lw: w.lw, seed: el._seed, amp: w.lw * .17, dur: clamp(el.dataset.hw.length * 95, 260, 900) });
+  });
+  const box = ms.map(el => [el.offsetWidth, el.offsetHeight, parseFloat(getComputedStyle(el).fontSize)]);
+  ms.forEach((el, i) => {
+    const [w, h] = box[i], kind = el.dataset.m; if (!w || !h || !SHAPE[kind]) return;
+    if (!el._seed) el._seed = seedN += 13;
+    let lw = el.dataset.w === 'fat' ? Math.max(9, Math.min(w, h) * (kind === 'arrow' ? .2 : .13)) : parseFloat(el.dataset.w) || LW[kind];
+    if (kind === 'strike') lw = h * .2;
+    const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'mks'); svg.setAttribute('viewBox', `0 0 ${w} ${h}`); svg.setAttribute('preserveAspectRatio', 'none');
+    el.textContent = ''; el.appendChild(svg);
+    const big = kind === 'scribble' && h > 600;
+    ink(svg, SHAPE[kind](w, h, rng(el._seed), lw), { lw, seed: el._seed, boil: !(big || el.hasAttribute('data-still')), amp: kind === 'scribble' ? lw * .12 : undefined, dur: kind === 'scribble' ? clamp(h * 6, 500, 1100) : kind === 'grid' ? 1400 : 0 });
+  });
+}
+
+/* marks draw when they come on screen, and only boil while they are there */
+let ioDraw = null, ioLive = null, ioDesk = null;
+{ const pl = $$('.vc .play');                                // the play marks draw themselves once, when their card comes on screen
+  if (RM.matches || !('IntersectionObserver' in window)) pl.forEach(e => e.classList.add('on'));
+  else { const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); } }), { threshold: .4 }); pl.forEach(e => io.observe(e)); } }
+function watch(root) {
+  if (ioDraw) ioDraw.disconnect(); if (ioLive) ioLive.disconnect(); if (ioDesk) ioDesk.disconnect();
+  const els = $$('.m,.hw', root), phone = innerWidth <= 820;
+  if (S.d === '3' && !phone && !RM.matches && SEEK == null) els.forEach((el, i) => { el.style.setProperty('--dl', (200 + i * 45) + 'ms'); });   // the desk is one screen: everything draws at once, one after another
+  if (RM.matches || SEEK != null || !('IntersectionObserver' in window)) { els.forEach(el => { if (!el.hasAttribute('data-manual') || el.classList.contains('on')) el.classList.add('on', 'live'); }); return; }
+  let batch = 0, batchT = 0;
+  ioDraw = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return; const el = e.target; ioDraw.unobserve(el);
+    const now = performance.now(); if (now - batchT > 400) batch = 0; batchT = now;
+    el.style.setProperty('--dl', (batch++ * 70) + 'ms'); el.classList.add('on');
+  }), { rootMargin: '0px 0px -14% 0px', threshold: .15 });
+  ioLive = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('live', e.isIntersecting)), { rootMargin: '40px' });
+  const jd = S.d === 'j' && !phone ? $('#jdesk') : null, onDesk = jd ? els.filter(el => jd.contains(el)) : [];
+  els.forEach(el => { if (el.hasAttribute('data-manual')) { el.classList.add('live'); return; } if (S.d === '3' && !phone) { el.classList.add('on'); } else if (!onDesk.includes(el)) ioDraw.observe(el); ioLive.observe(el); });
+  if (jd) {
+    onDesk.forEach((el, i) => el.style.setProperty('--dl', (i * 45) + 'ms'));
+    ioDesk = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { onDesk.forEach(el => el.classList.add('on')); ioDesk.disconnect(); } }, { threshold: .3 });
+    ioDesk.observe(jd);
+  }
+}
+/* the draw delay belongs on the mark's own strokes */
+const css = document.createElement('style'); css.textContent = '.m .mk,.hw .mk{--dl:inherit}'; document.head.appendChild(css);
+
+/* =========================== scroll-linked values ===========================
+   One value per element, tied to how far the page has scrolled. Where the browser has scroll timelines the browser runs it;
+   otherwise a single passive listener asks for one frame and writes the same values, with no layout read in the frame. */
+const TL = FALLBACK ? false : (window.CSS && CSS.supports && CSS.supports('animation-timeline: scroll()'));
+const tlStyle = document.createElement('style'); document.head.appendChild(tlStyle);
+let drivers = [], maxScroll = 1, ticking = false;
+function setDrivers(list) {                                // list: [{el, prop, at(scrollPx) -> css value}]
+  drivers = list; maxScroll = Math.max(1, H.scrollHeight - innerHeight);
+  let cssText = '';
+  drivers.forEach((d, i) => {
+    d.el.style.animation = ''; d.el.style[d.js] = '';
+    if (RM.matches) { d.el.style[d.js] = d.at(1e9); return; }
+    if (!TL) { if (d.boil != null) d.el.style.animation = `boil .42s steps(1,end) ${-(d.boil ? (3 - d.boil) * .14 : 0)}s infinite`; return; }
+    const N = S.d === 'j' ? 320 : 48, v = []; let kf = '';
+    for (let k = 0; k <= N; k++) v.push(d.at(k / N * maxScroll));
+    for (let k = 0; k <= N; k++) if (k === 0 || k === N || v[k] !== v[k - 1] || v[k] !== v[k + 1]) kf += `${(k / N * 100).toFixed(3)}%{${d.prop}:${v[k]}}`;   // only the stops where something changes
+    cssText += `@keyframes sl${i}{${kf}}`;
+    const jig = d.boil != null ? `, boil .42s steps(1,end) ${-(d.boil ? (3 - d.boil) * .14 : 0)}s infinite` : '';
+    d.el.style.animation = `sl${i} linear both` + jig; d.el.style.animationTimeline = jig ? 'scroll(root), auto' : 'scroll(root)';
+  });
+  tlStyle.textContent = cssText;
+  if (!TL && !RM.matches) frame();
+}
+function frame() { ticking = false; const y = scrollY; for (const d of drivers) d.el.style[d.js] = d.at(y); }
+addEventListener('scroll', () => { if (!TL && !RM.matches && drivers.length && !ticking) { ticking = true; requestAnimationFrame(frame); } }, { passive: true });
+
+/* =========================== 1. BLACKOUT =========================== */
+const B = { words: [], bars: [], started: false, timers: [], io: null, rubs: new Set(), fs: 18, built: false, t0: 0, n: 0 };
+const SAY = ["I'm a computer engineer by education.", "I've been working with CrayWingz for 4 years on media and other projects.", 'Then Claude supported my engineering degree to write more code than I could ever write in my life.'];
+function bTokens() {                                       // once: every word becomes its own span
+  const bio = $('#b-bio');
+  const walk = (node, keep, corr) => {
+    [...node.childNodes].forEach(c => {
+      if (c.nodeType === 3) {
+        const parts = c.textContent.split(/(\s+)/), frag = document.createDocumentFragment(); let last = null;
+        parts.forEach(p => { if (!p) return; if (/^\s+$/.test(p)) { frag.appendChild(document.createTextNode(' ')); return; } const s = document.createElement('span'); s.className = 'w'; s.textContent = p; frag.appendChild(s); last = { el: s, keep, text: p }; B.words.push(last); });
+        if (corr && last) last.corr = corr;
+        node.replaceChild(frag, c);
+      } else if (c.tagName === 'B') walk(c, true, null);
+      else if (c.tagName === 'S') walk(c, false, c.dataset.c);
+      else if (c.classList && c.classList.contains('yrs')) { c.classList.add('w'); B.words.push({ el: c, keep, text: c.textContent.replace(/ /g, ' '), yrs: true }); }
+      else walk(c, keep, corr);
+    });
+  };
+  walk(bio, false, null);
+}
+function barStrokes(x0, x1, y, fs, r) {
+  const lw = fs * .8, a = x0 + lw * .3, b = Math.max(a + 1, x1 - lw * .3), e = () => (r() - .5) * fs * .22;
+  return { lw, s: [st(fill([[a + e(), y - fs * .2 + e() * .3], [b + e(), y - fs * .2 + e() * .3], [b + e(), y + fs * .2], [a + e(), y + fs * .2 + e() * .3]], 44), 'k')] };
+}
+function bLayout() {
+  if (!B.built) { bTokens(); B.built = true; }
+  const sheet = $('#b-sheet'), svg = $('#b-ink');
+  sheet.style.transform = 'none';
+  const sr = sheet.getBoundingClientRect(), fs = B.fs = parseFloat(getComputedStyle($('#b-bio')).fontSize);
+  B.words.forEach(w => { const r = w.el.getBoundingClientRect(); w.x = r.left - sr.left; w.y = r.top - sr.top + r.height / 2; w.w = r.width; });
+  sheet.style.transform = '';
+  svg.textContent = ''; svg.setAttribute('viewBox', `0 0 ${sr.width} ${sr.height}`);
+  B.bars = []; let run = null;
+  B.words.forEach((w, i) => {
+    w.i = i;
+    if (w.keep) { run = null; return; }
+    if (run && Math.abs(run.y - w.y) < 4) { run.x1 = w.x + w.w; run.last = w; run.ws.push(w); }
+    else { run = { x0: w.x, x1: w.x + w.w, y: w.y, first: w, last: w, ws: [w] }; B.bars.push(run); }
+  });
+  B.bars.forEach((b, i) => {
+    const k = barStrokes(b.x0, b.x1, b.y, fs, rng(i * 17 + 3));
+    b.g = ink(svg, k.s, { lw: k.lw, seed: i + 40, boil: false, amp: .7, cls: 'solo', dur: clamp((b.x1 - b.x0) * 1.5, 180, 620) });
+  });
+  /* the corrections, in the second pen, above the line */
+  B.words.forEach((w, i) => {
+    if (!w.corr) return;
+    const hgt = fs * 1.16, k = wordStrokes(w.corr, hgt, i + 300), x = clamp(w.x + w.w - k.w + fs * .2, 2, sr.width - k.w - 2), y = w.y - fs * .66 - hgt;
+    w.cg = ink(svg, k.strokes.map(s => st(s.map(p => [p[0] + x, p[1] + y]), s.k)), { lw: Math.max(2.4, fs * .13), seed: i + 300, cls: 'solo c-cob', amp: .5, dur: 300 });
+    w.cg.style.color = 'var(--cobalt)';
+  });
+  /* the circle round "4 years", and a tick beside it */
+  const yw = B.words.find(w => w.yrs);
+  if (yw) {
+    const cw = yw.w + fs * 1.1, chh = fs * 2.05, r = rng(91);
+    B.ring = ink(svg, SHAPE.circle(cw, chh, r).map(s => st(s.map(p => [p[0] + yw.x - fs * .55, p[1] + yw.y - chh / 2]))), { lw: Math.max(2.6, fs * .15), seed: 91, cls: 'solo', dur: 520 });
+    B.ring.style.color = 'var(--cobalt)';
+  }
+  B.rubG = new Map();
+  B.rubs.forEach(i => rubDraw(i, true));
+  bApply();
+}
+function bApply() {                                        // put the sheet into the state it should be in after a rebuild
+  if (!B.started) return;
+  B.bars.forEach((b, i) => { if (i < B.n) bOn(b, true); });
+}
+function bOn(b) {
+  if (b.on && b.g.classList.contains('on')) return; b.on = true; b.g.classList.add('on');
+  b.ws.forEach(w => { if (w.cg) { w.cg.style.setProperty('--dl', '260ms'); w.cg.classList.add('on', 'live'); } });
+}
+function bStart(instant) {
+  if (B.started) return; B.started = true; B.n = 0;
+  $('#b-go-t').textContent = 'Start again';
+  const N = B.bars.length, still = RM.matches || instant != null;
+  if (still) { B.n = instant != null ? Math.round(instant * N) : N; B.bars.forEach((b, i) => { if (i < B.n) bOn(b); }); if (B.n === N && B.ring) B.ring.classList.add('on', 'live'); return; }
+  /* each bar goes when its line is on screen; lines already on screen go one after another */
+  let nextT = 0;
+  B.io = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return; B.io.unobserve(e.target);
+    const b = B.bars[e.target._bar], now = performance.now(), at = Math.max(now, nextT); nextT = at + 62;
+    B.timers.push(setTimeout(() => { bOn(b); B.n = Math.max(B.n, e.target._bar + 1); if (B.n === N && B.ring) { B.ring.style.setProperty('--dl', '420ms'); B.ring.classList.add('on', 'live'); } }, at - now));
+  }), { rootMargin: '0px 0px -3% 0px' });
+  B.bars.forEach((b, i) => { b.first.el._bar = i; B.io.observe(b.first.el); });
+}
+function bReset() {
+  B.timers.forEach(clearTimeout); B.timers = []; if (B.io) B.io.disconnect();
+  B.started = false; B.n = 0; B.rubs.clear();
+  B.bars.forEach(b => { b.on = false; });
+  $('#b-go-t').textContent = 'Black it out';
+  bLayout();
+}
+function rubDraw(i, quiet) {
+  const w = B.words[i], k = barStrokes(w.x, w.x + w.w, w.y, B.fs, rng(i * 7 + 900));
+  const g = ink($('#b-ink'), k.s, { lw: k.lw, seed: i + 900, boil: false, amp: .7, cls: 'solo', dur: quiet ? 1 : 170 });
+  B.rubG.set(i, g);
+  if (quiet) g.classList.add('on'); else requestAnimationFrame(() => requestAnimationFrame(() => g.classList.add('on')));
+}
+let rub = null;
+function rubAt(cx, cy) {
+  const x = cx - rub.l, y = cy - rub.t, half = B.fs * 1.1;
+  for (const w of B.words) {
+    if (Math.abs(w.y - y) > half || x < w.x - 5 || x > w.x + w.w + 5) continue;
+    if (!B.rubs.has(w.i)) { B.rubs.add(w.i); rubDraw(w.i); }
+    return;
+  }
+}
+function bPointers() {
+  const sheet = $('#b-sheet');
+  sheet.addEventListener('pointerdown', e => {
+    if (e.button) return;
+    const r = sheet.getBoundingClientRect();
+    rub = { l: r.left, t: r.top, x: e.clientX, y: e.clientY, px: e.clientX, py: e.clientY, moved: false, touch: e.pointerType === 'touch', id: e.pointerId };
+    if (!B.started) return;
+    if (!rub.touch) { rubAt(e.clientX, e.clientY); try { sheet.setPointerCapture(e.pointerId); } catch (_) {} }
+  });
+  sheet.addEventListener('pointermove', e => {
+    if (!rub || !B.started) return;
+    if (Math.hypot(e.clientX - rub.x, e.clientY - rub.y) > 6) rub.moved = true;
+    if (rub.touch && !rub.moved) return;
+    const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+    for (const ev of (evs.length ? evs : [e])) {            // fill the gap since the last point, so a fast rub does not skip words
+      const dx = ev.clientX - rub.px, dy = ev.clientY - rub.py, n = Math.max(1, Math.ceil(Math.hypot(dx, dy) / 8));
+      for (let i = 1; i <= n; i++) rubAt(rub.px + dx * i / n, rub.py + dy * i / n);
+      rub.px = ev.clientX; rub.py = ev.clientY;
+    }
+  });
+  sheet.addEventListener('pointerup', e => {
+    if (!rub) return;
+    if (!B.started) bStart(); else if (rub.touch && !rub.moved) rubAt(e.clientX, e.clientY);
+    rub = null;
+  });
+  sheet.addEventListener('pointercancel', () => { rub = null; });
+  $('#b-go').addEventListener('click', () => { if (B.started) bReset(); else bStart(); });
+  addEventListener('scroll', () => { if (S.d === '1' && !B.started && scrollY > 24) bStart(); }, { passive: true });
+}
+function chartDrivers() {
+  const long = $('#ch-long'), cover = $('#ch-cover'), r = long.getBoundingClientRect(), top = r.top + scrollY, h = r.height, vh = innerHeight;
+  /* the cover slides down off the bar, so the bar's end stays about two thirds of the way down the screen */
+  return [{ el: cover, prop: 'transform', js: 'transform', at: y => `translate3d(0,${clamp(y + vh * .66 - top, 0, h + 2).toFixed(1)}px,0)` }];
+}
+
+/* =========================== 2. ONE LINE =========================== */
+const O = { path: null };
+function crPath(P) {                                       // a smooth line through every point
+  let d = `M${f1(P[0][0])} ${f1(P[0][1])}`;
+  for (let i = 0; i < P.length - 1; i++) {
+    const p0 = P[i - 1] || P[i], p1 = P[i], p2 = P[i + 1], p3 = P[i + 2] || p2, t = .19;
+    d += `C${f1(p1[0] + (p2[0] - p0[0]) * t)} ${f1(p1[1] + (p2[1] - p0[1]) * t)} ${f1(p2[0] - (p3[0] - p1[0]) * t)} ${f1(p2[1] - (p3[1] - p1[1]) * t)} ${f1(p2[0])} ${f1(p2[1])}`;
+  }
+  return d;
+}
+function oLayout() {
+  const sec = $('#d2'), svg = $('#o-ink'), sr = sec.getBoundingClientRect(), W = sr.width, Hh = sec.offsetHeight, phone = innerWidth <= 820;
+  const rel = el => { const r = el.getBoundingClientRect(); return { l: r.left - sr.left, t: r.top - sr.top, r: r.right - sr.left, b: r.bottom - sr.top, w: r.width, h: r.height, cx: r.left - sr.left + r.width / 2, cy: r.top - sr.top + r.height / 2 }; };
+  const nameEl = $('#o-name'), g0 = document.createRange(); g0.selectNodeContents(nameEl);
+  const nr0 = g0.getBoundingClientRect(), nm = { l: nr0.left - sr.left, r: nr0.right - sr.left, b: nr0.bottom - sr.top };
+  const sts = $$('.st', sec).map(el => ({ el, r: rel(el), fx: el.dataset.fx, left: el.classList.contains('l') }));
+  const mail = rel($('#o-mail')), rnd = rng(23), j = a => (rnd() - .5) * 2 * a;
+  const lw = phone ? 7 : clamp(W * .0075, 8, 11), P = [];
+  const loop = (cx, cy, rad, turns, dir) => { const n = 12; P.push([cx + j(6), cy - rad * 1.7]); for (let i = 0; i <= n; i++) { const k = i / n, a = -1.57 + dir * k * 6.283 * 1.04; P.push([cx + rad * (1 + .06 * Math.sin(i * 1.7)) * Math.cos(a), cy + rad * Math.sin(a) + k * rad * .5]); } };
+  /* it starts by underlining the name */
+  const uy = nm.b + (phone ? 4 : 2);
+  P.push([nm.l - 4, uy + 4], [nm.l + (nm.r - nm.l) * .5, uy - 2], [nm.r + 6, uy + 3]);
+  const lane = phone ? 30 : 0;
+  if (phone) P.push([nm.r - 30, uy + 26], [W * .5, uy + 40], [lane + 20, uy + 64]);
+  sts.forEach(s => {
+    const r = s.r, px = phone ? lane : s.left ? Math.min(W - 90, r.r + (W - r.r) * .5) : r.l * .5 + 20;
+    if (s.fx === 'dead') {
+      const big = rel($('.big', s.el)), ex = big.l - (phone ? 14 : 34), ey = big.cy, bx = phone ? lane : Math.max(70, r.l - W * .28);
+      P.push([bx + j(8), r.t - 70], [bx + j(6), ey - 26], [bx + 24, ey - 4]);
+      P.push([ex - 6, ey - 2], [ex, ey], [ex, ey], [ex - 6, ey + 6]);                    // out to the dead end and stop
+      P.push([bx + 30, ey + 14], [bx + j(6), ey + 46], [bx + j(8), r.b + 30]);            // and all the way back
+      return;
+    }
+    P.push([px + j(14), r.t - (phone ? 96 : 60)]);
+    if (s.fx === 'loop') phone ? loop(px + 30, r.t - 62, 24, 1, 1) : loop(px - 10, r.t + r.h * .32, 74, 1, -1);
+    if (s.fx === 'loops') phone ? (loop(px + 28, r.t - 96, 20, 1, 1), loop(px + 30, r.t - 58, 26, 1, 1), loop(px + 26, r.t - 14, 20, 1, 1)) : (loop(px - 30, r.t + r.h * .08, 60, 1, 1), loop(px + 40, r.t + r.h * .34, 82, 1, 1), loop(px - 20, r.t + r.h * .64, 58, 1, 1));
+    if (!s.fx || phone) P.push([px + j(16), r.t + r.h * .3], [px + j(22), r.t + r.h * .7]);
+    P.push([px + j(14), r.b + (phone ? 20 : 40)]);
+  });
+  /* and ends by going round the email, a turn and a bit */
+  const cx = mail.cx, cy = mail.cy, rx = mail.w / 2 + (phone ? 12 : 44), ry = mail.h / 2 + (phone ? 12 : 26);
+  P.push([phone ? lane + 6 : W * .36, cy - ry - (phone ? 70 : 110)]);
+  for (let i = 0; i <= 14; i++) { const a = -2.5 + i / 12 * 6.283, g = 1 + .06 * i / 14; P.push([cx + rx * g * Math.cos(a), cy + ry * g * Math.sin(a)]); }
+  svg.textContent = ''; svg.setAttribute('viewBox', `0 0 ${W} ${Hh}`);
+  const p = document.createElementNS(NS, 'path');
+  p.setAttribute('d', crPath(P)); p.setAttribute('fill', 'none'); p.setAttribute('stroke', 'currentColor'); p.setAttribute('stroke-width', lw);
+  p.setAttribute('stroke-linecap', 'round'); p.setAttribute('stroke-linejoin', 'round'); svg.appendChild(p);
+  /* how much line is needed to reach a given height on the page: sampled once here, never in a frame */
+  const total = p.getTotalLength(), step = 14, tab = []; let maxY = -1e9;
+  for (let l = 0; l <= total; l += step) { const pt = p.getPointAtLength(l); if (pt.y > maxY) maxY = pt.y; tab.push(maxY); }
+  p.setAttribute('stroke-dasharray', `${f1(total)} ${f1(total + 40)}`);
+  const top = sr.top + scrollY, vh = innerHeight, end = Math.max(1, H.scrollHeight - vh);
+  const need = y => { let lo = 0, hi = tab.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (tab[m] <= y) lo = m; else hi = m - 1; } return Math.min(total, lo * step); };
+  O.path = p; O.total = total;
+  return [{ el: p, prop: 'stroke-dashoffset', js: 'strokeDashoffset', at: y => {
+    if (y >= end - 2) return '0';
+    const k = Math.min(1, y / (vh * .45)), tipY = y - top + (top + nm.b + 46) * (1 - k) + vh * .64 * k;
+    return f1(total - need(tipY));
+  } }];
+}
+
+/* =========================== 3. THE DESK (also where the journey lands) =========================== */
+function Desk(deskSel, tidySel, keyBase) {
+  const D = { z: 10, items: [], key: '' }, desk = $(deskSel);
+  D.load = () => {
+    const stack = innerWidth <= 820; D.key = keyBase + (stack ? 'stack' : 'free');
+    let saved = {}; try { saved = JSON.parse(localStorage.getItem(D.key) || '{}') || {}; } catch (e) { saved = {}; }
+    const dw = desk.offsetWidth, dh = desk.offsetHeight;
+    D.items = $$('.scrap', desk).map(el => ({ el, id: el.dataset.id, x: 0, y: 0, l: el.offsetLeft, t: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight }));
+    D.items.forEach(it => {
+      const s = saved[it.id];
+      if (s && Number.isFinite(s[0]) && Number.isFinite(s[1])) {
+        it.x = clamp(s[0], -it.l - it.w + 60, dw - it.l - 60); it.y = clamp(s[1], -it.t - it.h + 60, dh - it.t - 60);
+        if (Number.isFinite(s[2])) { it.el.style.zIndex = s[2]; D.z = Math.max(D.z, s[2]); }
+      } else { it.x = 0; it.y = 0; it.el.style.zIndex = ''; }
+      it.el.style.transform = it.x || it.y ? `translate3d(${it.x}px,${it.y}px,0)` : '';
+    });
+  };
+  const save = () => {
+    const o = {}; D.items.forEach(it => { if (it.x || it.y || it.el.style.zIndex) o[it.id] = [Math.round(it.x), Math.round(it.y), +it.el.style.zIndex || 0]; });
+    try { localStorage.setItem(D.key, JSON.stringify(o)); } catch (e) {}
+  };
+  let cur = null, raf = 0;
+  const write = () => { raf = 0; if (cur) cur.it.el.style.transform = `translate3d(${cur.it.x.toFixed(1)}px,${cur.it.y.toFixed(1)}px,0)`; };
+  desk.addEventListener('pointerdown', e => {
+    if (e.button || e.target.closest('a,button')) return;
+    const el = e.target.closest('.scrap'); if (!el) return;
+    const it = D.items.find(i => i.el === el); if (!it) return;
+    if (el.classList.contains('going')) {                   // caught mid-tidy: carry on from where it is
+      const m = new DOMMatrixReadOnly(getComputedStyle(el).transform); it.x = m.m41; it.y = m.m42;
+      el.classList.remove('going'); el.style.transform = `translate3d(${it.x}px,${it.y}px,0)`;
+    }
+    /* a finger has to start sideways to pick a scrap up, so an up-and-down swipe over the desk still scrolls the page */
+    cur = { it, sx: e.clientX - it.x, sy: e.clientY - it.y, cx: e.clientX, cy: e.clientY, id: e.pointerId, armed: e.pointerType !== 'touch', moved: false };
+    if (cur.armed) { el.style.zIndex = ++D.z; el.classList.add('held'); }
+    try { el.setPointerCapture(e.pointerId); } catch (_) {}
+  });
+  desk.addEventListener('pointermove', e => {
+    if (!cur || e.pointerId !== cur.id) return;
+    if (!cur.moved && Math.hypot(e.clientX - cur.cx, e.clientY - cur.cy) > 5) cur.moved = true;     // more than 5px and it is a drag, not a tap
+    if (!cur.armed) {
+      const dx = Math.abs(e.clientX - cur.cx), dy = Math.abs(e.clientY - cur.cy);
+      if (dx > 8 && dx > dy) { cur.armed = true; cur.it.el.style.zIndex = ++D.z; cur.it.el.classList.add('held'); } else return;
+    }
+    cur.it.x = e.clientX - cur.sx; cur.it.y = e.clientY - cur.sy;
+    if (!raf) raf = requestAnimationFrame(write);
+  });
+  const drop = e => { if (!cur || e.pointerId !== cur.id) return; const was = cur.armed, el = cur.it.el, tap = e.type === 'pointerup' && !cur.moved && el.dataset.open; el.classList.remove('held'); if (was) write(); cur = null; if (was) save(); if (tap) openInterest(el.dataset.open, el); };
+  desk.addEventListener('pointerup', drop); desk.addEventListener('pointercancel', drop);
+  desk.addEventListener('keydown', e => {
+    const el = e.target.closest && e.target.closest('.scrap'); if (!el || e.target !== el) return;
+    if ((e.key === 'Enter' || e.key === ' ') && el.dataset.open) { e.preventDefault(); openInterest(el.dataset.open, el); return; }
+    const k = { ArrowLeft: [-16, 0], ArrowRight: [16, 0], ArrowUp: [0, -16], ArrowDown: [0, 16] }[e.key]; if (!k) return;
+    e.preventDefault(); const it = D.items.find(i => i.el === el); if (!it) return; it.x += k[0]; it.y += k[1];
+    el.style.zIndex = ++D.z; el.style.transform = `translate3d(${it.x}px,${it.y}px,0)`; save();      // keyboard moves do not animate
+  });
+  $(tidySel).addEventListener('click', () => {
+    D.items.forEach((it, i) => {
+      it.x = 0; it.y = 0; const el = it.el;
+      if (!RM.matches) { el.classList.add('going'); el.style.transitionDelay = (i * 28) + 'ms'; }
+      el.style.transform = 'translate3d(0,0,0)';
+      const done = () => { el.classList.remove('going'); el.style.transitionDelay = ''; if (!it.x && !it.y) { el.style.transform = ''; el.style.zIndex = ''; } };
+      if (RM.matches) done(); else setTimeout(done, 620 + i * 28);
+    });
+    D.z = 10; try { localStorage.removeItem(D.key); } catch (e) {}
+  });
+  return D;
+}
+const D = Desk('#desk', '#tidy', 'kp-about-desk-'), JD = Desk('#jdesk', '#jtidy', 'kp-about-jdesk2-');
+
+/* =========================== THE INTEREST PAGES ===========================
+   A desk object with data-open opens a full-screen page at #books, #blogs, #podcasts or #tv. Back and Escape close it, focus goes in and comes back out. */
+const IP = { el: $('#ip'), data: null, opener: null, open: false };
+function ipText(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; e.textContent = text; return e; }
+function ipRender(id) {
+  const d = IP.data[id], list = $('#ip-list'); list.textContent = '';
+  $('#ip-h').textContent = d.name; $('#ip-src').href = d.src; $('#ip-src').setAttribute('aria-label', 'on my blog: ' + d.name + ' (opens his blog in a new tab)');
+  const nb = $('#ip-notes'); nb.textContent = ''; d.notes.forEach(n => nb.appendChild(ipText('p', 'pn', n)));
+  let sec = null, box = null;
+  d.groups.forEach(g => {
+    if (g.section && g.section !== sec) { sec = g.section; box = document.createElement('section'); box.appendChild(ipText('h2', 'ip-sec', sec)); list.appendChild(box); }
+    if (!g.section) { box = document.createElement('section'); list.appendChild(box); }
+    if (g.heading) box.appendChild(ipText('h3', '', g.heading));
+    const ul = document.createElement('ul');
+    g.items.forEach(it => {
+      const li = document.createElement('li');
+      if (it.gif) { ul.className = 'ip-gifs'; const im = new Image(); im.loading = 'lazy'; im.decoding = 'async'; im.alt = it.comment || 'a clip from one of his favourite shows'; im.src = it.gif; li.appendChild(im); if (it.comment) li.appendChild(ipText('small', '', it.comment)); ul.appendChild(li); return; }
+      if (it.url) { const a = ipText('a', '', it.title); a.href = it.url; a.target = '_blank'; a.rel = 'noopener'; li.appendChild(a); } else li.appendChild(document.createTextNode(it.title));
+      (it.comments || (it.comment ? [it.comment] : [])).forEach(c => li.appendChild(ipText('small', '', c)));
+      ul.appendChild(li);
+    });
+    box.appendChild(ul);
+  });
+}
+function openInterest(id, opener, fromHash) {
+  if (!IP.data) { try { IP.data = JSON.parse($('#interest-data').textContent); } catch (e) { IP.data = {}; } }
+  if (!IP.data[id]) return;
+  if (IP.open) { if (IP.id === id) return; closeInterest(true); }
+  IP.id = id; IP.opener = opener || $('[data-open="' + id + '"]'); IP.open = true;
+  ipRender(id);
+  if (!fromHash) history.pushState({ ip: id }, '', location.pathname + location.search + '#' + id);
+  $('#dj').inert = true; $('#sw').inert = true;
+  IP.el.setAttribute('aria-hidden', 'false'); IP.el.scrollTop = 0; IP.el.classList.add('open');
+  IP.t0 = performance.now();
+  const go = () => { if (IP.open) $('#ip-h').focus({ preventScroll: true }); };
+  requestAnimationFrame(go); setTimeout(go, 120);                   // again after a touch tap has finished its own mouse events, which would otherwise take the focus back
+}
+function closeInterest(quiet) {
+  if (!IP.open) return; IP.open = false;
+  IP.el.classList.remove('open'); IP.el.setAttribute('aria-hidden', 'true');
+  $('#dj').inert = false; $('#sw').inert = false;
+  const back = IP.opener; IP.opener = null;
+  if (back && back.focus) back.focus({ preventScroll: true });
+  if (!quiet && location.hash) { if (history.state && history.state.ip) history.back(); else history.replaceState(history.state, '', location.pathname + location.search); }
+}
+function ipRoute() { const id = location.hash.slice(1); if (id && !IP.open) openInterest(id, null, true); else if (!id && IP.open) closeInterest(true); }
+addEventListener('popstate', ipRoute);
+addEventListener('keydown', e => { if (e.key === 'Escape' && IP.open) { e.preventDefault(); closeInterest(); } });
+$('#ip-x').addEventListener('click', () => { if (performance.now() - IP.t0 > 450) closeInterest(); });   // a finger lifting over the button must not close it at once
+
+/* =========================== J. THE JOURNEY ===========================
+   One marker line, drawn by how far the page has scrolled. The line is him: ruled for the degree, loose for the shoots,
+   right angles creeping back, straight and fast for the chart, slack on the desk. Around it, side lines keep starting
+   things and dropping them. Every path is built once here; a frame only ever writes one number per path. */
+const J = {};
+function crSeg(P) {
+  let d = '';
+  for (let i = 0; i < P.length - 1; i++) {
+    const p0 = P[i - 1] || P[i], p1 = P[i], p2 = P[i + 1], p3 = P[i + 2] || p2, t = .19;
+    d += `C${f1(p1[0] + (p2[0] - p0[0]) * t)} ${f1(p1[1] + (p2[1] - p0[1]) * t)} ${f1(p2[0] - (p3[0] - p1[0]) * t)} ${f1(p2[1] - (p3[1] - p1[1]) * t)} ${f1(p2[0])} ${f1(p2[1])}`;
+  }
+  return d;
+}
+let PJ = null, PA = 0;                                     // set while the journey is being built: the wobble for this take
+function pen(x, y) {
+  const w = p => PJ ? [p[0] + (PJ() - .5) * PA, p[1] + (PJ() - .5) * PA] : p;
+  let cur = [x, y], cj = w(cur), d = `M${f1(cj[0])} ${f1(cj[1])}`;
+  const o = {
+    curve(pts) { const q = pts.map(w); d += crSeg([cj].concat(q)); cur = pts[pts.length - 1]; cj = q[q.length - 1]; return o; },
+    line(pts) { const q = pts.map(w); for (const v of q) d += `L${f1(v[0])} ${f1(v[1])}`; cur = pts[pts.length - 1]; cj = q[q.length - 1]; return o; },
+    soft(pts, r, next) {                                     // straight runs, but every corner is rounded off by a small arc (never a square turn). `next` is the point the line heads for afterwards, so the last corner is rounded too
+      const q = pts.map(w), V = [cj].concat(q); if (next) V.push(w(next));
+      const n = V.length; let end = null;
+      for (let i = 1; i < n - 1; i++) {
+        const a = V[i - 1], b = V[i], c = V[i + 1], l1 = Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, l2 = Math.hypot(c[0] - b[0], c[1] - b[1]) || 1, rr = Math.min(r, l1 * .5, l2 * .5);
+        if (rr < 2) { d += `L${f1(b[0])} ${f1(b[1])}`; end = b; continue; }
+        end = [b[0] + (c[0] - b[0]) / l2 * rr, b[1] + (c[1] - b[1]) / l2 * rr];
+        d += `L${f1(b[0] + (a[0] - b[0]) / l1 * rr)} ${f1(b[1] + (a[1] - b[1]) / l1 * rr)}Q${f1(b[0])} ${f1(b[1])} ${f1(end[0])} ${f1(end[1])}`;
+      }
+      cur = pts[pts.length - 1];
+      if (next) cj = end; else { d += `L${f1(V[n - 1][0])} ${f1(V[n - 1][1])}`; cj = q[q.length - 1]; }
+      return o;
+    },
+    move(pt) { cur = pt; cj = w(pt); d += `M${f1(cj[0])} ${f1(cj[1])}`; return o; },
+    d: () => d, cur: () => cur,
+  };
+  return o;
+}
+/* the ending is steered like a turtle with a pen: a list of [length, turn] pieces, curvature eased between them, so there is never a corner.
+   Loops are built from pieces with different curvature (so they come out lopsided, not round). The numbers were found with a small random search (aim: loops of different size and lean that end on the desk marker), then checked by eye. */
+const H0 = Math.PI / 2, TAU = Math.PI * 2;
+const loopP = (r, dir, w, turns) => w.map(k => { const t = TAU * (turns || 1) / w.length; return [t * r / k, dir * t]; });
+function scrawl(segs, ds) {
+  const ks = []; for (const [len, turn] of segs) { const n = Math.max(1, Math.round(len / ds)); for (let i = 0; i < n; i++) ks.push(turn / n / ds); }
+  const sm = ks.map((_, i) => { let a = 0, c = 0; for (let j = -2; j <= 2; j++) if (ks[i + j] !== undefined) { a += ks[i + j]; c++; } return a / c; });
+  let x = 0, y = 0, h = H0; const out = [[0, 0]];
+  for (const k of sm) { h += k * ds; x += Math.cos(h) * ds; y += Math.sin(h) * ds; out.push([x, y]); }
+  return out;
+}
+const SCRAWL = {
+  d: () => { const P = [.05, .41, -1.09, .67, -.31, 65.9, 70, 34, 38.2, -1.9, 86.2, -1.2], K = 1;
+    return scrawl([[40 * K, P[0]], [110 * K, P[1]], ...loopP(P[5], -1, [.8, 1.5, 1, .7], 1.08), [100 * K, P[2]], ...loopP(P[6], 1, [1.3, .7, .9, 1.2, .8], 1.12), [150 * K, P[3]], ...loopP(P[7], -1, [.9, 1.4, .8], 1), [130 * K, P[4]], ...loopP(P[8], 1, [1, .75, 1.3], 1.1), [90 * K, P[9]], ...loopP(P[10], -1, [.8, 1.1, .9, 1.2], 1.2), [110 * K, P[11]]], 12); },
+  p: () => { const P = [.05, .41, -1.09, .72, -.23, 37.6, 40, 33.8, 24.3, -.78, 50, .13], K = .5;
+    return scrawl([[40 * K, P[0]], [110 * K, P[1]], ...loopP(P[5], -1, [.8, 1.5, 1, .7], 1.08), [100 * K, P[2]], ...loopP(P[6], 1, [1.3, .7, .9, 1.2, .8], 1.12), [150 * K, P[3]], ...loopP(P[7], -1, [.9, 1.4, .8], 1), [130 * K, P[4]], ...loopP(P[8], 1, [1, .75, 1.3], 1.1), [90 * K, P[9]], ...loopP(P[10], -1, [.8, 1.1, .9, 1.2], 1.2), [110 * K, P[11]]], 12); },
+};
+function jLayout() {
+  const sec = $('#dj'), svg = $('#j-ink'), sr = sec.getBoundingClientRect(), W = sr.width, Hh = sec.offsetHeight, phone = innerWidth <= 820;
+  const top = sr.top + scrollY, vh = innerHeight, end = Math.max(1, H.scrollHeight - vh);
+  const rel = el => { const r = el.getBoundingClientRect(); return { l: r.left - sr.left, t: r.top - sr.top, r: r.right - sr.left, b: r.bottom - sr.top, w: r.width, h: r.height, cx: r.left - sr.left + r.width / 2, cy: r.top - sr.top + r.height / 2 }; };
+  let rnd = rng(31); const j = a => (rnd() - .5) * 2 * a, lw = phone ? 7 : clamp(W * .0075, 8, 11), lane = 30, thin = Math.max(3, lw * .48), s = phone ? .55 : 1;
+  svg.textContent = ''; svg.setAttribute('viewBox', `0 0 ${W} ${Hh}`);
+  const g0 = document.createRange(); g0.selectNodeContents($('#j-name')); const nr = g0.getBoundingClientRect(), nm = { l: nr.left - sr.left, r: nr.right - sr.left, b: nr.bottom - sr.top }, uy = nm.b + (phone ? 4 : 2);
+  const S = [nm.l - 4, uy + 4];
+  /* where the tip of the line is for a given scroll: on the dot at the top, then about two thirds of the way down the screen */
+  const tipOf = y => { const k = Math.min(1, y / (vh * .45)); return y - top + (top + S[1] + 46) * (1 - k) + vh * .64 * k; };
+  const drivers = [], tabs = [], TAKES = H.dataset.boil === 'on' && !RM.matches ? 3 : 1; let V = 0, ci = 0;   // three takes of every stroke for the jiggle
+  const add = (d, width, frac, min) => {
+    const idx = ci++, p = document.createElementNS(NS, 'path'); p.setAttribute('class', 'v' + V); p.setAttribute('d', d); p.setAttribute('stroke-width', f1(width)); svg.appendChild(p);
+    const total = p.getTotalLength(); p.setAttribute('stroke-dasharray', `${f1(total)} ${f1(total + 60)}`);
+    let need;
+    if (frac) need = y => frac(y) * total;
+    else if (V) { const t0 = tabs[idx]; need = y => t0.need(y) * total / t0.total; }   // the other takes follow the first one's timing
+    else {                                                  // how much line it takes to reach a height: sampled once
+      const step = 12, tab = []; let mx = -1e9;
+      for (let l = 0; l <= total; l += step) { const pt = p.getPointAtLength(l); mx = Math.max(pt.y, mx + step * .03); tab.push(mx); }   // level runs and loops creep forward a little, so they draw along instead of all at once; the lag is gone as soon as the line heads down again
+      need = y => { if (y < tab[0]) return 0; let lo = 0, hi = tab.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (tab[m] <= y) lo = m; else hi = m - 1; } return lo >= tab.length - 1 ? total : lo * step; };
+      tabs[idx] = { need, total };
+    }
+    drivers.push({ el: p, boil: TAKES > 1 ? V : null, prop: 'stroke-dashoffset', js: 'strokeDashoffset', at: y => { if (y >= end - 2) return '0'; const n = Math.max(min || 0, need(tipOf(y))); return n <= 0 ? f1(total + 30) : f1(Math.max(0, total - n)); } });
+    return p;
+  };
+  J.dbg = { loops: [] };
+  for (V = 0; V < TAKES; V++) {
+  rnd = rng(31); ci = 0; PJ = rng(700 + V * 13); PA = TAKES > 1 ? (phone ? 2 : 2.6) : 0;
+  const Z = el => { const r = rel(el); return phone ? { x0: 74, x1: W - 20, y0: r.t - 140, y1: r.t - 26, r } : el.classList.contains('l') ? { x0: r.r + 70, x1: W - 64, y0: r.t - 20, y1: r.b + 20, r } : { x0: 64, x1: r.l - 70, y0: r.t - 20, y1: r.b + 20, r }; };
+  const P = (z, u, v) => [z.x0 + (z.x1 - z.x0) * u, z.y0 + (z.y1 - z.y0) * v];
+  const laneRun = (y0, y1) => { const o = []; for (let y = y0; y < y1 - 30; y += 95) o.push([lane + j(7), y]); o.push([lane + j(5), y1]); return o; };
+  const circ = (c, rx, ry, turns, dir, drift) => { const o = [], n = Math.round(11 * turns); for (let i = 0; i <= n; i++) { const k = i / n, a = -1.57 + dir * k * 6.283 * turns; o.push([c[0] + rx * (1 + .07 * Math.sin(i * 1.7)) * Math.cos(a), c[1] + ry * Math.sin(a) + k * (drift || 0)]); } return o; };
+  /* a loose hand wobble from a to b: n swings either side of the straight path, eased out at both ends so it joins what comes before and after without a corner */
+  const wave = (a, b, n, amp) => { const o = [], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1; for (let i = 0; i < n; i++) { const k = (i + .5) / n, s = (i % 2 ? -1 : 1) * amp * (.8 + .4 * ((i * 7) % 3) / 2); o.push([a[0] + dx * k - dy / l * s, a[1] + dy * k + dx / l * s]); } o.push(b); return o; };   // one point per swing, so the spline through them is all curve
+  /* a loop that goes round a real thing: centred on its measured box, a little bigger than it on every side. The shape is a squircle whose corner-ness is raised until the box corners sit inside it. */
+  const lasso = (name, b, o) => {
+    const cx = (b.l + b.r) / 2, cy = (b.t + b.b) / 2 + (o.dy || 0), hw = (b.r - b.l) / 2, hh = (b.b - b.t) / 2, rx = hw + o.mx, ry = hh + o.my, turns = o.turns || 1.08;
+    let n = 2; while (n < 12 && Math.pow(hw / rx, n) + Math.pow(hh / ry, n) > .97) n += .5;
+    const N = Math.round(26 * turns), e = 2 / n, out = []; let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    for (let i = 0; i <= N; i++) {
+      const k = i / N, a = o.a0 + o.dir * k * 6.283 * turns, c = Math.cos(a), s = Math.sin(a);
+      const x = cx + rx * (1 + .02 * Math.sin(i * 1.7)) * Math.sign(c) * Math.pow(Math.abs(c), e), y = cy + ry * Math.sign(s) * Math.pow(Math.abs(s), e) + k * (o.drift || 0);
+      out.push([x, y]); x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y);
+    }
+    if (!V) J.dbg.loops.push({ name, box: [b.l, b.t, b.r, b.b], bb: [x0, y0, x1, y1], n });
+    return out;
+  };
+  const uni = a => ({ l: Math.min(...a.map(r => r.l)), t: Math.min(...a.map(r => r.t)), r: Math.max(...a.map(r => r.r)), b: Math.max(...a.map(r => r.b)) });
+  const clap = (x, y, q) => [[x, y + q * .3], [x + q, y + q * .3], [x + q, y + q * .85], [x, y + q * .85], [x, y + q * .3], [x + q * .02, y + q * .1], [x + q * 1.02, y], [x + q, y + q * .2], [x, y + q * .3], [x + q * .18, y + q * .08], [x + q * .34, y + q * .26], [x + q * .5, y + q * .04], [x + q * .66, y + q * .22], [x + q * .82, y + q * .01]];
+  const zig = (b, l) => { const o = [], pitch = l * .6, rows = Math.max(2, Math.round((b.h - l) / pitch)); for (let i = 0; i <= rows; i++) { const y = b.t + l / 2 + (b.h - l) * i / rows; o.push(i % 2 ? [b.r - l / 2 - rnd() * b.w * .05, y] : [b.l + l / 2 + rnd() * b.w * .05, y]); } return o; };
+
+  /* ---- side lines. Each one leaves the main line at a point the main line really passes through, wanders, and stops.
+     Some get a quick fat strike across the end; one starts lettering a word next to the heading it was going for.
+     Nothing is drawn that is not attached to the line. ---- */
+  const ex = (y0, span, d, width) => add(d, width || thin, y => clamp((y - y0) / span, 0, 1));
+  let sides = 0;
+  const branch = (from, to, o) => {
+    o = o || {}; sides++;
+    const dx = to[0] - from[0], dy = to[1] - from[1], L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L, pts = [];
+    for (let i = 1; i <= 4; i++) { const k = i / 4, w = Math.sin(k * 3.14 * 1.5 + rnd() * 2) * L * .13; pts.push([from[0] + dx * k + nx * w, from[1] + dy * k + ny * w]); }
+    pts[3] = to;
+    const y0 = Math.min(from[1], to[1]) - 10, span = clamp(L * .7, 150, 320);
+    ex(y0, span, pen(from[0], from[1]).curve(pts).d());
+    if (o.txt) { const q = o.size, k = wordStrokes(o.txt, q, 77).strokes, w = pen(to[0], to[1]); k.slice(0, k.length - (o.cut || 0)).forEach(a => { w.move([a[0][0] + to[0] + 8, a[0][1] + to[1] - q * .5]).line(a.slice(1).map(v => [v[0] + to[0] + 8, v[1] + to[1] - q * .5])); }); ex(y0 + span, 120, w.d()).style.stroke = 'var(--ink)'; }
+    if (o.x) { const e = o.txt ? o.size * o.txt.length * .66 : 0; ex(y0 + span + (o.txt ? 130 : 10), 36, pen(to[0] - 26 + j(4), to[1] - 12 + j(5)).curve([[to[0] + e * .5 + j(4), to[1] + j(5)], [to[0] + e + 30, to[1] + 12 + j(5)]]).d(), lw * 1.2).style.stroke = 'var(--ink)'; }
+  };
+
+  /* ---- 1 and 2. the dot, then the engineer: a ruler, right angles, graph paper ---- */
+  const degEl = $('#j-deg'), deg = rel(degEl), g = rel($('.j-grid')), gx = u => g.l + g.w * u, gy = v => g.t + g.h * v;
+  const A = pen(S[0], S[1]); let q;
+  A.curve([[nm.l + (nm.r - nm.l) * .5, uy - 2], [nm.r - 70, uy + 1], [nm.r + 6, uy + 3]]);                      // loose under the name, as in the first draft
+  const rc = phone ? 12 : 26;                                // corner radius for every ruled turn below
+  if (!phone) A.curve([[nm.r + 30, uy + 12], [nm.r + 22, uy + 30], [nm.r + 2, uy + 44], [gx(.8), Math.max(uy + 80, gy(-.08))]]).soft([[gx(.8), gy(.34)], [gx(.5), gy(.34)], [gx(.5), gy(.66)], [gx(.22), gy(.66)], [gx(.22), gy(1.05)]], rc);
+  else A.curve([[nm.r + 16, uy + 10], [nm.r + 10, uy + 24], [nm.r - 8, uy + 36], [gx(.84), Math.max(uy + 60, gy(-.06))]]).soft([[gx(.84), gy(.28)], [gx(.5), gy(.28)], [gx(.5), gy(.72)], [gx(.2), gy(.72)], [lane + 8, gy(.72)]], rc);
+
+
+  /* ---- 3. college: off the graph paper mid-stroke, the ruler dropped. One loose loop beside the two video cards (desktop). ---- */
+  const sw = Z($('#j-sw')), vcs = $$('#j-sw .vc').map(rel), vb = uni(vcs);
+  if (!phone) {
+    const sx = u => sw.x0 + (sw.x1 - sw.x0) * u;
+    A.curve([[gx(.2), gy(1.05) + 60], [gx(-.15), gy(1.05) + 105], [sx(.9), sw.y0 - 55], [sx(.8), sw.y0 + 60], [sx(.9), sw.y0 + 190], [vb.l - 30, vb.t + 80]]
+      .concat(lasso('college: the two video cards', vb, { mx: 34, my: 14, a0: Math.PI, dir: -1, turns: 1.06, drift: 18, dy: -3 }),
+        [[vb.l - 50, vb.b - 40], [vb.l - 100, vb.b + 50], [vb.l - 82, vb.b + 150]]));
+  } else {
+    const c0 = vcs[0];
+    A.curve(laneRun(gy(.72) + 50, c0.t - 70).concat([[lane + 8, c0.t - 24]], lasso('college: left video card', c0, { mx: 9, my: 13, a0: Math.PI, dir: -1, turns: 1.05, drift: 10 }), [[lane + 22, c0.b + 40]], laneRun(c0.b + 80, sw.r.b + 10)));
+  }
+
+  /* ---- 3b. the split: a fork in the road. A thin side line leaves the main line and stops on the left photo; the main line takes the right photo, goes once round it and carries on. ---- */
+  const spZ = Z($('#j-split')), spF = $$('#j-split .fr').map(rel), fa = spF[0], fb = spF[1], ft = Math.min(fa.t, fb.t);
+  const ring = (c, rx, ry, a0, turns, dir, drift) => { const o = [], n = Math.round(11 * turns); for (let i = 0; i <= n; i++) { const k = i / n, a = a0 + dir * k * 6.283 * turns; o.push([c[0] + rx * (1 + .05 * Math.sin(i * 1.7)) * Math.cos(a), c[1] + ry * Math.sin(a) + k * (drift || 0)]); } return o; };
+  if (!phone) {
+    const F = [fb.r + 66, ft - 52], ry = fb.h / 2 + 22, rx = fb.w / 2 + 26;
+    A.curve([[spZ.x0 - 30, spZ.r.t - 90], [F[0] + 8, ft - 120], F]);
+    ex(ft - 120, 260, pen(F[0], F[1]).curve([[F[0] - 90, ft - 56], [fa.cx + (fb.l - fa.cx) * .5, ft - 50], [fa.cx + 70, ft - 54], [fa.cx + 6, ft - 34], [fa.cx, fa.t + 2]]).d());
+    A.curve([[F[0] - 8, ft + 60]].concat(lasso('split: right photo', fb, { mx: 30, my: 24, a0: 0, dir: 1, turns: 1.08, drift: 14 }), [[fb.r + 34, fb.b + 50]]));
+  } else {
+    const gyl = ft - 34, ry = fb.h / 2 + 16, rx = Math.min(fb.w / 2 + 14, W - 8 - fb.cx), fk = [lane + 62, gyl];
+    A.curve(laneRun(sw.r.b + 40, gyl - 50).concat([[lane + 14, gyl - 12], [lane + 34, gyl + 2], fk, [fb.cx - 56, gyl - 2], [fb.cx - 8, fb.cy - ry]]));
+    ex(gyl - 40, 120, pen(fk[0], fk[1]).curve([[fk[0] + 12, gyl + 20], [fa.l + 22, ft - 10], [fa.l + 40, fa.t + 2]]).d());
+    A.curve(lasso('split: right photo', fb, { mx: Math.min(14, W - 8 - fb.r), my: 16, a0: -1.57, dir: 1, turns: 1.5, drift: 14 }).slice(1).concat([[fb.cx - 60, fb.b + 30], [lane + 70, fb.b + 34], [lane + 14, fb.b + 48]], laneRun(fb.b + 90, spZ.r.b + 10)));
+  }
+
+
+  /* ---- 4. CrayWingz: a calm run down the empty side, then one loop round the three photo frames ---- */
+  const cw = Z($('#j-cw')), fu = uni($$('#j-cw .fr').map(rel));
+  if (!phone) {
+    const cx_ = u => cw.x0 + (cw.x1 - cw.x0) * u;
+    q = A.cur();
+    A.curve([[q[0] + 110, q[1] + 75], [cx_(.5), cw.y0 + 50], [cx_(.8), cw.y0 + 150], [cx_(.76), cw.y0 + 300], [cx_(.5), cw.y0 + 400], [cx_(.3), cw.y0 + 500], [cx_(.12), fu.t - 70], [fu.r + 70, fu.t + 50]]
+      .concat(lasso('CrayWingz: the three photo frames', fu, { mx: 26, my: 18, a0: 0, dir: 1, turns: 1.1, drift: 20, dy: -3 })));
+  } else {
+    A.curve(laneRun(spZ.r.b + 50, fu.t - 90).concat([[lane + 6, fu.t - 40]], lasso('CrayWingz: the three photo frames', fu, { mx: 14, my: 16, a0: Math.PI, dir: -1, turns: 1.05, drift: 10 }), [[lane + 16, fu.b + 50]]));
+  }
+
+  /* ---- 5. the next part: nothing to circle yet, so one calm curve and on ---- */
+  const it = Z($('#j-next'));
+  if (!phone) {
+    const ix = u => it.x0 + (it.x1 - it.x0) * u;
+    q = A.cur();
+    A.curve([[q[0] - 50, q[1] + 80], [ix(.55), it.y0 + 30], [ix(.4), it.y0 + 130], [ix(.5), it.y0 + 235], [ix(.72), it.y0 + 300]]);
+  } else {
+    q = A.cur();
+    A.curve([[lane + 8, q[1] + 50]].concat(laneRun(q[1] + 100, it.r.b + 50)));
+  }
+  { const m = add(A.d(), lw, null, 1); if (!V) J.main = m; }
+
+  /* ---- 7. now: off the story, the line lets go and scribbles itself out on the desk. No straight runs, no square corners:
+     long curvy swings, one marker, drawn fast. It starts wherever the main line ended. ---- */
+  const land = rel($('#j-land')), cardB = rel($('.s-card')).b, st0 = A.cur();
+  const Tx = land.cx, Ty = phone ? land.cy - 6 : (cardB + land.cy) / 2 + 20;
+  { /* long lazy swings, wide at first and settling as they come down, ending on the desk marker. No small loops (his call, 28 Nov) */
+    const n = phone ? 4 : 5, amp = phone ? Math.min(90, W * .22) : clamp(W * .16, 170, 280), pts = [];
+    for (let i = 0; i < n; i++) { const k = (i + .6) / n, a = (i % 2 ? -1 : 1) * amp * [1, .8, .62, .42, .24][i];
+      pts.push([clamp(st0[0] + (Tx - st0[0]) * k + a, lane + 8, W - 16), st0[1] + (Ty - st0[1]) * k]); }
+    pts.push([Tx, Ty]);
+    const m = add(pen(st0[0], st0[1]).curve(pts).d(), lw, y => clamp((y - st0[1]) / (Ty + 70 - st0[1]), 0, 1)); if (!V) J.fall = m; }
+  }
+  PJ = null; J.count = drivers.length / TAKES; J.takes = TAKES;
+  return drivers;
+}
+
+/* =========================== state and switcher =========================== */
+function sync() {
+  H.dataset.wing = S.d === 'j' ? 'software' : S.wing; H.dataset.d = S.d; H.dataset.boil = S.boil;
+  const u = new URLSearchParams(); u.set('d', S.d); u.set('wing', S.wing); if (S.boil === 'off') u.set('boil', 'off'); if (SEEK != null) u.set('t', SEEK); if (FALLBACK) u.set('fallback', '1');
+  history.replaceState(history.state, '', location.pathname + '?' + u + location.hash);   // keep the #hash of an open interest page
+  $$('#swp [data-k]').forEach(g => $$('button', g).forEach(b => b.setAttribute('aria-pressed', String(S[g.dataset.k] === b.dataset.v))));
+  $('#swt').textContent = ({ j: 'About', 1: 'Old 1 Blackout', 2: 'Old 2 One line', 3: 'Old 3 The desk' })[S.d] + ' · placeholder strokes';
+}
+function build() {
+  sync();
+  const root = $('#d' + S.d);
+  buildMarks(root);
+  let list = [];
+  if (S.d === '1') { bLayout(); list = chartDrivers(); if (SEEK != null && !B.started) bStart(SEEK); else if (RM.matches && !B.started) bStart(); }
+  if (S.d === '2') list = oLayout();
+  if (S.d === '3') D.load();
+  if (S.d === 'j') { list = jLayout(); JD.load(); }
+  setDrivers(list);
+  watch(root);
+}
+$('#swt').addEventListener('click', () => { const on = $('#sw').classList.toggle('open'); $('#swt').setAttribute('aria-expanded', String(on)); });
+$('#swp').addEventListener('click', e => {
+  const b = e.target.closest('[data-k] button'); if (!b) return;
+  const k = b.parentNode.dataset.k; if (S[k] === b.dataset.v) return;
+  S[k] = b.dataset.v;
+  if (k === 'd') { scrollTo(0, 0); if (B.built) bReset(); build(); } else if (k === 'boil' && S.d === 'j') build(); else sync();
+});
+let rz = 0, lastW = innerWidth, lastH = innerHeight;
+addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => {
+  if (innerWidth === lastW) {                               // height only (a phone's address bar): do not rebuild the lines for that
+    if (S.d === '1') setDrivers(chartDrivers());
+    if ((S.d === '2' || S.d === 'j') && Math.abs(innerHeight - lastH) > 140) { lastH = innerHeight; build(); }
+    return;
+  }
+  lastW = innerWidth; lastH = innerHeight; build(); }, 160); });
+RM.addEventListener && RM.addEventListener('change', build);
+bPointers();
+/* placeholder links (href="#") must not jump the page or open the interest router */
+document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[data-todo]'); if (a && a.getAttribute('href') === '#') e.preventDefault(); });
+
+/* test hook */
+window.__about = { S, B, D, O, J, JD, IP, openInterest, closeInterest, say: SAY,
+  poem: () => B.words.filter(w => w.keep || w.corr).map(w => (w.corr ? w.corr + ' ' : '') + (w.keep ? w.text : '')).join(' ').replace(/\s+/g, ' ').trim(),
+  start: bStart, reset: bReset, usesTimeline: !!TL };
+
+sync();
+(document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => { build(); H.dataset.ready = '1'; ipRoute(); });
+})();
+</script>
+</body>
+</html>
