@@ -786,6 +786,8 @@ function gateOff() { G.on = false; if (G.row) G.row.classList.remove('mr-hot'); 
 addEventListener('pointermove', (e) => { if (G.on) { G.px = e.clientX; G.py = e.clientY; gatePlace(); } }, { passive: true });
 addEventListener('scroll', () => { if (G.on && G.row && !G.row.matches(':hover')) gateOff(); }, { passive: true });
 addEventListener('hashchange', gateOff);
+/* rows that carry no strip of stills on phones: Viral Reels and DVCs (Kirtan, 1 Dec 2026) */
+const NO_STRIP = new Set(['viral', 'dvc']);
 function catRow(view, menu) {
   const slug = view.slug, line = CAT_LINE[slug] || '', wide = slug === 'dvc', n = view.list.length;
   const li = el('li'), a = el('a', 'mr-row'); a.href = '#media/' + slug; a.dataset.view = slug;
@@ -793,14 +795,14 @@ function catRow(view, menu) {
   const ln = el('span', 'mr-rln', line); if (!line) ln.setAttribute('aria-hidden', 'true');
   a.append(nm, ln);
   const th = el('span', 'mr-rth'); th.setAttribute('aria-hidden', 'true');
-  view.list.slice(0, 4).forEach(r => {
+  (NO_STRIP.has(slug) ? [] : view.list.slice(0, 4)).forEach(r => {
     // phones only (hidden on a desktop): 64 px tall, so an upright still is 36 px wide and takes the .w120.webp; a wide one keeps the 360
     const im = el('img'); im.alt = ''; im.loading = 'lazy'; im.decoding = 'async';
     im.addEventListener('error', function fb() { im.removeEventListener('error', fb); im.removeAttribute('srcset'); im.removeAttribute('sizes'); im.src = stillOf(r, 360); });
     im.sizes = Math.round(64 * arOf(r)) + 'px'; im.srcset = `${stillOf(r, 120)} 120w, ${stillOf(r, 360)} 360w`; im.src = stillOf(r, 360);
     th.appendChild(im);
   });
-  a.appendChild(th);
+  if (!NO_STRIP.has(slug)) a.appendChild(th);
   const frames = view.list.map(r => ({ src: stillOf(r, 720) }));
   const ga = wide ? '16/9' : '9/16', gw = wide ? 'clamp(300px,28vw,420px)' : 'clamp(190px,16vw,250px)';
   const on = (px, py) => {
@@ -825,7 +827,7 @@ function renderSkeleton() {
   [['favourites', 'Favourites'], ['viral', 'Viral Reels'], ['dvc', 'DVCs'], ['documentaries', 'Documentaries']].forEach(([slug, name]) => {
     const li = el('li'), a = el('span', 'mr-row'), th = el('span', 'mr-rth'); th.setAttribute('aria-hidden', 'true');
     for (let i = 0; i < 4; i++) th.appendChild(el('i'));
-    a.append(el('span', 'mr-rnm', name), el('span', 'mr-rln', CAT_LINE[slug] || ''), th); li.appendChild(a); menu.appendChild(li);
+    a.append(el('span', 'mr-rnm', name), el('span', 'mr-rln', CAT_LINE[slug] || '')); if (!NO_STRIP.has(slug)) a.appendChild(th); li.appendChild(a); menu.appendChild(li);
   });
   const folders = el('div', 'mr-sec'), sh = el('div', 'mr-sh'), g = el('div', 'mr-fg'); sh.appendChild(el('h3', '', 'Clients'));
   CLIENTS.filter(([slug]) => FOLDERS[slug]).forEach(() => {
