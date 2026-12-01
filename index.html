@@ -221,6 +221,8 @@ a.ct-row:active .ct-l{transform:translate3d(4px,0,0)}
 .ct-ic{position:relative;display:inline-block;width:.9em;height:.9em;margin-left:.2em;vertical-align:-.1em;--p:#f2a7b6;--s:#7d9bf0;--b:#c9d8f7}
 .ct-ic svg{display:block;width:100%;height:100%;overflow:visible}
 .ct-ic .p{fill:var(--p)}.ct-ic .s{fill:var(--s)}.ct-ic .st{fill:none;stroke:var(--b);stroke-width:2.5;stroke-linecap:round}
+/* the chai glass: clear, outline only, the ground shows through; the chai itself is the one brown on the site (#b5713a), used only here */
+.ct-ic .cg{fill:none;stroke:var(--b);stroke-width:1.5;stroke-linejoin:round}.ct-ic .cl{fill:#b5713a}.ct-ic .st.cs{stroke:#b5713a}
 .ct-ic .a{transform-box:fill-box;transform-origin:50% 50%}
 .ct-ic::after{content:attr(data-tip);position:absolute;left:50%;bottom:calc(100% + 10px);padding:7px 12px;border-radius:999px;background:var(--pink);color:var(--ink);
   font:800 15px/1 "Bricolage Grotesque",system-ui,sans-serif;letter-spacing:0;white-space:nowrap;pointer-events:none;opacity:0;transform:translate3d(-50%,4px,0);transition:opacity .2s var(--leave),transform .2s var(--leave)}
@@ -277,6 +279,66 @@ html[data-ground="light"] #contact .c1-word{color:var(--ink)!important}
 #contact.ct-away .c1-word{opacity:0;visibility:hidden;pointer-events:none;transition:color .24s var(--arrive),opacity .2s linear,visibility 0s linear .2s}
 .c1-word.ct-u:focus-visible{outline:2px solid currentColor!important;outline-offset:1px;border-radius:999px}
 .c1-word:active{transform:scale(.96)}
+/* ---------- 1, the doodle build: no pill, no fill. The word is bare; a marker circle is its hover and focus state (drawn once and
+   left there on touch screens, which have no hover). The panel covers the whole page in the colour of the wing the visitor is in
+   (--ctg, set when it opens), ink text, cobalt marker. Everything here is under #contact.v1, so versions 2 and 3 keep their look. */
+#contact.v1 .c1-word::before,#contact.v1 .c1-word.ct-u::after{content:none}
+/* what the plate did, without a plate: the letters carry a thin edge in the colour of the ground they are over (the same --ct-plate
+   the pill used), so on plain ground it cannot be seen, and a card, a picture or the numbers' ink passing under the word cannot eat the letters */
+#contact.v1 .c1-word{position:relative;z-index:1;-webkit-text-stroke:6px var(--ct-plate);paint-order:stroke fill}
+@media (max-width:700px){#contact.v1[data-g="n1"]{--ct-plate:var(--pink)}}
+html:not([data-ground]) #contact.v1[data-g="n2"] .c1-word,html[data-ground="dark"] #contact.v1 .c1-word,html.mr-lock #contact.v1 .c1-word{color:var(--paper)!important}
+#contact.v1 .c1-word.ct-u:focus-visible{outline:0!important}
+.ct-ink{position:absolute;z-index:0;pointer-events:none}
+#contact.v1.ct-away>.ct-ink{visibility:hidden}
+html.ct-lock,html.ct-lock body{overflow:hidden!important}
+#contact.v1 .ct-scrim{display:none}
+#contact.v1 .ct-panel{z-index:2;left:0;bottom:auto;width:100%;height:100vh;height:100lvh;background:var(--ctg,var(--blue));color:var(--ink);
+  padding:clamp(112px,18vh,180px) max(clamp(30px,7vw,120px),env(safe-area-inset-right)) calc(clamp(32px,6vh,60px) + env(safe-area-inset-bottom)) max(clamp(30px,7vw,120px),env(safe-area-inset-left));
+  padding-bottom:calc(clamp(32px,6vh,60px) + env(safe-area-inset-bottom) + 100lvh - 100dvh);
+  transition:transform .4s var(--leave),visibility 0s linear .4s}
+#contact.v1.ct-on .ct-panel{transition:transform .68s var(--arrive),visibility 0s}
+#contact.v1.ct-on .ct-panel .ct-in{transition-delay:calc(220ms + var(--i,0) * 60ms)}
+#contact.v1 .ct-body,#contact.v1 .ct-time{position:relative;z-index:1}
+#contact.v1 .ct-close,#contact.v1 .ct-close.ct-u{z-index:2;top:14px;right:clamp(18px,4vw,64px);right:max(clamp(18px,4vw,64px),env(safe-area-inset-right));color:var(--ink)!important}
+#contact.v1 .ct-body{gap:clamp(28px,5vh,52px);align-items:flex-start}
+@media (max-width:900px){#contact.v1 .ct-mailwrap{margin-top:40px}}
+#contact.v1 .ct-head{color:rgba(12,13,15,.76);margin-bottom:clamp(28px,4.4vw,64px)}
+#contact.v1 .ct-hint{color:#1c3bb0;opacity:.8}
+#contact.v1 .ct-mailwrap.copied .ct-hint,#contact.v1 .ct-mailwrap:focus-within .ct-hint{opacity:1}
+#contact.v1 .ct-mail{width:fit-content;font:700 64px/1.2 "Schibsted Grotesk",system-ui,sans-serif!important;letter-spacing:-.035em;color:var(--ink)!important}
+#contact.v1 .ct-links{border:0;display:flex;flex-direction:column;align-items:flex-start}
+#contact.v1 .ct-links li{border:0}
+/* the live base carries its own spacing for the old panel; the doodle build keeps the mock's */
+#contact.v1 .ct-body{padding-top:0}
+#contact.v1 .ct-links{gap:0}
+/* About me: the one filled button in the panel, the same navy pill as Back */
+#contact.v1 .ct-about{display:inline-flex;align-items:center;min-height:48px;padding:0 26px;margin-top:clamp(4px,1.2vh,12px);border-radius:999px;background:var(--navy);color:var(--paper);
+  font:600 18px/1.3 "Schibsted Grotesk",system-ui,sans-serif;letter-spacing:-.01em;text-decoration:none;transition:background-color .2s var(--arrive),opacity .5s var(--arrive),transform .6s var(--arrive)}
+@media (hover:hover){#contact.v1 .ct-about:hover{background:#1c3bb0}}
+#contact.v1 .ct-about:focus-visible{outline:2px solid var(--navy);outline-offset:4px}
+@media (max-width:700px){#contact.v1 .ct-links{gap:0}}
+#contact.v1 .ct-row{display:inline-flex;align-items:baseline;justify-content:flex-start;gap:.9em;min-height:0;padding:10px 0 14px;color:var(--ink)}
+#contact.v1 .ct-l{font:600 clamp(26px,2.8vw,40px)/1.15 "Schibsted Grotesk",system-ui,sans-serif;letter-spacing:-.03em;transform:none!important}
+#contact.v1 .ct-l::after{content:none}
+#contact.v1 .ct-v{color:rgba(12,13,15,.76);opacity:1;text-align:left}
+#contact.v1 .ct-time{max-width:22ch;line-height:1.36;color:var(--ink)}
+#contact.v1 .ct-time .t{color:var(--ink)}
+#contact.v1 .ct-time .m{color:#1c3bb0}
+#contact.v1 .ct-time .ct-note{color:rgba(12,13,15,.76)}
+#contact.v1 .ct-ic{--p:#1c3bb0;--s:var(--navy);--b:var(--navy)}
+#contact.v1 .ct-ic::after{background:var(--navy);color:var(--paper)}
+@media (hover:hover){#contact.v1 .ct-mailwrap:hover button.ct-mail,#contact.v1 a.ct-row:hover .ct-l{transform:none}}
+#contact.v1 button.ct-mail:focus-visible,#contact.v1 a.ct-row:focus-visible .ct-l{transform:none!important}
+@media (hover:none),(pointer:coarse){#contact.v1 button.ct-mail:focus-visible,#contact.v1 a.ct-row:focus-visible{outline:2px solid currentColor!important;outline-offset:6px}}
+@media (max-width:700px){
+  #contact.v1 .ct-panel{padding:104px max(30px,env(safe-area-inset-right)) calc(32px + env(safe-area-inset-bottom) + 100lvh - 100dvh) max(30px,env(safe-area-inset-left));transition:transform .34s var(--leave),visibility 0s linear .34s}
+  #contact.v1.ct-on .ct-panel{transition:transform .56s var(--arrive),visibility 0s}
+  #contact.v1.ct-on .ct-panel .ct-in{transition-delay:calc(120ms + var(--i,0) * 60ms)}
+  #contact.v1 .ct-close{right:18px;right:max(18px,env(safe-area-inset-right))}
+  #contact.v1 .ct-body{gap:30px}
+}
+@media (prefers-reduced-motion: reduce){#contact.v1 .ct-panel,#contact.v1 .ct-panel .ct-in{transition:none!important}}
 
 /* ---------- 2: the slat strip ---------- */
 #contact.v2{top:18px;right:18px}
@@ -508,7 +570,12 @@ html.has-cursor :is(input,textarea,select,[contenteditable="true"]){cursor:text!
 /* Contact. One set of details, shared by all three versions. Fill these in and every version picks them up.
    whatsapp: the number with country code, digits only is fine ('919800000000'). instagram and linkedin: a handle or a full URL.
    Empty values show as a disabled row that says "to come"; nothing here is ever made up. */
-const CONTACT = { email: 'purohit.krick@gmail.com', whatsapp: '', instagram: 'kirtanheypurohit', linkedin: 'https://www.linkedin.com/in/kirtan-purohit/' };
+const CONTACT = { email: 'purohit.krick@gmail.com', whatsapp: '', instagram: 'kirtanheypurohit', linkedin: 'https://www.linkedin.com/in/kirtan-purohit/',
+  /* the marker strokes. Empty: the placeholders drawn in code. A recorded set goes in a JSON file beside this page, named here.
+     It is a switch and not a blind fetch so that a missing file is not a 404 on every visit. */
+  strokes: '',
+  /* the About me button in the panel: the page it opens. Empty: no button */
+  about: '' };
 
 (() => {
   const root = document.getElementById('contact');
@@ -635,8 +702,9 @@ const CONTACT = { email: 'purohit.krick@gmail.com', whatsapp: '', instagram: 'ki
         <button class="ct-close ct-u" type="button">Close</button>
         <div class="ct-body">${mail}
           <ul class="ct-links">${row('whatsapp', 1)}${row('instagram', 2)}${row('linkedin', 3)}</ul>
+          ${V === 1 && val('about') ? `<a class="ct-about ct-in" style="--i:4" href="${esc(val('about'))}">About me</a>` : ''}
         </div>
-        <p class="ct-time ct-in" style="--i:4"></p>
+        <p class="ct-time ct-in" style="--i:5"></p>
         <p class="ct-sr" aria-live="polite"></p>
       </div>`);
     box = root.querySelector('.ct-panel'); timeEl = box.querySelector('.ct-time');
@@ -656,7 +724,7 @@ const CONTACT = { email: 'purohit.krick@gmail.com', whatsapp: '', instagram: 'ki
     const tick = () => { timeEl.innerHTML = status(nowDate()); timeT = setTimeout(tick, 60000 - Date.now() % 60000 + 50); };
     /* the address is set as big as the panel allows, one line, never past 64px (40px on a phone) */
     const fit = () => {
-      if (!mailBtn) return;
+      if (!mailBtn || V === 1) return;   /* 1 sizes its own address, see fit1 */
       const cap = innerWidth <= 700 ? 40 : 64, g = (fit.g ||= document.createElement('canvas').getContext('2d'));
       g.font = `400 ${cap}px "Bowlby One"`;
       const cs = getComputedStyle(box), room = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), w = g.measureText(e).width;
@@ -682,9 +750,10 @@ const CONTACT = { email: 'purohit.krick@gmail.com', whatsapp: '', instagram: 'ki
     const ORDER = ['board', 'wall', 'work', 'n2', 'n1', 'n0'], on = new Set(), MARKS = [1.04, 3.34];
     const phone = matchMedia('(max-width: 700px)');
     let io = null, marks = [], wallBtn = null;
+    let onGround = () => {};
     function paint() {
       const g = ORDER.find(k => on.has(k)) || 'stage';
-      if (root.dataset.g !== g) root.dataset.g = g;
+      if (root.dataset.g !== g) { root.dataset.g = g; onGround(); }
       /* a phone with the wall open: the word steps out while the board (the pad and its buttons) is under it */
       root.classList.toggle('ct-away', g === 'board' && phone.matches && !!wallBtn && wallBtn.getAttribute('aria-expanded') === 'true');
     }
@@ -709,6 +778,188 @@ const CONTACT = { email: 'purohit.krick@gmail.com', whatsapp: '', instagram: 'ki
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch); else watch();
     addEventListener('load', watch); addEventListener('resize', rewatch);
     if (phone.addEventListener) phone.addEventListener('change', paint);
+
+    /* ---------- the marker. Marks are the hover and focus state of the thing they sit on: at rest, with a mouse, nothing is drawn.
+       On a touch screen (no hover) each mark is drawn once and stays; a tap redraws it. Reduced motion: marks appear and go with no draw.
+       The strokes are placeholders in the recorder's own format ({v,lw,slots:{name:{ref:[x,y,w,h],strokes:[[[x,y,t],..],..]}}}):
+       contact-strokes.json beside this page replaces them when it exists (made with mock-scribble-recorder.html), and so does a
+       recording saved by the recorder in this browser. Nothing here runs before the hero: see boot() at the end. ---------- */
+    const HOVER = matchMedia('(hover:hover) and (pointer:fine)').matches;
+    const COBALT = '#1c3bb0', C_INK = '#0c0d0f', C_PAPER = '#f1f2f0', C_PINK = '#f2a7b6', C_BLUE = '#c9d8f7';
+    const rng = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+    const pen = (k, p) => 1 - Math.pow(1 - k, 1 / p);
+    function phCircle(ref, seed, turns, px, py) {
+      const r = rng(seed), [x, y, w, h] = ref, cx = x + w / 2, cy = y + h / 2, rx = w / 2 + h * px, ry = h / 2 + h * py, N = 56, pts = [];
+      const a0 = -2.5 + r() * .3, P = r() * 6.28, T = 560 * turns;
+      for (let i = 0; i < N; i++) { const k = i / (N - 1), a = a0 + k * 6.283 * turns, wob = 1 + .03 * Math.sin(a * 3 + P) + .05 * k;
+        pts.push([cx + rx * wob * Math.cos(a), cy + ry * wob * Math.sin(a) + h * .05 * Math.sin(a * 2 + P), T * pen(k, 1.5)]); }
+      return { ref, strokes: [pts] };
+    }
+    function phUnder(ref, seed) {
+      const r = rng(seed), [x, y, w, h] = ref, P = r() * 6.28, a = [], b = [];
+      for (let i = 0; i <= 14; i++) { const k = i / 14; a.push([x - w * .03 + w * 1.07 * k, y + h * 1.16 + h * .07 * Math.sin(k * 5 + P) - h * .1 * k, 280 * pen(k, 1.6)]); }
+      for (let i = 0; i <= 9; i++) { const k = i / 9; b.push([x + w * .96 - w * .62 * k, y + h * 1.42 + h * .06 * Math.sin(k * 4 + P), 370 + 200 * pen(k, 1.6)]); }
+      return { ref, strokes: [a, b] };
+    }
+    function phArrow(ref, seed) {   /* points left; the box is turned to where it is needed */
+      const r = rng(seed), [x, y, w, h] = ref, cy = y + h / 2, P = r() * 6.28, sh = [];
+      for (let i = 0; i <= 14; i++) { const k = i / 14; sh.push([x + w - w * .95 * k, cy - h * .12 + h * .12 * k - h * .3 * Math.sin(k * 3.14) + h * .04 * Math.sin(k * 9 + P), 330 * pen(k, 1.5)]); }
+      const tx = x + w * .05;
+      return { ref, strokes: [sh, [[x + w * .26, cy - h * .5, 430], [x + w * .14, cy - h * .2, 470], [tx, cy, 510]], [[tx, cy, 590], [x + w * .15, cy + h * .22, 630], [x + w * .3, cy + h * .44, 670]]] };
+    }
+    const PHS = { circle: phCircle([.08, .465, .84, .07], 3, 1.12, .62, .5), underline: phUnder([.3, .46, .4, .08], 4), arrow: phArrow([.3, .4, .4, .2], 6), wcircle: phCircle([.35, .45, .3, .1], 8, 1.14, .5, .46) };
+    let MINE = null;
+    const validStrokes = o => {
+      if (!o || typeof o !== 'object' || !o.slots || typeof o.slots !== 'object') return null;
+      const out = {};
+      for (const k of Object.keys(PHS)) {
+        const s = o.slots[k]; if (!s || !Array.isArray(s.strokes) || !Array.isArray(s.ref) || s.ref.length !== 4 || !(s.ref[2] > 0) || !(s.ref[3] > 0)) continue;
+        const st = s.strokes.filter(a => Array.isArray(a) && a.length && a.every(p => Array.isArray(p) && p.length >= 3 && p.every(Number.isFinite)));
+        if (st.length) out[k] = { ref: s.ref.slice(), strokes: st };
+      }
+      return Object.keys(out).length ? out : null;
+    };
+    const slotOf = k => (MINE && MINE[k]) || PHS[k];
+    /* a slot fitted onto a box {cx,cy,w,h,rot}; the recorded timing is kept, only pen-up pauses over .7 s are trimmed */
+    function place(name, bx, at) {
+      const s = slotOf(name), [rx, ry, rw, rh] = s.ref, c = Math.cos(bx.rot || 0), sn = Math.sin(bx.rot || 0);
+      let shift = null, last = 0; const out = [];
+      s.strokes.forEach(a => {
+        if (shift === null) shift = -a[0][2]; else if (a[0][2] + shift - last > 700) shift = last + 700 - a[0][2];
+        const pts = a.map(p => { const u = ((p[0] - rx) / rw - .5) * bx.w, v = ((p[1] - ry) / rh - .5) * bx.h; return [bx.cx + u * c - v * sn, bx.cy + u * sn + v * c, p[2] + shift + at]; });
+        last = pts[pts.length - 1][2] - at; out.push(pts);
+      });
+      return { strokes: out, end: at + last };
+    }
+    /* one mark: its own small canvas, laid under the text of host, drawn from 0 to p of its strokes. p chases `to`, so a mark can be
+       turned round at any point; in is quick, out is quicker. All marks share one frame loop, which stops when nothing is moving. */
+    const live = new Set(); let raf = 0, prevT = 0;
+    function frame(t) {
+      raf = 0; const dt = Math.min(50, t - prevT || 16); prevT = t;
+      for (const m of live) { m.step(dt); if (m.p === m.to) live.delete(m); }
+      if (live.size) raf = requestAnimationFrame(frame);
+    }
+    const run = m => { live.add(m); if (!raf) { prevT = performance.now(); raf = requestAnimationFrame(frame); } };
+    function Mark(host, parts, lw, col) {
+      const strokes = [].concat(...parts.map(x => x.strokes)), dur = Math.max(1, ...parts.map(x => x.end));
+      let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+      strokes.forEach(a => a.forEach(q => { if (q[0] < x0) x0 = q[0]; if (q[0] > x1) x1 = q[0]; if (q[1] < y0) y0 = q[1]; if (q[1] > y1) y1 = q[1]; }));
+      x0 = Math.floor(x0 - lw); y0 = Math.floor(y0 - lw); const w = Math.ceil(x1 + lw) - x0, h = Math.ceil(y1 + lw) - y0, d = Math.min(2, devicePixelRatio || 1);
+      const cv = document.createElement('canvas'); cv.className = 'ct-ink'; cv.setAttribute('aria-hidden', 'true');
+      cv.width = Math.round(w * d); cv.height = Math.round(h * d); cv.style.cssText = `left:${x0}px;top:${y0}px;width:${w}px;height:${h}px`;
+      host.insertBefore(cv, host.firstChild);
+      const g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, -x0 * d, -y0 * d); g.lineCap = g.lineJoin = 'round'; g.lineWidth = lw;
+      const m = { p: 0, to: 0, col, cv, span: dur, inMs: Math.max(220, Math.min(480, dur * .45)), outMs: 150,
+        draw() {
+          g.clearRect(x0, y0, w, h); if (m.p <= 0) return; const b = m.p * dur; g.strokeStyle = g.fillStyle = m.col;
+          for (const pts of strokes) {
+            const n = pts.length; if (pts[0][2] > b) continue; let i1 = n - 1; while (i1 > 0 && pts[i1 - 1][2] >= b) i1--;
+            const seg = pts.slice(0, i1 + 1), e = seg[i1];
+            if (i1 > 0 && e[2] > b) { const q = pts[i1 - 1], k = (b - q[2]) / (e[2] - q[2] || 1); seg[i1] = [q[0] + (e[0] - q[0]) * k, q[1] + (e[1] - q[1]) * k]; }
+            g.beginPath();
+            if (seg.length === 1) { g.arc(seg[0][0], seg[0][1], lw / 2, 0, 6.2832); g.fill(); continue; }
+            g.moveTo(seg[0][0], seg[0][1]);
+            for (let i = 1; i < seg.length - 1; i++) g.quadraticCurveTo(seg[i][0], seg[i][1], (seg[i][0] + seg[i + 1][0]) / 2, (seg[i][1] + seg[i + 1][1]) / 2);
+            g.lineTo(seg[seg.length - 1][0], seg[seg.length - 1][1]); g.stroke();
+          }
+        },
+        step(dt) { m.p = m.to > m.p ? Math.min(m.to, m.p + dt / m.inMs) : Math.max(m.to, m.p - dt / m.outMs); m.draw(); },
+        set(v, ms) { m.to = v ? 1 : 0; if (ms) m.inMs = ms; if (RM) { m.p = m.to; live.delete(m); m.draw(); } else if (m.p !== m.to) run(m); },
+        own() { m.set(1, dur); },                                  /* drawn at the speed it was drawn, for the touch version */
+        again() { if (RM) return; m.p = 0; m.set(1, dur); },         /* a tap: redraw it as press feedback */
+        paint(c) { if (c !== m.col) { m.col = c; m.draw(); } },
+        drop() { live.delete(m); cv.remove(); },
+      };
+      return m;
+    }
+    /* where an element sits in the panel, from offsets, so the slide and the stagger (both transforms) cannot skew it */
+    const boxIn = (el, top) => { let x = 0, y = 0, n = el; while (n && n !== top) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; } return { l: x, t: y, w: el.offsetWidth, h: el.offsetHeight, cx: x + el.offsetWidth / 2, cy: y + el.offsetHeight / 2, r: x + el.offsetWidth, b: y + el.offsetHeight }; };
+
+    /* the word: its circle. The line takes a colour that reads on the ground under the word (the same hooks the old plate used) */
+    const lineCol = () => { const h = document.documentElement; if (h.classList.contains('mr-lock')) return C_PINK; const g = h.dataset.ground; return g === 'dark' ? C_PAPER : g === 'light' ? C_INK : root.dataset.g === 'n2' ? C_PINK : COBALT; };
+    let wordMark = null, wordOn = false, booted = false;
+    function buildWord() {
+      const was = wordMark ? wordMark.to : (HOVER ? 0 : 1); if (wordMark) wordMark.drop();
+      const w = trigger.offsetWidth - 4, h = 20, lw = innerWidth <= 700 ? 3.5 : 4.5;
+      wordMark = Mark(root, [place('wcircle', { cx: trigger.offsetLeft + 2 + w / 2, cy: trigger.offsetTop + trigger.offsetHeight / 2, w, h }, 0)], lw, lineCol());
+      if (HOVER) { if (wordOn) wordMark.set(1); } else if (was && booted) { wordMark.p = wordMark.to = 1; wordMark.draw(); } else { booted = true; wordMark.own(); }
+    }
+    onGround = () => { if (wordMark) wordMark.paint(lineCol()); };
+    const hov = v => { wordOn = v; if (wordMark && HOVER) wordMark.set(v); };
+    trigger.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') hov(true); });
+    trigger.addEventListener('pointerleave', () => hov(trigger.matches(':focus-visible')));
+    trigger.addEventListener('focus', () => { if (trigger.matches(':focus-visible')) hov(true); });
+    trigger.addEventListener('blur', () => hov(false));
+    trigger.addEventListener('pointerdown', e => { if (!HOVER && wordMark && e.pointerType !== 'mouse') wordMark.again(); });
+
+    /* the panel: one mark per item. Mouse: an item's mark is its hover / focus state. Touch: they draw once, in order, after the content lands */
+    let pm = [], seqT = [];
+    const wingNow = () => /^#media(\/|$)/.test(location.hash) || (root.dataset.g === 'work' && document.documentElement.style.getPropertyValue('--kp-work').trim().toLowerCase() === C_PINK) ? 'media' : 'software';
+    function fit1() {   /* the address: one line, as large as the page allows with room left for its circle (and the arrow beside it on a wide screen) */
+      if (!mailBtn) return;
+      const wide = innerWidth > 900, cap = innerWidth <= 700 ? 40 : Math.min(72, Math.round(innerWidth * .05)), g = (fit1.g ||= document.createElement('canvas').getContext('2d'));
+      g.font = '700 100px "Schibsted Grotesk"'; try { g.letterSpacing = '-3.5px'; } catch (_) {}
+      const cs = getComputedStyle(box), room = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), w1 = (g.measureText(mailBtn.textContent).width || 1150) / 100;
+      mailBtn.style.setProperty('font-size', Math.max(18, Math.min(cap, Math.floor(room / (w1 + (wide ? 4.4 : .2))))) + 'px', 'important');
+    }
+    function buildMarks() {
+      seqT.forEach(clearTimeout); seqT = []; pm.forEach(x => x.m.drop()); pm = [];
+      const add = (el, hostEl, parts, lw) => { const m = Mark(box, parts, lw, COBALT); pm.push({ m, el: hostEl }); return m; };
+      let lw = 6;
+      if (mailBtn) {
+        const b = boxIn(mailBtn, box), wide = innerWidth > 900; lw = Math.max(5, Math.min(11, b.h * .13));
+        const c = place('circle', { cx: b.cx, cy: b.cy, w: b.w, h: b.h }, 0);
+        const aw = wide ? Math.min(210, b.h * 2.4) : Math.max(60, Math.min(92, b.h * 2.3)), rot = wide ? 0 : -1.15, tip = wide ? [b.r + b.h * .95, b.cy] : [b.r - b.w * .16, b.t - b.h * .8];
+        add(mailBtn, mailBtn.parentNode, [c, place('arrow', { cx: tip[0] + Math.cos(rot) * aw * .45, cy: tip[1] + Math.sin(rot) * aw * .45, w: aw, h: aw / 2, rot }, c.end + 220)], lw);
+      }
+      box.querySelectorAll('a.ct-row').forEach(a => { const b = boxIn(a.querySelector('.ct-l'), box); add(a, a, [place('underline', { cx: b.cx, cy: b.cy, w: b.w, h: b.h }, 0)], lw); });
+      const t = timeEl.querySelector('.t');
+      if (t) { const b = boxIn(t, box), fs = parseFloat(getComputedStyle(t).fontSize); add(t, timeEl, [place('underline', { cx: b.cx, cy: b.cy + fs * .26, w: b.w, h: fs * .5 }, 0)], Math.max(4, Math.min(lw, fs * .13))); }
+      if (HOVER) pm.forEach(x => { if (x.el.matches(':hover') || x.el.matches(':focus-within')) x.m.set(1); });
+    }
+    box.addEventListener('pointerover', e => { if (HOVER) pm.forEach(x => { if (x.el.contains(e.target)) x.m.set(1); }); });
+    box.addEventListener('pointerout', e => { if (HOVER) pm.forEach(x => { if (x.el.contains(e.target) && !x.el.contains(e.relatedTarget) && !x.el.matches(':focus-within')) x.m.set(0); }); });
+    box.addEventListener('focusin', e => { if (HOVER) pm.forEach(x => { if (x.el.contains(e.target)) x.m.set(1); }); });
+    box.addEventListener('focusout', e => { if (HOVER) pm.forEach(x => { if (x.el.contains(e.target) && !x.el.contains(e.relatedTarget) && !x.el.matches(':hover')) x.m.set(0); }); });
+    box.addEventListener('pointerdown', e => { if (!HOVER) pm.forEach(x => { if (x.el.contains(e.target)) x.m.again(); }); });
+    /* open: the wing's ground, the page behind locked and inert, then the marks. Close puts all of it back */
+    let lenisStopped = false, inerted = [], skipRefit = false;
+    const o0 = onOpen, c0 = onClose;
+    onOpen = () => {
+      root.style.setProperty('--ctg', wingNow() === 'media' ? C_PINK : C_BLUE);
+      document.documentElement.classList.add('ct-lock');
+      const l = window.KP && window.KP.lenis; if (l && !l.isStopped) { l.stop(); lenisStopped = true; }
+      inerted = [...document.body.children].filter(n => n !== root && n.tagName !== 'SCRIPT' && !n.inert); inerted.forEach(n => { n.inert = true; });
+      skipRefit = true; setTimeout(() => { skipRefit = false; }, 60);
+      o0(); fit1(); buildMarks();
+      if (!HOVER) { let at = RM ? 0 : (innerWidth <= 700 ? 760 : 880); pm.forEach(x => { if (RM) x.m.set(1); else { seqT.push(setTimeout(() => x.m.own(), at)); at += x.m.span + 260; } }); }
+    };
+    onClose = () => {
+      c0(); seqT.forEach(clearTimeout); seqT = [];
+      document.documentElement.classList.remove('ct-lock');
+      if (lenisStopped) { lenisStopped = false; const l = window.KP && window.KP.lenis; if (l) l.start(); }
+      inerted.forEach(n => { n.inert = false; }); inerted = [];
+      setTimeout(() => { if (!isOpen()) { pm.forEach(x => x.m.drop()); pm = []; } }, 420);
+    };
+    /* the minute changes, or the window does: the marks are fitted again where they stand, with no show */
+    const refit = () => { if (!isOpen()) return; const on = pm.map(x => x.m.to); fit1(); buildMarks(); pm.forEach((x, i) => { if (!HOVER || on[i]) { x.m.p = x.m.to = 1; x.m.draw(); } }); };
+    new MutationObserver(() => { if (!skipRefit) requestAnimationFrame(refit); }).observe(timeEl, { childList: true });
+    addEventListener('resize', () => { clearTimeout(refit.t); refit.t = setTimeout(() => { refit(); if (wordMark) buildWord(); }, 160); });
+    new MutationObserver(() => onGround()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-ground', 'class'] });
+    /* nothing is made until the hero name is on screen (kp:hero), and then only when the page is idle; load is the fallback */
+    function boot() {
+      if (boot.done) return; boot.done = true;
+      const go = () => {
+        const ready = document.fonts && document.fonts.load ? document.fonts.load('800 20px "Bricolage Grotesque"').catch(() => {}) : Promise.resolve();
+        ready.then(() => { buildWord();
+          try { if (localStorage.getItem('kp-scribble-off') !== '1') MINE = validStrokes(JSON.parse(localStorage.getItem('kp-scribble') || 'null')); } catch (_) {}
+          const src = val('strokes'), use = () => { if (MINE) { booted = false; buildWord(); refit(); } };
+          if (src) fetch(src).then(r => r.ok ? r.json() : null).then(j => { const v = validStrokes(j); if (v) MINE = v; use(); }).catch(use); else use();
+        });
+      };
+      (window.requestIdleCallback || (f => setTimeout(f, 200)))(go, { timeout: 2500 });
+    }
+    addEventListener('kp:hero', boot, { once: true }); addEventListener('load', () => setTimeout(boot, 1500), { once: true });
   }
 
   /* ---------- 2: the slat strip ---------- */

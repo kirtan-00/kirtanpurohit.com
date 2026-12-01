@@ -31,9 +31,9 @@
     set: { label: 'Sunset', line: 'Golden hour. Everyone is a filmmaker now.', motion: 'bob', svg: '<g class="a"><path class="p" d="M4 16.6a8 8 0 0 1 16 0Z"/></g><rect class="s" x="1" y="18" width="22" height="2.4" rx="1.2"/><rect class="s" x="6" y="21.6" width="12" height="2" rx="1"/>' },
   };
   const steam = '<path class="st a" d="M9.6 6.6c-1.3-1.2 1.3-2.2 0-3.9"/><path class="st a" d="M14.4 6.6c-1.3-1.2 1.3-2.2 0-3.9"/>';
-  const cup = y => { const k = (y - 12.4) * .126; return `<path class="s" d="M4.6 9H19.4L17.75 20.95A1.6 1.6 0 0 1 16.17 22.3H7.83A1.6 1.6 0 0 1 6.25 20.95Z"/><path class="p" d="M${(6.15 + k).toFixed(2)} ${y}H${(17.85 - k).toFixed(2)}L16.95 19.55A1.1 1.1 0 0 1 15.86 20.5H8.14A1.1 1.1 0 0 1 7.05 19.55Z"/>`; };
+  const cup = y => { const k = (y - 12.4) * .126; return `<path class="cl" d="M${(6.15 + k).toFixed(2)} ${y}H${(17.85 - k).toFixed(2)}L16.95 19.55A1.1 1.1 0 0 1 15.86 20.5H8.14A1.1 1.1 0 0 1 7.05 19.55Z"/><path class="cg" d="M4.6 9H19.4L17.75 20.95A1.6 1.6 0 0 1 16.17 22.3H7.83A1.6 1.6 0 0 1 6.25 20.95Z"/>`; };   /* cl: the chai. cg: the glass, clear, outline only */
   const CHAI = [
-    { label: 'Pouring chai', line: 'Chai is being poured. Please hold.', motion: 'bob', svg: cup(15.6) + '<path class="st a" d="M12 1.6V10"/>' },
+    { label: 'Pouring chai', line: 'Chai is being poured. Please hold.', motion: 'bob', svg: cup(15.6) + '<path class="st cs a" d="M12 1.6V10"/>' },
     { label: 'Chai time', line: 'Full glass. Best meeting of the day.', motion: 'steam', svg: cup(12.4) + steam },
     { label: 'Half a chai', line: 'Half a glass. Full opinion.', motion: 'steam', svg: cup(15.6) + steam },
     { label: 'Last sip', line: 'Last sip. Treat it with respect.', motion: 'steam', svg: cup(18.4) + '<path class="st a" d="M12 6.6c-1.3-1.2 1.3-2.2 0-3.9"/>' },
