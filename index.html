@@ -82,7 +82,7 @@ if (/(^|\.)kirtanpurohit\.com$/.test(location.hostname)) {
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link id="wkg-fonts" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Schibsted+Grotesk:wght@400..900&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&display=swap" rel="stylesheet">
+<link id="wkg-fonts" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Schibsted+Grotesk:wght@400..900&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Covered+By+Your+Grace&display=swap" rel="stylesheet">
 <style>
 /* one motion language: arrive (.2,.8,.2,1), move (.7,0,.2,1), leave (.6,0,.85,.3) */
 :root{--ink:#0c0d0f;--paper:#f1f2f0;--blue:#c9d8f7;--pink:#f2a7b6;--fg:#0c0d0f;--inv:#c9d8f7;--g:32px;
@@ -326,6 +326,9 @@ html.ct-lock,html.ct-lock body{overflow:hidden!important}
 #contact.v1 .ct-time .t{color:var(--ink)}
 #contact.v1 .ct-time .m{color:#1c3bb0}
 #contact.v1 .ct-time .ct-note{color:rgba(12,13,15,.76)}
+/* the line under the time is written by hand (Kirtan, 1 Dec 2026) */
+#contact.v1 .ct-time .ct-note,#contact.v1 .ct-time .m{font-family:"Covered By Your Grace","Bradley Hand",cursive;font-weight:400;font-size:clamp(26px,2.3vw,36px);line-height:1.25;letter-spacing:.005em;margin-top:10px}
+@media (max-height:640px){#contact.v1 .ct-time .ct-note,#contact.v1 .ct-time .m{font-size:22px;margin-top:6px}}
 #contact.v1 .ct-ic{--p:#1c3bb0;--s:var(--navy);--b:var(--navy)}
 #contact.v1 .ct-ic::after{background:var(--navy);color:var(--paper)}
 @media (hover:hover){#contact.v1 .ct-mailwrap:hover button.ct-mail,#contact.v1 a.ct-row:hover .ct-l{transform:none}}
@@ -683,9 +686,9 @@ const CONTACT = { email: 'purohit.krick@gmail.com', whatsapp: '', instagram: 'ki
     /* sun, chai or tonight's real moon, from contact-symbols.js. The old symbols stay as the fallback */
     const mo = window.KP_SYMBOL ? window.KP_SYMBOL(d, h, +p.minute) : null;
     const sym = k => mo ? `<span class="ct-ic ct-mo-${mo.motion}" role="img" aria-label="${esc(mo.label)}" data-tip="${esc(mo.label)}"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${mo.svg}</svg></span>` : icon(k);
-    if (p.weekday === 'Sun') return `<span>It's <span class="tw">${t}${sym('sun')}</span> on a Sunday in Ahmedabad.</span> <span class="m">I might reply even faster on Sundays.</span>`;
+    if (p.weekday === 'Sun') return `<span>It's ${t} on a Sunday in <span class="tw">Ahmedabad${sym('sun')}</span></span> <span class="m">I might reply even faster on Sundays</span>`;
     const m = h === 10 ? 'workout' : h === 17 ? 'chai' : h >= 8 && h < 22 ? 'day' : 'night';
-    return `<span>It's <span class="tw">${t}${sym(m)}</span> in Ahmedabad.</span>${mo ? `<span class="ct-note">${esc(mo.line)}</span>` : ''}`;
+    return `<span>It's ${t} in <span class="tw">Ahmedabad${sym(m)}</span></span>${mo ? `<span class="ct-note">${esc(mo.line.replace(/\.$/, ''))}</span>` : ''}`;
   }
   /* a phone (no hover): a tap on the address opens Mail and copies it as well. A desktop click only copies, as before */
   const TOUCH = matchMedia('(hover: none)').matches;
