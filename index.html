@@ -301,6 +301,7 @@ html.ct-lock,html.ct-lock body{overflow:hidden!important}
 #contact.v1.ct-on .ct-panel .ct-in{transition-delay:calc(220ms + var(--i,0) * 60ms)}
 #contact.v1 .ct-body,#contact.v1 .ct-time{position:relative;z-index:1}
 #contact.v1 .ct-close,#contact.v1 .ct-close.ct-u{z-index:2;top:14px;right:clamp(18px,4vw,64px);right:max(clamp(18px,4vw,64px),env(safe-area-inset-right));color:var(--ink)!important}
+@media (hover:hover) and (pointer:fine){#contact.v1 .ct-close.ct-u::after{display:none}}
 #contact.v1 .ct-body{gap:clamp(28px,5vh,52px);align-items:flex-start}
 @media (max-width:900px){#contact.v1 .ct-mailwrap{margin-top:40px}}
 #contact.v1 .ct-head{color:rgba(12,13,15,.76);margin-bottom:clamp(28px,4.4vw,64px)}
@@ -918,11 +919,16 @@ const CONTACT = { email: 'purohit.krick@gmail.com', whatsapp: '', instagram: 'ki
       box.querySelectorAll('a.ct-row').forEach(a => { const b = boxIn(a.querySelector('.ct-l'), box); add(a, a, [place('underline', { cx: b.cx, cy: b.cy, w: b.w, h: b.h }, 0)], lw); });
       const t = timeEl.querySelector('.t');
       if (t) { const b = boxIn(t, box), fs = parseFloat(getComputedStyle(t).fontSize); add(t, timeEl, [place('underline', { cx: b.cx, cy: b.cy + fs * .26, w: b.w, h: fs * .5 }, 0)], Math.max(4, Math.min(lw, fs * .13))); }
-      if (HOVER) pm.forEach(x => { if (x.el.matches(':hover') || x.el.matches(':focus-within')) x.m.set(1); });
+      /* Close: the same small circle the word Contact gets, on hover and focus only (Kirtan, 1 Dec 2026) */
+      const cb = box.querySelector('.ct-close');
+      if (cb && HOVER) { const b = boxIn(cb, box); add(cb, cb, [place('wcircle', { cx: b.cx, cy: b.cy, w: b.w - 4, h: 20 }, 0)], innerWidth <= 700 ? 3.5 : 4.5); pm[pm.length - 1].fv = true; }
+      if (HOVER) pm.forEach(x => { if (x.el.matches(':hover') || foc(x)) x.m.set(1); });
     }
+    /* Close takes focus when the panel opens, so its circle answers the keyboard only, never that silent focus */
+    const foc = x => x.el.matches(x.fv ? ':focus-visible' : ':focus-within');
     box.addEventListener('pointerover', e => { if (HOVER) pm.forEach(x => { if (x.el.contains(e.target)) x.m.set(1); }); });
-    box.addEventListener('pointerout', e => { if (HOVER) pm.forEach(x => { if (x.el.contains(e.target) && !x.el.contains(e.relatedTarget) && !x.el.matches(':focus-within')) x.m.set(0); }); });
-    box.addEventListener('focusin', e => { if (HOVER) pm.forEach(x => { if (x.el.contains(e.target)) x.m.set(1); }); });
+    box.addEventListener('pointerout', e => { if (HOVER) pm.forEach(x => { if (x.el.contains(e.target) && !x.el.contains(e.relatedTarget) && !foc(x)) x.m.set(0); }); });
+    box.addEventListener('focusin', e => { if (HOVER) pm.forEach(x => { if (x.el.contains(e.target) && (!x.fv || foc(x))) x.m.set(1); }); });
     box.addEventListener('focusout', e => { if (HOVER) pm.forEach(x => { if (x.el.contains(e.target) && !x.el.contains(e.relatedTarget) && !x.el.matches(':hover')) x.m.set(0); }); });
     box.addEventListener('pointerdown', e => { if (!HOVER) pm.forEach(x => { if (x.el.contains(e.target)) x.m.again(); }); });
     /* open: the wing's ground, the page behind locked and inert, then the marks. Close puts all of it back */
