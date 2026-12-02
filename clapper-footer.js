@@ -3,13 +3,16 @@
    section above, like a real clapper arm. It opens as the footer scrolls into view. Press space (or click the
    footer) and the stick slams shut, the clack plays on impact, and the count on the board goes up by one.
    three.js carries the motion and a quiet sense of depth; the look stays flat and graphic.
-   The count is BASE plus the claps made on this device. A shared count needs a small counter on a server
-   (the wall's Worker in wall-backend/ can do it); until then, set BASE by hand. */
+   The count is the shared total of every clap by every visitor, kept by a small Worker (kp-claps, source in
+   kirtan-site-sketches/smash-name/claps-backend/). A clap shows at once and is sent in small batches; the board also
+   checks for other people's claps while it is on screen. With no network it falls back to this device's own claps. */
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/geometries/RoundedBoxGeometry.js';
 
-const BASE = 0;   /* starts at zero at launch (Kirtan, 27 Nov); counts this device only until a shared counter exists */
+const BASE = 0;   /* offline fallback only: with no network the board shows BASE plus this device's claps */
 const KEY = 'kp-claps';
+const API = 'https://kp-claps.purohit-krick.workers.dev/claps';   // the shared total (Kirtan, 2 Dec 2026)
+const SENT_KEY = 'kp-claps-sent', TOTAL_KEY = 'kp-claps-total';
 const HINT_CLAPS = 3;   // the "press space" hint goes away after this many claps on this device
 const ABOUT = 'Kirtan Purohit. Creative producer, creative developer, product manager and AI consultant in Ahmedabad.';   // one quiet line at the foot of the board
 const EMAIL = '';       // fallback only: the address normally comes from CONTACT.email in index.html
@@ -62,14 +65,23 @@ if (F) {
 .cf-slate:focus-visible .cf-dot{opacity:1}
 .cf-mail{position:absolute;display:block;color:transparent;text-decoration:none;border-radius:3px;z-index:2;outline:none}
 .cf-about{position:absolute;margin:0;color:transparent;pointer-events:none;z-index:2;font-weight:500}
-.cf-mail::before{content:"";position:absolute;inset:-13px -6px}
-.cf-mail:focus-visible{box-shadow:0 0 0 2px ${PINK}}
+/* the link box itself is 44px tall (a thumb's size) and a little wider than the text; the focus ring is drawn on ::after,
+   hugging the text, so it keeps its old size. .cf-guard is a quiet 8px margin around the link: it takes the tap and does
+   nothing, so a near miss never lands on the clap slate underneath */
+.cf-mail::before{content:"";position:absolute;inset:0 -6px}
+.cf-mail::after{content:"";position:absolute;left:-3px;right:-3px;top:var(--cf-ring-top,11px);height:var(--cf-ring-h,22px);border-radius:3px;pointer-events:none}
+.cf-mail:focus-visible::after{box-shadow:0 0 0 2px ${PINK}}
+.cf-guard{position:absolute;z-index:1;display:none;cursor:default;-webkit-tap-highlight-color:transparent}
 .cf-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}`;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   let mine = 0; try { mine = parseInt(localStorage.getItem(KEY) || '0', 10) || 0; } catch (e) {}
   const fmt = (n) => n.toLocaleString('en-IN');
-  const count = () => BASE + mine;
+  /* total: the last number the server gave (kept between visits so the board never opens on a smaller one).
+     sent: how many of this device's claps the server already has. The rest are pending and ride on top. */
+  let total = null, sent = 0;
+  try { const t = parseInt(localStorage.getItem(TOTAL_KEY) || '', 10); if (t >= 0) total = t; sent = Math.min(mine, parseInt(localStorage.getItem(SENT_KEY) || '0', 10) || 0); } catch (e) {}
+  const count = () => total == null ? BASE + mine : total + Math.max(0, mine - sent);
   let hintOn = mine < HINT_CLAPS;
   const HINT = touch ? 'Tap to clap' : 'Press space to clap';
   const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -78,10 +90,11 @@ if (F) {
     <p class="cf-sr"><span id="cf-sr-n">${fmt(count())}</span> ${SENTENCE}</p>
     <div class="cf-stage" aria-hidden="true"></div>
     <button class="cf-slate" id="cf-s" type="button" aria-label="Clap the clapper"><span class="cf-dot"></span></button>
+    ${email ? '<span class="cf-guard" id="cf-guard" aria-hidden="true"></span>' : ''}
     ${email ? `<a class="cf-mail" id="cf-mail" href="mailto:${esc(email)}">${esc(email)}</a>` : ''}
     <p class="cf-about" id="cf-about">${esc(ABOUT)}</p>`;
   const btn = document.getElementById('cf-s'), srN = document.getElementById('cf-sr-n');
-  const stage = F.querySelector('.cf-stage'), dot = F.querySelector('.cf-dot'), mailEl = document.getElementById('cf-mail'), aboutEl = document.getElementById('cf-about');
+  const stage = F.querySelector('.cf-stage'), dot = F.querySelector('.cf-dot'), mailEl = document.getElementById('cf-mail'), guardEl = document.getElementById('cf-guard'), aboutEl = document.getElementById('cf-about');
 
   /* ---------- layout, in CSS px of the footer (y = 0 is the footer's top edge) ---------- */
   const clamp = (a, v, b) => Math.max(a, Math.min(b, v));
@@ -266,10 +279,26 @@ if (F) {
   };
 
   let onCount = () => {};
+  const show = () => { srN.textContent = fmt(count()); onCount(); };
+  /* the shared total. take(): a number from the server. flush(): send this device's unsent claps, 25 at most per request */
+  let flushing = false, flushT = 0;
+  const take = (n, added) => {
+    if (!(n >= 0)) return; const was = count();
+    if (added) { sent = Math.min(mine, sent + added); try { localStorage.setItem(SENT_KEY, String(sent)); } catch (e) {} }
+    total = n; try { localStorage.setItem(TOTAL_KEY, String(n)); } catch (e) {}
+    if (count() !== was) show();
+  };
+  const flush = () => {
+    const k = Math.min(25, mine - sent); if (k <= 0 || flushing) return; flushing = true;
+    fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ k }), keepalive: true })
+      .then((r) => r.ok ? r.json() : null).then((j) => { flushing = false; if (j) { take(j.n, k); if (mine > sent) flushT = setTimeout(flush, 400); } })
+      .catch(() => { flushing = false; });
+  };
+  const pull = () => { if (flushing || mine > sent) return flush(); fetch(API).then((r) => r.ok ? r.json() : null).then((j) => { if (j && !flushing && mine <= sent) take(j.n, 0); }).catch(() => {}); };
   function bump() {
     mine++; try { localStorage.setItem(KEY, String(mine)); } catch (e) {}
-    srN.textContent = fmt(count());
-    onCount();
+    show();
+    clearTimeout(flushT); flushT = setTimeout(flush, 900);
   }
 
   /* size the footer and the stage that reaches above it; place the focus dot and the email link */
@@ -287,11 +316,22 @@ if (F) {
     dot.style.left = Math.max(2, L.m - 20) + 'px';
     dot.style.top = Math.round(A.yBody + L.base - L.countFont * 0.36) + 'px';
     if (mailEl && L.mailW) {
+      /* the text keeps its place; the link box grows evenly up and down to 44px (the old box was 1.35 lines tall) */
+      const textTop = A.yBody + L.mailBase - L.mailFont * 1.02, textH = L.mailFont * 1.35, boxH = Math.max(44, textH), pad = (boxH - textH) / 2, GUARD = 8;
       mailEl.style.left = (L.m - 3) + 'px';
-      mailEl.style.top = (A.yBody + L.mailBase - L.mailFont * 1.02) + 'px';
+      mailEl.style.top = (textTop - pad) + 'px';
       mailEl.style.width = (L.mailW + 6) + 'px';
-      mailEl.style.height = (L.mailFont * 1.35) + 'px';
+      mailEl.style.height = boxH + 'px';
       mailEl.style.fontSize = L.mailFont + 'px';
+      mailEl.style.setProperty('--cf-ring-top', pad + 'px');
+      mailEl.style.setProperty('--cf-ring-h', textH + 'px');
+      if (guardEl) {
+        guardEl.style.display = 'block';
+        guardEl.style.left = (L.m - 3 - 6 - GUARD) + 'px';
+        guardEl.style.top = (textTop - pad - GUARD) + 'px';
+        guardEl.style.width = (L.mailW + 6 + 12 + GUARD * 2) + 'px';
+        guardEl.style.height = (boxH + GUARD * 2) + 'px';
+      }
     }
     if (aboutEl && L.aboutLines) {
       aboutEl.style.left = L.m + 'px'; aboutEl.style.right = L.m + 'px';
@@ -565,6 +605,14 @@ if (F) {
   // space claps while the footer is on screen, unless someone is typing or on another control
   let seen = false;
   new IntersectionObserver(([e]) => { seen = e.isIntersecting; }, { threshold: 0.35 }).observe(F);
+  /* the shared total: once when the page is idle, again when the footer comes into view, then every 15 s while it is on screen
+     and the tab is in front. Leaving the page sends whatever is still unsent */
+  let near = false;
+  new IntersectionObserver(([e]) => { const was = near; near = e.isIntersecting; if (near && !was) pull(); }, { rootMargin: '400px 0px' }).observe(F);
+  (window.requestIdleCallback || ((fn) => setTimeout(fn, 2000)))(pull, { timeout: 6000 });
+  setInterval(() => { if (near && !document.hidden) pull(); }, 15000);
+  addEventListener('pagehide', flush);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); else if (near) pull(); });
   addEventListener('keydown', (e) => {
     if (e.code !== 'Space' || !seen) return;
     const t = e.target;

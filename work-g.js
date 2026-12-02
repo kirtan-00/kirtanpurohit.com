@@ -98,7 +98,8 @@ html.kp-nodisc #ka.lab b{opacity:0!important}html.kp-nodisc #ka.lab svg{opacity:
 .wkg-sw:not(.wkg-page){display:flex;align-items:flex-start;justify-content:space-between;align-self:stretch;width:100%;flex-wrap:nowrap;gap:clamp(18px,3.4vw,60px);margin:0;font:600 clamp(40px,11.2vw,184px)/.92 ${FF};letter-spacing:-.055em}
 .wkg-sw.wkg-swin:not(.wkg-page){overflow:hidden;padding:0 0 .22em;margin-bottom:-.22em}
 .wkg-w{position:relative;display:flex!important;align-items:flex-start;font:inherit!important;letter-spacing:inherit!important;padding:0 .02em .14em 0!important;white-space:nowrap;min-height:44px;-webkit-tap-highlight-color:transparent}
-.wkg-w .wkg-wg{display:block;color:rgba(12,13,15,.16);transition:color .5s ${ARRIVE}}
+/* the waiting word is quieter than the solid ink but readable: .52 gives 3.3:1 on both the blue and the pink ground (it was .16, 1.4:1) */
+.wkg-w .wkg-wg{display:block;color:rgba(12,13,15,.52);transition:color .5s ${ARRIVE}}
 .wkg-w .wkg-wf{position:absolute;left:0;top:-.1em;padding:.1em .12em .14em 0;color:${INK};clip-path:inset(0 100% 0 0);transition:clip-path .7s ${ARRIVE};pointer-events:none}
 .wkg-w[aria-selected="true"] .wkg-wf{clip-path:inset(0 0 0 0)}
 @media (hover:hover){.wkg-w[aria-selected="false"]:hover .wkg-wf{clip-path:inset(0 0 0 0)}}
@@ -134,7 +135,8 @@ html.kp-nodisc #ka.lab b{opacity:0!important}html.kp-nodisc #ka.lab svg{opacity:
 .wkg-fbar{position:absolute;left:0;top:0;width:1px;height:2px;background:${INK};transform-origin:0 0;pointer-events:none}
 .wkg-fbar.wkg-mv{transition:transform .6s ${ARRIVE}}
 /* touch: tabs and filters keep their look, their hit box grows to 44px tall (an invisible ::before; ::after is the underline) */
-@media (pointer:coarse){.wkg-fb::before{content:"";position:absolute;left:-6px;right:-6px;top:50%;height:44px;transform:translateY(-50%)}}
+/* at least 44px wide as well: a short chip like All (21px) gets a centred 44px box, which stays inside the 20px gaps either side */
+@media (pointer:coarse){.wkg-fb::before{content:"";position:absolute;left:50%;top:50%;width:max(calc(100% + 12px),44px);height:44px;transform:translate(-50%,-50%)}}
 .wkg-brands{position:relative;z-index:2;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--cg);margin:0 var(--gut) clamp(40px,6vh,72px);padding-top:20px;border-top:1px solid rgba(12,13,15,.18);align-items:baseline;row-gap:12px}
 .wkg-brands[hidden]{display:none}
 .wkg-bh{grid-column:1/span 4;margin:0;font:500 clamp(46px,5.2vw,92px)/1 ${FF};letter-spacing:-.04em;white-space:nowrap}
@@ -503,6 +505,12 @@ html.wkg-lock,html.wkg-lock body{overflow:hidden!important}
   .wkg-sw:not(.wkg-page){font-size:clamp(36px,11.4vw,92px);gap:clamp(14px,4vw,28px)}
   .wkg-bh,.wkg-bl{grid-column:1/-1}
   .wkg-filt{column-gap:20px;row-gap:2px;margin-bottom:28px}
+  /* one line that scrolls sideways when the chips do not fit, no scrollbar. It runs edge to edge (the page margin moves into its
+     padding) so a chip leaves the screen at the glass, not at an invisible margin line; the ends fade over the padding only,
+     so nothing is faded while it all fits. The 6px of block padding keeps the focus ring from being clipped */
+  .wkg-filt{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;margin:-6px 0 22px;padding:6px var(--gut);scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;
+    -webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--gut),#000 calc(100% - var(--gut)),transparent);mask-image:linear-gradient(90deg,transparent,#000 var(--gut),#000 calc(100% - var(--gut)),transparent)}
+  .wkg-filt::-webkit-scrollbar{display:none}
   .wkg-fb{font-size:17px!important}
   .wkg-list{grid-template-columns:minmax(0,1fr);row-gap:52px}
   .wkg-cap h3{font-size:30px}
@@ -2685,6 +2693,7 @@ function pvTick(page, dtMs) {
   const gn = col || base;
   if (gn !== page._gn) { page._gn = gn; page.style.setProperty('--wkg-gnow', gn); }
   if (!onHero !== page._scr) { page._scr = !onHero; page.classList.toggle('wkg-scr', !onHero); }
+  if (onHero !== page._oh) { page._oh = onHero; document.documentElement.classList.toggle('kp-herop', onHero); }   // the top mist (#kp-tf in index.html) stays away over the hero
   const dark = onHero ? hx.heroDark : isDark(gn);
   if (dark !== page._dark) { page._dark = dark; page.classList.toggle('wkg-dark', dark); document.documentElement.dataset.ground = dark ? 'dark' : 'light'; }
   const gc = onHero && !hx.framed ? (dark ? INK : PAPER) : gn;
@@ -2859,6 +2868,7 @@ function pageTick(time, dtMs) {
     if (gn !== page._gn) { page._gn = gn; page.style.setProperty('--wkg-gnow', gn); }
     if (!onHero !== page._scr) { page._scr = !onHero; page.classList.toggle('wkg-scr', !onHero); }
   } else if (page._scr) { page._scr = false; page.classList.remove('wkg-scr'); }
+  if (onHero !== page._oh) { page._oh = onHero; document.documentElement.classList.toggle('kp-herop', onHero); }   // the top mist stays away over the hero
   const dark = onHero ? hx.heroDark : isDark(col || (page.classList.contains('wkg-tx') ? schemeOf(page._p).pc : WING[page._p.wing].ground));
   if (dark !== page._dark) { page._dark = dark; page.classList.toggle('wkg-dark', dark); document.documentElement.dataset.ground = dark ? 'dark' : 'light'; }
   { const gc = onHero && !hx.framed ? (dark ? INK : PAPER) : (col || (page.classList.contains('wkg-tx') ? schemeOf(page._p).pc : WING[page._p.wing].ground));   // the colour under Contact, for its plate
@@ -3305,7 +3315,7 @@ async function hide() {
     if (gl) { gl.alpha(id, 0); gl.others(id, 0); }
     await until(gsap.fromTo(f, { autoAlpha: 0 }, { autoAlpha: 1, duration: hx.x > 2 ? 0.26 : 0.18, ease: 'power1.out' }));
     dropPage(page);
-    openId = null; curPage = null; delete document.documentElement.dataset.ground; document.documentElement.style.removeProperty('--kp-ground');
+    openId = null; curPage = null; delete document.documentElement.dataset.ground; document.documentElement.style.removeProperty('--kp-ground'); document.documentElement.classList.remove('kp-herop');
     lock(false);
     // back to where the list was left, unless the card coming back is not in view there (after carrying on through Next
     // project it can be elsewhere): then the card comes to the middle of the screen. One target, one native scroll.
@@ -3326,7 +3336,7 @@ async function hide() {
   } else {
     if (!RM.matches && !edge) await until(track(gsap.to(page, { yPercent: 100, duration: 0.7, ease: 'power3.inOut' })));
     dropPage(page);
-    openId = null; curPage = null; delete document.documentElement.dataset.ground; document.documentElement.style.removeProperty('--kp-ground');
+    openId = null; curPage = null; delete document.documentElement.dataset.ground; document.documentElement.style.removeProperty('--kp-ground'); document.documentElement.classList.remove('kp-herop');
     lock(false);
     if (page._sy != null && Math.abs(scrollY - page._sy) > 2) scrollTo(0, page._sy);
     gsap.set(ui.w, { autoAlpha: 1 });

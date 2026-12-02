@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-kpbar="page">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -158,6 +158,30 @@ body.kp-in.kp-going #skipcue{opacity:0;transition-duration:.24s;transition-timin
 
 #after{position:relative;z-index:1}
 
+/* The top mist (the fade is eased over about 45px so no edge shows where it ends). Content scrolls up under Contact, Back and Projects, so one fixed bar fades it out before it reaches them: near
+   solid at the very top, gone at the bottom, with a light blur that is masked by the same fade. Stacking: on the home page it sits
+   at 5, over #after (1) and under the player (9) and Contact (10). Back and Projects live inside the open project page, which is
+   its own stacking context in #after, so no body level bar can sit between them and the page: the script moves the bar inside the
+   open page at 3, under the pills (4). Two looks, set on <html data-kpbar>: white is the paper colour everywhere; page is the colour
+   of the ground the visitor is on (--tf-home on the home page, --kp-ground inside a project page, both opaque). kp-tfon on <html>
+   means the bar is showing: it is off on the hero at the very top, on a project hero, with the Contact panel open (ct-lock) and
+   with the media player open (mr-lock, which has its own dark chrome). */
+html{--tf-home:var(--blue)}
+html[data-kpg="n1"]{--tf-home:var(--pink)}
+html[data-kpg="n2"]{--tf-home:#0f2545}
+html[data-kpg="work"]{--tf-home:var(--kp-work,var(--blue))}
+html[data-kpg="board"]{--tf-home:#f2f4f5}
+html[data-kpbar="white"]{--tf-c:var(--paper)}
+html[data-kpbar="page"]{--tf-c:var(--kp-ground,var(--tf-home))}
+#kp-tf{position:fixed;left:0;right:0;top:0;height:calc(96px + env(safe-area-inset-top,0px));z-index:5;pointer-events:none;opacity:0;background:var(--tf-c,var(--paper));
+  -webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);transition:opacity .24s var(--leave);
+  -webkit-mask-image:linear-gradient(rgba(0,0,0,.97),rgba(0,0,0,.93) 42%,rgba(0,0,0,.78) 60%,rgba(0,0,0,.52) 74%,rgba(0,0,0,.26) 87%,rgba(0,0,0,.08) 96%,transparent);
+  mask-image:linear-gradient(rgba(0,0,0,.97),rgba(0,0,0,.93) 42%,rgba(0,0,0,.78) 60%,rgba(0,0,0,.52) 74%,rgba(0,0,0,.26) 87%,rgba(0,0,0,.08) 96%,transparent)}
+@media (min-width:701px){#kp-tf{height:calc(110px + env(safe-area-inset-top,0px))}}
+.wkg-page>#kp-tf{z-index:3}
+html.kp-tfon #kp-tf{opacity:1}
+@media (prefers-reduced-motion: reduce){#kp-tf{transition:none}}
+
 /* Contact: three versions to compare, picked by ?contact=1|2|3 (default 1). All of it lives in #contact (z-index 10, above the
    project page at 9). Closed, every version sits top right (or bottom right on a phone for 3), clear of the project page Back
    button at top left. Every class is ct- (shared) or c1-, c2-, c3- (one version). */
@@ -283,11 +307,14 @@ html[data-ground="light"] #contact .c1-word{color:var(--ink)!important}
    left there on touch screens, which have no hover). The panel covers the whole page in the colour of the wing the visitor is in
    (--ctg, set when it opens), ink text, cobalt marker. Everything here is under #contact.v1, so versions 2 and 3 keep their look. */
 #contact.v1 .c1-word::before,#contact.v1 .c1-word.ct-u::after{content:none}
-/* what the plate did, without a plate: the letters carry a thin edge in the colour of the ground they are over (the same --ct-plate
-   the pill used), so on plain ground it cannot be seen, and a card, a picture or the numbers' ink passing under the word cannot eat the letters */
-#contact.v1 .c1-word{position:relative;z-index:1;-webkit-text-stroke:6px var(--ct-plate);paint-order:stroke fill}
+/* what the plate did, without a plate: the top mist (#kp-tf, below) now fades anything that scrolls up under the word, so the
+   letters carry no edge of their own any more (the 6px stroke showed as a blotch over stripes, logos and big type) */
+#contact.v1 .c1-word{position:relative;z-index:1}
 @media (max-width:700px){#contact.v1[data-g="n1"]{--ct-plate:var(--pink)}}
 html:not([data-ground]) #contact.v1[data-g="n2"] .c1-word,html[data-ground="dark"] #contact.v1 .c1-word,html.mr-lock #contact.v1 .c1-word{color:var(--paper)!important}
+/* white mode: the bar is pale, so the word is ink on every ground it sits over, navy sections included. Only while the bar is showing
+   (kp-tfon): on a project hero or the media player the bar is away and the ground rules above keep a light word on a dark picture */
+html[data-kpbar="white"].kp-tfon #contact.v1 .c1-word{color:var(--ink)!important}
 #contact.v1 .c1-word.ct-u:focus-visible{outline:0!important}
 .ct-ink{position:absolute;z-index:0;pointer-events:none}
 #contact.v1.ct-away>.ct-ink{visibility:hidden}
@@ -341,6 +368,16 @@ html.ct-lock,html.ct-lock body{overflow:hidden!important}
   #contact.v1.ct-on .ct-panel .ct-in{transition-delay:calc(120ms + var(--i,0) * 60ms)}
   #contact.v1 .ct-close{right:18px;right:max(18px,env(safe-area-inset-right))}
   #contact.v1 .ct-body{gap:30px}
+}
+/* a phone held sideways (under 430px tall): the panel was 509px of content in 390 and the time started below the screen with no cue.
+   The top clears only Close (it sits at the right), the gaps shrink, and the whole panel fits at 844x390; shorter windows scroll */
+@media (max-height:430px){
+  #contact.v1 .ct-panel{padding-top:46px;padding-bottom:calc(16px + env(safe-area-inset-bottom) + 100lvh - 100dvh)}
+  #contact.v1 .ct-body{gap:20px}
+  #contact.v1 .ct-mailwrap{margin-top:0}
+  #contact.v1 .ct-head{margin-bottom:24px}   /* the address's drawn circle reaches this far above it */
+  #contact.v1 .ct-row{padding:6px 0 8px}
+  #contact .ct-time{padding-top:4px}
 }
 @media (prefers-reduced-motion: reduce){#contact.v1 .ct-panel,#contact.v1 .ct-panel .ct-in{transition:none!important}}
 
@@ -755,9 +792,19 @@ const CONTACT = { email: 'purohit.krick@gmail.com', whatsapp: '', instagram: 'ki
     const phone = matchMedia('(max-width: 700px)');
     let io = null, marks = [], wallBtn = null;
     let onGround = () => {};
+    /* the top mist (#kp-tf, see its CSS). It is made here because it reads the same ground as the word. tfSeat puts it inside the open
+       project page (above the page's content, under its pills) or back on <body>; tfSync says whether it is showing (kp-tfon on <html>) */
+    const htm = document.documentElement, tf = document.createElement('div');
+    tf.id = 'kp-tf'; tf.setAttribute('aria-hidden', 'true'); document.body.appendChild(tf);
+    const tfSync = () => {
+      const work0 = document.getElementById('work'), pg = work0 && [...work0.children].filter(n => n.classList.contains('wkg-page') && n.classList.contains('wkg-show')).pop(), to = pg || document.body;
+      if (tf.parentNode !== to) to.appendChild(tf);
+      const g = root.dataset.g, on = !!(htm.dataset.ground || (g && g !== 'stage')) && !/(^|\s)(kp-herop|ct-lock|mr-lock)(\s|$)/.test(htm.className);
+      if (htm.classList.contains('kp-tfon') !== on) htm.classList.toggle('kp-tfon', on);
+    };
     function paint() {
       const g = ORDER.find(k => on.has(k)) || 'stage';
-      if (root.dataset.g !== g) { root.dataset.g = g; onGround(); }
+      if (root.dataset.g !== g) { root.dataset.g = g; htm.dataset.kpg = g; onGround(); }
       /* a phone with the wall open: the word steps out while the board (the pad and its buttons) is under it */
       root.classList.toggle('ct-away', g === 'board' && phone.matches && !!wallBtn && wallBtn.getAttribute('aria-expanded') === 'true');
     }
@@ -880,7 +927,10 @@ const CONTACT = { email: 'purohit.krick@gmail.com', whatsapp: '', instagram: 'ki
     const boxIn = (el, top) => { let x = 0, y = 0, n = el; while (n && n !== top) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; } return { l: x, t: y, w: el.offsetWidth, h: el.offsetHeight, cx: x + el.offsetWidth / 2, cy: y + el.offsetHeight / 2, r: x + el.offsetWidth, b: y + el.offsetHeight }; };
 
     /* the word: its circle. The line takes a colour that reads on the ground under the word (the same hooks the old plate used) */
-    const lineCol = () => { const h = document.documentElement; if (h.classList.contains('mr-lock')) return C_PINK; const g = h.dataset.ground; return g === 'dark' ? C_PAPER : g === 'light' ? C_INK : root.dataset.g === 'n2' ? C_PINK : COBALT; };
+    /* cobalt on every pale ground, in both modes. In white mode, while the bar is showing, the ground under the word is the pale bar,
+       so it is cobalt even over navy. Paper on a dark project ground, pink on the navy section and the player */
+    const lineCol = () => { const h = document.documentElement; if (h.classList.contains('mr-lock')) return C_PINK; if (h.dataset.kpbar === 'white' && h.classList.contains('kp-tfon')) return COBALT;
+      return h.dataset.ground === 'dark' ? C_PAPER : !h.dataset.ground && root.dataset.g === 'n2' ? C_PINK : COBALT; };
     let wordMark = null, wordOn = false, booted = false;
     function buildWord() {
       const was = wordMark ? wordMark.to : (HOVER ? 0 : 1); if (wordMark) wordMark.drop();
@@ -888,7 +938,7 @@ const CONTACT = { email: 'purohit.krick@gmail.com', whatsapp: '', instagram: 'ki
       wordMark = Mark(root, [place('wcircle', { cx: trigger.offsetLeft + 2 + w / 2, cy: trigger.offsetTop + trigger.offsetHeight / 2, w, h }, 0)], lw, lineCol());
       if (HOVER) { if (wordOn) wordMark.set(1); } else if (was && booted) { wordMark.p = wordMark.to = 1; wordMark.draw(); } else { booted = true; wordMark.own(); }
     }
-    onGround = () => { if (wordMark) wordMark.paint(lineCol()); };
+    onGround = () => { tfSync(); if (wordMark) wordMark.paint(lineCol()); };
     const hov = v => { wordOn = v; if (wordMark && HOVER) wordMark.set(v); };
     trigger.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') hov(true); });
     trigger.addEventListener('pointerleave', () => hov(trigger.matches(':focus-visible')));
@@ -918,7 +968,14 @@ const CONTACT = { email: 'purohit.krick@gmail.com', whatsapp: '', instagram: 'ki
       }
       box.querySelectorAll('a.ct-row').forEach(a => { const b = boxIn(a.querySelector('.ct-l'), box); add(a, a, [place('underline', { cx: b.cx, cy: b.cy, w: b.w, h: b.h }, 0)], lw); });
       const t = timeEl.querySelector('.t');
-      if (t) { const b = boxIn(t, box), fs = parseFloat(getComputedStyle(t).fontSize); add(t, timeEl, [place('underline', { cx: b.cx, cy: b.cy + fs * .26, w: b.w, h: fs * .5 }, 0)], Math.max(4, Math.min(lw, fs * .13))); }
+      if (t) {
+        const b = boxIn(t, box), fs = parseFloat(getComputedStyle(t).fontSize), ul = place('underline', { cx: b.cx, cy: b.cy + fs * .26, w: b.w, h: fs * .5 }, 0);
+        /* the line's own shape runs a little outside the box it is fitted to (the placeholder goes from -3% to 104%, a recorded one can go further),
+           and on a 23px time that is the whole space before "in". So the stretch is measured and squeezed to the text, one pixel of bleed each side */
+        let x0 = 1e9, x1 = -1e9; ul.strokes.forEach(a => a.forEach(q => { if (q[0] < x0) x0 = q[0]; if (q[0] > x1) x1 = q[0]; }));
+        const k = (b.w + 2) / ((x1 - x0) || 1); ul.strokes.forEach(a => a.forEach(q => { q[0] = b.l - 1 + (q[0] - x0) * k; }));
+        add(t, timeEl, [ul], Math.max(4, Math.min(lw, fs * .13)));
+      }
       /* Close: the same small circle the word Contact gets, on hover and focus only (Kirtan, 1 Dec 2026) */
       const cb = box.querySelector('.ct-close');
       if (cb && HOVER) { const b = boxIn(cb, box); add(cb, cb, [place('wcircle', { cx: b.cx, cy: b.cy, w: b.w - 4, h: 20 }, 0)], innerWidth <= 700 ? 3.5 : 4.5); pm[pm.length - 1].fv = true; }
@@ -953,8 +1010,18 @@ const CONTACT = { email: 'purohit.krick@gmail.com', whatsapp: '', instagram: 'ki
     /* the minute changes, or the window does: the marks are fitted again where they stand, with no show */
     const refit = () => { if (!isOpen()) return; const on = pm.map(x => x.m.to); fit1(); buildMarks(); pm.forEach((x, i) => { if (!HOVER || on[i]) { x.m.p = x.m.to = 1; x.m.draw(); } }); };
     new MutationObserver(() => { if (!skipRefit) requestAnimationFrame(refit); }).observe(timeEl, { childList: true });
+    /* a late font or a line that wraps differently moves the time and the links after the marks were placed (the line landed above the
+       time on a phone, 2 Dec 2026). Anything that changes their boxes fits the marks again, and the handwriting is asked for up front */
+    const refitSoon = () => { if (skipRefit) return; clearTimeout(refitSoon.t); refitSoon.t = setTimeout(refit, 60); };
+    if (window.ResizeObserver) { const ro = new ResizeObserver(refitSoon); ro.observe(timeEl); const bd = box.querySelector('.ct-body'); if (bd) ro.observe(bd); }
+    if (document.fonts) { try { document.fonts.addEventListener('loadingdone', refitSoon); document.fonts.load('400 26px "Covered By Your Grace"').catch(() => {}); } catch (_) {} }
     addEventListener('resize', () => { clearTimeout(refit.t); refit.t = setTimeout(() => { refit(); if (wordMark) buildWord(); }, 160); });
-    new MutationObserver(() => onGround()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-ground', 'class'] });
+    new MutationObserver(() => onGround()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-ground', 'data-kpbar', 'class'] });
+    /* a page opens (wkg-show) or goes: one check per frame is enough, class changes inside #work are many during a scroll */
+    let tfq = 0;   /* #work is further down the page than this script: it is looked up once the page is parsed */
+    const tfWatch = () => { const w = document.getElementById('work'); if (w) new MutationObserver(() => { if (!tfq) tfq = requestAnimationFrame(() => { tfq = 0; tfSync(); }); }).observe(w, { childList: true, attributes: true, subtree: true, attributeFilter: ['class'] }); tfSync(); };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tfWatch); else tfWatch();
+    addEventListener('hashchange', tfSync);
     /* nothing is made until the hero name is on screen (kp:hero), and then only when the page is idle; load is the fallback */
     function boot() {
       if (boot.done) return; boot.done = true;
