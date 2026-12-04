@@ -415,7 +415,8 @@ const STYLES = `
 .mr-gate img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
 @media (hover:none),(max-width:760px){
   .mr .mr-row{grid-template-columns:minmax(0,1fr);gap:4px;padding-top:14px;padding-bottom:16px}
-  .mr-rln{justify-self:start;text-align:left;opacity:1;transform:none;color:rgba(12,13,15,.76);padding-bottom:0}
+  /* phones show the four names alone: no line under them (Kirtan, 4 Dec 2026). Screen readers still get the line */
+  .mr-rln{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;opacity:1;transform:none;padding:0}
   .mr-rth{display:flex;gap:6px;margin-top:10px}
   .mr-rth img{flex:0 1 auto;min-width:0;height:64px;width:auto;object-fit:cover;border-radius:6px;background:rgba(12,13,15,.08)}
   .mr-row::before{display:none}
@@ -787,7 +788,8 @@ addEventListener('pointermove', (e) => { if (G.on) { G.px = e.clientX; G.py = e.
 addEventListener('scroll', () => { if (G.on && G.row && !G.row.matches(':hover')) gateOff(); }, { passive: true });
 addEventListener('hashchange', gateOff);
 /* rows that carry no strip of stills on phones: Viral Reels and DVCs (Kirtan, 1 Dec 2026) */
-const NO_STRIP = new Set(['viral', 'dvc']);
+/* the strip of stills only ever showed on phones, and it is gone from every row there (Kirtan, 4 Dec 2026) */
+const NO_STRIP = new Set(['favourites', 'viral', 'dvc', 'documentaries']);
 function catRow(view, menu) {
   const slug = view.slug, line = CAT_LINE[slug] || '', wide = slug === 'dvc', n = view.list.length;
   const li = el('li'), a = el('a', 'mr-row'); a.href = '#media/' + slug; a.dataset.view = slug;
