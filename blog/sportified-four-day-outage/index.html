@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>My World Cup page went silent for 4 days | Kirtan Purohit</title>
+<meta name="description" content="Post-mortem of the four-day Sportified outage in July 2026: a moved folder, a deploy that reset a setting, half-written videos and 3.5M wasted tokens a day.">
+<meta name="author" content="Kirtan Purohit">
+<meta name="generator" content="build-blog">
+<link rel="canonical" href="https://kirtanpurohit.com/blog/sportified-four-day-outage/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Kirtan Purohit">
+<meta property="og:locale" content="en_IN">
+<meta property="og:title" content="My World Cup page went silent for four days. Nothing had crashed.">
+<meta property="og:description" content="Post-mortem of the four-day Sportified outage in July 2026: a moved folder, a deploy that reset a setting, half-written videos and 3.5M wasted tokens a day.">
+<meta property="og:url" content="https://kirtanpurohit.com/blog/sportified-four-day-outage/">
+<meta property="og:image" content="https://kirtanpurohit.com/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Kirtan Purohit">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="My World Cup page went silent for four days. Nothing had crashed.">
+<meta name="twitter:description" content="Post-mortem of the four-day Sportified outage in July 2026: a moved folder, a deploy that reset a setting, half-written videos and 3.5M wasted tokens a day.">
+<meta name="twitter:image" content="https://kirtanpurohit.com/og.jpg">
+<meta name="twitter:image:alt" content="Kirtan Purohit">
+<meta name="theme-color" content="#c9d8f7">
+<link rel="icon" href="../../favicon.ico" sizes="48x48">
+<link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="../../apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..900&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../blog/blog.css">
+<script type="application/ld+json">{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "BlogPosting",
+   "@id": "https://kirtanpurohit.com/blog/sportified-four-day-outage/#post",
+   "headline": "My World Cup page went silent for four days. Nothing had crashed.",
+   "description": "Post-mortem of the four-day Sportified outage in July 2026: a moved folder, a deploy that reset a setting, half-written videos and 3.5M wasted tokens a day.",
+   "datePublished": "2026-12-01",
+   "dateModified": "2026-12-04",
+   "inLanguage": "en-IN",
+   "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://kirtanpurohit.com/blog/sportified-four-day-outage/"
+   },
+   "image": {
+    "@type": "ImageObject",
+    "url": "https://kirtanpurohit.com/og.jpg",
+    "width": 1200,
+    "height": 630
+   },
+   "author": {
+    "@type": "Person",
+    "@id": "https://kirtanpurohit.com/#kirtan",
+    "name": "Kirtan Purohit",
+    "url": "https://kirtanpurohit.com/"
+   },
+   "publisher": {
+    "@type": "Person",
+    "@id": "https://kirtanpurohit.com/#kirtan",
+    "name": "Kirtan Purohit",
+    "url": "https://kirtanpurohit.com/"
+   },
+   "isPartOf": {
+    "@id": "https://kirtanpurohit.com/blog/#blog"
+   }
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://kirtanpurohit.com/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Blog",
+     "item": "https://kirtanpurohit.com/blog/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "My World Cup page went silent for four days. Nothing had crashed."
+    }
+   ]
+  }
+ ]
+}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="band">
+<nav class="wrap top" aria-label="Site">
+<a class="me" href="../../">Kirtan Purohit</a>
+<ul>
+<li><a href="../../work/">Software</a></li>
+<li><a href="../../media/">Media</a></li>
+<li><a href="../../services/">Services</a></li>
+<li><a href="../../blog/">Blog</a></li>
+<li><a href="mailto:purohit.krick@gmail.com">Contact</a></li>
+</ul>
+</nav>
+</header>
+<main id="main">
+<div class="bar" aria-hidden="true"></div>
+<div class="band">
+<div class="wrap">
+<nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../../">Home</a></li><li><a href="../">Blog</a></li><li aria-current="page">The Sportified</li></ol></nav>
+<div class="head post"><span class="kind">The Sportified</span><h1>My World Cup page went silent for four days. Nothing had crashed.</h1><p class="by">By Kirtan Purohit, <time datetime="2026-12-01">1 December 2026</time>. Last updated <time datetime="2026-12-04">4 December 2026</time>. A 4 minute read.</p></div>
+</div>
+</div>
+<div class="wrap cols">
+<article>
+<div class="short"><h2>The short version</h2><p>The Sportified, my Instagram autopilot for the 2026 World Cup, stopped posting from 10 to 13 July 2026, during the quarter-finals. Four separate faults were behind it. None of them took the server down. The timers kept firing and the logs kept filling, and nothing was watching for the one thing that mattered: did a post go out?</p></div>
+<dl class="nums"><div><dt>with no posts</dt><dd>4 days</dd></div><div><dt>separate faults</dt><dd>4</dd></div><div><dt>tokens a day, wasted</dt><dd>3.5M</dd></div><div><dt>corrupt reels swept up</dt><dd>7</dd></div></dl>
+<div class="body">
+<h2 id="what-happened">What happened, in order?</h2>
+<ol class="time">
+<li><time datetime="2026-07-10">10 July, 04:52</time><span>The last post goes out.</span></li>
+<li><time datetime="2026-07-10">10 July, 14:41</time><span>I run a routine deploy from my Mac.</span></li>
+<li><time datetime="2026-07-10">10 July, 14:50</time><span>The log prints "disabled, doing nothing" for the first time. It prints it again every 10 minutes for four days.</span></li>
+<li><time datetime="2026-07-13">13 July, 16:17</time><span>First two faults fixed. Three reels and a carousel publish.</span></li>
+<li><time datetime="2026-07-14">14 July</time><span>The last two fixes land.</span></li>
+</ol>
+<p>Times are India time. The page had been running itself since 29 June. I built it while the tournament was already being played, so every bug went out live. These four went out together.</p>
+
+<h2 id="fault-1">Fault 1: why did Instagram reject every image?</h2>
+<p>You do not upload a file to Instagram through its API. You hand it a public link and Instagram fetches the file itself. So my server keeps one folder open to the web, and the publisher sends links into that folder.</p>
+<p>Then I improved the pipeline. The newer version saved images into tidy dated subfolders somewhere else. The publisher still sent Instagram a link made from the file name alone. The web server looked in the old folder, found nothing, and answered 404.</p>
+<p>Instagram's reply was error <code>9004</code>: "Only photo or video can be accepted." Which is true, and no help at all. Reels kept working, because reels still landed in the old folder. So the page looked half alive, which is worse than dead.</p>
+<p>The fix: before sending a link, the publisher copies the file into the public folder under a name that cannot collide. Then I found the copies were piling up, because cleanup only deleted the originals. Fixed that too.</p>
+
+<h2 id="fault-2">Fault 2: why did a deploy switch a feature off?</h2>
+<p>My deploy script copied the settings file from my Mac over the one on the server. Earlier I had switched one of the reel feeds on, by hand, on the server. I never changed it on the Mac. So the deploy quietly put it back to off.</p>
+<p>The same script mirrored folders with "delete anything that is not on the Mac". One file existed only on the server. It was deleted.</p>
+<p>The timer for that feed kept firing every 10 minutes. Each time it read the setting, printed that it was disabled, and finished with exit code 0, the signal for "all fine". From the outside it was a perfectly healthy program doing nothing.</p>
+<p class="pull">Exit code 0 means the program ended. It does not mean anything happened.</p>
+
+<h2 id="fault-3">Fault 3: why were the videos corrupt?</h2>
+<p>The server has 2 GB of memory. The video encoder was on its default speed setting, which was too slow for that machine, so some renders hit the time limit and were killed halfway.</p>
+<p>A killed render left a half-written file under the real reel name. It had no index (the part at the end of an MP4 that tells a player where everything is), so it could never play. My code only checked that the file existed. It did.</p>
+<p>The fix is an old one. Render to a temporary name, check the result plays, then rename it. A killed render now leaves nothing behind. I also set the encoder to a faster preset: a 12 second test reel built in 52.8 seconds. Then I swept out 7 corrupt reels, and the folder went from 348 MB to 211 MB.</p>
+
+<h2 id="fault-4">Fault 4: why did the AI bill spike while nothing posted?</h2>
+<p>This one was on the X side of the project. A watcher ran every minute during matches. For each goal or injury alert it asked a language model to write the post, then tried to publish it, and only marked the alert as done after a successful publish.</p>
+<p>Around 10 July the access token for X expired. Every publish failed. Nothing was ever marked done. So every minute, the watcher paid to rewrite the same 18 or so alerts, failed to post them, and forgot it had tried.</p>
+<p>That came to about 3.5 million tokens a day. It emptied the API credit that my other pages share, so their captions fell back to plain templates as well.</p>
+<p>The fix was to check the cheap thing first. Can I post? If not, do not pay for the writing. After a login failure the watcher now stops for 30 minutes. That fix had its own bug: the file that stores the watcher's memory only kept a fixed list of fields, and it silently dropped the new one. The watcher forgot it was meant to be waiting.</p>
+
+<h2 id="lessons">What would I tell you?</h2>
+<ul class="dots">
+<li><b>Watch the output, not the program.</b> Count the posts that went out. A timer that fires on schedule tells you nothing.</li>
+<li><b>Spend the expensive thing last.</b> Check that you can deliver before you pay to produce.</li>
+<li><b>Write to a temporary name, check it, then rename.</b> Half a file should never wear a real file's name.</li>
+<li><b>A deploy that deletes needs a list of what it must never touch.</b> The server will always hold something your laptop does not.</li>
+</ul>
+<p>The page came back on 13 July with three reels built from the quarter-final scores: Argentina 3, Switzerland 1. Spain 2, Belgium 1. England 2, Norway 1. More about the project is on <a href="../../work/sportified/">the Sportified page</a>.</p>
+</div>
+</article>
+<nav class="toc" aria-label="In this post"><b>In this post</b><ol><li><a href="#what-happened">What happened, in order?</a></li><li><a href="#fault-1">Fault 1: why did Instagram reject every image?</a></li><li><a href="#fault-2">Fault 2: why did a deploy switch a feature off?</a></li><li><a href="#fault-3">Fault 3: why were the videos corrupt?</a></li><li><a href="#fault-4">Fault 4: why did the AI bill spike while nothing posted?</a></li><li><a href="#lessons">What would I tell you?</a></li></ol></nav>
+</div>
+<div class="band next"><div class="wrap"><a href="../no-trading-rule-beat-buy-and-hold/"><span>Next post</span><b>I tested 8 trading rules on 11 years of prices. None beat doing nothing.</b></a></div></div>
+<script>(function(){var b=document.querySelector('.bar');if(!b)return;function f(){var h=document.documentElement,m=h.scrollHeight-h.clientHeight;b.style.transform='scaleX('+(m>0?Math.min(1,h.scrollTop/m):0)+')'}addEventListener('scroll',f,{passive:true});addEventListener('resize',f);f()})();</script>
+</main>
+<footer class="flush">
+<div class="wrap">
+<p class="me">Kirtan Purohit</p>
+<p>Creative producer and developer, Ahmedabad. Email <a href="mailto:purohit.krick@gmail.com">purohit.krick@gmail.com</a>, <a href="https://www.instagram.com/kirtanheypurohit/" rel="me noopener">Instagram</a> or <a href="https://www.linkedin.com/in/kirtan-purohit/" rel="me noopener">LinkedIn</a>.</p>
+<ul>
+<li><a href="../../">Home</a></li>
+<li><a href="../../work/">All software</a></li>
+<li><a href="../../media/">All media work</a></li>
+<li><a href="../../services/">Services</a></li>
+<li><a href="../../blog/">Blog</a></li>
+</ul>
+</div>
+</footer>
+</body>
+</html>

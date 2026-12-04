@@ -27,7 +27,7 @@
 - [Clapper](https://clapper.in): on-set shot logger for the phone.
 - [Sparks](https://kirtan-00.github.io/sparks/): lighting planner for DOPs and gaffers.
 - [Spectra Museum](https://www.spectramuseum.com/): museum website you walk through room by room.
-- [Shelter Property Expo 2026](https://credainashik.com/): expo website with an explorable ground plan.
+- [Shelter Property Expo 2026](https://shelterpropertyexpo.com/): expo website with an explorable ground plan.
 - [Shivasva Lifespace](https://shivasva.co): real-estate website with backend and CMS.
 
 ## Pages on this site
@@ -54,6 +54,12 @@
 - [AI consultant for businesses](https://kirtanpurohit.com/services/ai-consultant/): Who is an AI consultant for businesses in Ahmedabad, and what has he built with AI? The proof is live projects: Deepdive, Vibe Raas Tickets and Retain+.
 - [AI product manager and product developer](https://kirtanpurohit.com/services/ai-product-manager/): Who takes a product from problem to shipped, working with AI tools, in Ahmedabad? Kirtan Purohit, with the products he shipped as proof.
 - [Custom software, apps and bots](https://kirtanpurohit.com/services/software-development/): Who builds custom software, apps and bots for a business in Ahmedabad? Kirtan Purohit, with a ticket bot, a retainer tracker and a CMS backend as proof.
+
+## Blog
+- [Blog](https://kirtanpurohit.com/blog/): Posts about things Kirtan built, what broke, and the numbers.
+- [My World Cup page went silent for four days](https://kirtanpurohit.com/blog/sportified-four-day-outage/): What went wrong when The Sportified stopped posting for four days in July 2026.
+- [No trading rule beat buy and hold](https://kirtanpurohit.com/blog/no-trading-rule-beat-buy-and-hold/): StockMate tested 8 trading rules on 70 stocks on paper money, and none beat holding.
+- [I tested my photo sorter on 60 photos](https://kirtanpurohit.com/blog/tested-on-60-photos-real-shoot-3-tb/): How sorted went from a 60-photo test to a rule of designing for 20,000 photos.
 
 ## Contact
 - Email: purohit.krick@gmail.com
