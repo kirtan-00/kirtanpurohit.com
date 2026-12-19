@@ -656,9 +656,14 @@ function frame(now) {
 }
 function kick() { if (!raf && ready) { lastT = 0; raf = requestAnimationFrame(frame); } }
 
+let sizedW = 0, sizedH = 0;
 function resize() {
   sizeSection(); pin();
   if (!ready) return;
+  /* a phone's toolbar sliding in or out fires resize but the stage (100lvh) keeps its size: nothing to rebuild. Only the
+     labels move (botInset reads innerHeight), and a redraw places them */
+  if (W === sizedW && H === sizedH) { dirty = true; kick(); return; }
+  sizedW = W; sizedH = H;
   renderer.setSize(W, H, false);
   if (fadeRT) { const v = renderer.getDrawingBufferSize(new THREE.Vector2()); fadeRT.setSize(v.x, v.y); }
   VH = 2 * D * TAN; VW = VH * ASP;

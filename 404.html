@@ -40,7 +40,9 @@ nav{margin-top:10px;display:flex;flex-wrap:wrap;gap:0 clamp(18px,2.4vw,34px)}
 .pill{display:inline-flex;align-items:center;min-height:46px;font-weight:600;font-size:clamp(18px,1.9vw,23px);line-height:1.2;letter-spacing:-.015em;color:var(--ink);
   text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:5px;
   background:linear-gradient(var(--pink),var(--pink)) 0 68%/0 .7em no-repeat;transition:background-size .28s var(--arrive)}
-.pill:hover{background-size:100% .7em}
+@media (hover:hover){.pill:hover{background-size:100% .7em}}
+.pill:active{background-size:100% .7em}
+.pill,.card button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .pill.solid{font-weight:800}
 
 /* quiet arrival: headline, line, links; the marker draws once after the line */

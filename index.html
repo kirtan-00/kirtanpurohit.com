@@ -48,13 +48,13 @@
 <!-- The import map and the early module downloads sit ABOVE the font stylesheet on purpose: an inline script placed after a
      stylesheet link has to wait for that stylesheet to arrive before it may run. -->
 <script type="importmap">
-{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","gsap":"https://cdn.jsdelivr.net/npm/gsap@3.12.5/index.js","gsap/ScrollTrigger":"https://cdn.jsdelivr.net/npm/gsap@3.12.5/ScrollTrigger.js","lenis":"https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.mjs"}}
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","gsap":"https://cdn.jsdelivr.net/npm/gsap@3.12.5/index.js","gsap/ScrollTrigger":"https://cdn.jsdelivr.net/npm/gsap@3.12.5/ScrollTrigger.js","lenis":"https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.mjs"}}
 </script>
 <!-- Speed. The first screen waits for three (the slats are drawn with it), but the browser only learnt that when it reached
      the module scripts at the bottom of the page, behind the font stylesheet and the contact script. This line starts the
      download with the page. It must stay BELOW the import map: a module load that starts before the map can make older
      browsers ignore the map. Same URL as "three" in the map, so it is fetched once. -->
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js">
 <script>
 /* A deep link (#work, #work/<id>, #media...) needs the work section before anything else, so its files start downloading now
    instead of after three has run. On the home page they wait until the name is on screen (see "load order" at the bottom). */
@@ -91,6 +91,10 @@ if (/(^|\.)kirtanpurohit\.com$/.test(location.hostname)) {
 /* the page scrolls from the first frame. Sections below expect this overflow rule (they pin by hand, not with sticky) */
 html,body{background:var(--blue);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,sans-serif;overflow-x:hidden;overflow-y:auto;height:auto}
 body{-webkit-font-smoothing:antialiased}
+/* phones: iOS must not blow type up when the phone is turned, and a double tap on a control must not zoom the page */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#kpcue,#kpskip,#contact :is(button,a){touch-action:manipulation}
+#kpcue{-webkit-tap-highlight-color:transparent}
 
 /* the landing: a tall spacer. The wall itself is a fixed layer under #after, driven by scroll */
 #hero{position:relative;height:190vh}
@@ -809,20 +813,23 @@ const CONTACT = { email: 'purohit.krick@gmail.com', whatsapp: '', instagram: 'ki
       root.classList.toggle('ct-away', g === 'board' && phone.matches && !!wallBtn && wallBtn.getAttribute('aria-expanded') === 'true');
     }
     function watch() {
+      /* a phone's toolbar sliding fires resize: the old answer stands until the new observer has reported once, so the word and
+         the mist never blink to the hero's colours in between */
       if (io) io.disconnect();
-      on.clear();
+      const again = !!io; let fresh = !again;
+      if (!again) on.clear();
       const num = document.getElementById('numbers'), work = document.getElementById('work'), wall = document.getElementById('signwall');
       const r = trigger.getBoundingClientRect(), y = Math.round(r.top + r.height / 2), vh = document.documentElement.clientHeight;
       const H = (num && num.firstElementChild && num.firstElementChild.clientHeight) || innerHeight;
       if (num && !(marks.length && marks[0].isConnected)) marks = MARKS.map((t, i) => { const m = document.createElement('i'); m.setAttribute('aria-hidden', 'true'); m.style.cssText = 'position:absolute;left:0;bottom:0;width:1px;pointer-events:none;visibility:hidden'; m._g = 'n' + (i + 1); m._t = t; num.appendChild(m); return m; });
       marks.forEach(m => { m.style.top = Math.round(m._t * H + y) + 'px'; });
-      io = new IntersectionObserver(es => { for (const e of es) { if (e.isIntersecting) on.add(e.target._g); else on.delete(e.target._g); } paint(); },
+      io = new IntersectionObserver(es => { if (!fresh) { fresh = true; on.clear(); } for (const e of es) { if (e.isIntersecting) on.add(e.target._g); else on.delete(e.target._g); } paint(); },
         { rootMargin: `-${y}px 0px -${Math.max(0, vh - y - 1)}px 0px` });
       const board = wall && wall.querySelector('.sw-board');
       [[num, 'n0'], [work, 'work'], [wall, 'wall'], [board, 'board']].forEach(([n, g]) => { if (n) { n._g = g; io.observe(n); } });
       marks.forEach(m => io.observe(m));
       if (!wallBtn && (wallBtn = document.getElementById('sw-toggle'))) new MutationObserver(paint).observe(wallBtn, { attributes: true, attributeFilter: ['aria-expanded'] });
-      paint();
+      if (!again) paint();
     }
     let wt = 0;
     const rewatch = () => { clearTimeout(wt); wt = setTimeout(watch, 150); };
@@ -1151,7 +1158,10 @@ const stageEl = $('stage'), heroEl = $('hero'), canvas = $('wall');
    HAND: #numbers rises over the wall, which is pushed up 22% and then hidden. The landing is 190vh in all. */
 /* After the hold, a second cascade (FLIP2) turns the wall to a plain light blue face, the numbers ground. The slats then
    dissolve into the flat blue stage (FADE), so when #numbers rises at HAND its top edge is blue on blue and never shows. */
-const FLIP = [0.05, 0.7], FLIP2 = [1.05, 1.7], FADE = [1.72, 1.84], HAND = [1.86, 2.86], SPREAD = 2;
+/* A phone: the stretch between the role and the counter (the turn to plain blue, the dissolve, then the sheet rising with the
+   drum still under the fold) was most of a screen of bare blue. The same moves, a sixth of a screen sooner. Desktop unchanged. */
+const NARROW = matchMedia('(max-width: 700px)').matches;
+const FLIP = [0.05, 0.7], FLIP2 = NARROW ? [1.05, 1.62] : [1.05, 1.7], FADE = NARROW ? [1.63, 1.69] : [1.72, 1.84], HAND = NARROW ? [1.7, 2.7] : [1.86, 2.86], SPREAD = 2;
 
 /* ---------- curves ---------- */
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));

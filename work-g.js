@@ -714,6 +714,42 @@ html.wkg-lock,html.wkg-lock body{overflow:hidden!important}
   .wkg-fx.wkg-pv .mr-col .mr-tm{transition:none}
   .wkg-fx.wkg-pv .mr-col:not(.mr-rv) .mr-tlb{opacity:1}
 }
+/* ---------- phones: the listing is an index of names (.wkg-ix, set by ixSync on a phone only). The name whose row is at the
+   reading line opens: its picture grows in under it, edge to edge, and the one before closes by the same amount, so the
+   list never changes height and nothing above or below the pair moves. --f is 0 closed, 1 open, written per frame ---------- */
+.wkg-ol{display:none}
+@media ${PHQ}{
+  .wkg-list.wkg-ix{display:block}
+  .wkg-ix .wkg-card{display:flex;flex-direction:column;padding:14px 0 16px;-webkit-tap-highlight-color:transparent}
+  .wkg-ix .wkg-cap{order:-1;margin:0}
+  .wkg-ix .wkg-cap h3{margin:0;font:600 clamp(34px,10.4vw,60px)/.98 ${FF};letter-spacing:-.05em;padding-bottom:.1em;color:rgba(12,13,15,calc(.52 + .48 * var(--f,0)));transition:transform .5s ${ARRIVE}}
+  .wkg-ix .wkg-card:active .wkg-cap h3{transform:translateX(.06em)}
+  .wkg-ix .wkg-m{flex:none;aspect-ratio:auto;height:0;width:var(--ixw,100vw);margin:calc(var(--f,0) * 10px) 0 0 var(--ixm,-18px);border-radius:var(--ixr,0)}
+  .wkg-ix .wkg-mi{inset:auto;left:0;top:0;width:100%;height:var(--ixh,62.5vw);will-change:auto}
+  .wkg-ix .wkg-mi>img{transition:none}
+  .wkg-ix .wkg-ol{display:block;flex:none;position:relative;overflow:hidden;height:0;max-width:var(--ixw,100vw)}
+  .wkg-ix .wkg-ol>span{position:absolute;left:0;right:0;top:0;padding:14px 0 4px;opacity:calc(var(--f,0) * 2.5 - 1.5);font:400 17px/1.36 ${FF};letter-spacing:-.008em;color:rgba(12,13,15,.86);text-wrap:pretty}
+  /* the lower of the two that are moving keeps its foot still (the picture is uncovered from the top), the upper its head */
+  .wkg-ix .wkg-ab .wkg-mi,.wkg-ix .wkg-ab .wkg-ol>span{top:auto;bottom:0}
+}
+/* ---------- phones: Media's clients (the nodes are media-reels.js's; only their look is set here, three classes deep so it
+   wins over that file's own rules). Clients is the fifth big name under the four shelves, and under it a ledger: each
+   client's own logo straight on the ground, its views beside it in the same face. No tiles ---------- */
+@media (max-width:760px){
+  .wkg .mr .mr-view[data-view=index] .mr-sec+.mr-sec{margin-top:0}
+  .wkg .mr .mr-view[data-view=index] .mr-sh{margin:0 0 6px;padding:14px 0 16px}
+  .wkg .mr .mr-view[data-view=index] .mr-sh h3{font:600 clamp(46px,8.4vw,136px)/.98 ${FF};letter-spacing:-.05em;padding-bottom:.1em}
+  .wkg .mr .mr-fg{display:block}
+  .wkg .mr .mr-fg .mr-fc{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:16px}
+  .wkg .mr .mr-fg .mr-fm{aspect-ratio:auto;height:66px;border-radius:0;overflow:visible;background:none;box-shadow:none;-webkit-tap-highlight-color:transparent}
+  .wkg .mr .mr-fg .mr-ff,.wkg .mr .mr-fg .mr-fs,.wkg .mr .mr-fg .mr-fl{display:none}
+  .wkg .mr .mr-fg .mr-fk{place-items:center start;transition:transform .5s ${ARRIVE}}
+  .wkg .mr .mr-fg .mr-fk img{width:auto!important;height:auto!important;max-width:min(156px,100%);max-height:46px;transform:none;mix-blend-mode:multiply}
+  .wkg .mr .mr-fg .mr-fk b{font:600 27px/1 ${FF};letter-spacing:-.045em;text-align:left;padding:0 0 .1em}
+  .wkg .mr .mr-fg .mr-fc:active .mr-fk{transform:translateX(5px)}
+  .wkg .mr .mr-fg .mr-fmeta{display:block;margin:0;-webkit-tap-highlight-color:transparent}
+  .wkg .mr .mr-fg .mr-fv{display:block;font:600 27px/1 ${FF};letter-spacing:-.045em;color:${INK};padding-bottom:.1em;white-space:nowrap}
+}
 
 `;
 
@@ -948,6 +984,8 @@ function cardEl(p) {
   const cap = el('span', 'wkg-cap');
   cap.append(el('h3', '', clean(p.name)));   // no kind line: the filters above already sort the work
   c.append(m, cap);
+  // the project's own line: shown only on a phone, under the picture of the name that is open (see .wkg-ix)
+  if (p.one_line) { const ol = el('span', 'wkg-ol'); ol.appendChild(el('span', '', clean(p.one_line))); c.appendChild(ol); }
   // a plain click opens the page the way the button did; a modified click (new tab, new window) is the browser's
   c.addEventListener('click', (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return; e.preventDefault(); go(p.id, m); });
   c.addEventListener('keydown', (e) => { if (e.key === ' ' && !e.repeat) { e.preventDefault(); go(p.id, m); } });   // Space opened the button too
@@ -973,18 +1011,123 @@ function place(list) {
   ui.list.replaceChildren(...cards);
   ui.cards = cards; ui.shown = list;
   if (gl) gl.setCards(list, cards);
+  ixSync();
   return cards;
 }
 
+/* ---------- phones: the index that opens ----------
+   Which name is open comes from the scroll alone, read against the rows' closed heights (never from rows that are moving,
+   so opening one can not change the answer): the row whose closed top is nearest a line 24% down the screen, which puts
+   the open picture across the middle. Each row's openness f follows its target (1 for that row, 0 for the rest) on a
+   critically damped spring, stepped exactly. The system is linear, so the f of all rows always add up to 1: what one
+   picture gives up the other takes, and the list keeps one height. Reduced motion: f switches, nothing travels.
+   (Tried tied straight to the scroll instead: a row is one name tall, so the picture ran five times faster than the
+   finger and a stopped finger left two pictures half open. The spring always ends on one.) */
+const IX = { on: false, cards: [], T: [], H: [], act: -1, raf: 0, last: 0, PH: 0, LH: 0, vh: 0, vw: 0 };
+const IX_W = 13, IX_LINE = 0.24;
+const ixLocked = () => document.documentElement.classList.contains('wkg-lock');
+function ixPaint(c) {
+  const s = c._ix, f = clamp(s.f, 0, 1), b = f * (IX.PH + IX.LH);
+  let mh, lh;
+  if (s.ab) { lh = Math.min(IX.LH, b); mh = b - lh; } else { mh = Math.min(IX.PH, b); lh = b - mh; }
+  s.m.style.height = mh.toFixed(2) + 'px';
+  if (s.ol) s.ol.style.height = lh.toFixed(2) + 'px';
+  c.style.setProperty('--f', f.toFixed(3));
+}
+function ixClear(c) {
+  const s = c._ix; if (!s) return;
+  s.m.style.height = ''; if (s.ol) s.ol.style.height = ''; c.style.removeProperty('--f'); c.classList.remove('wkg-ab'); c._ix = null;
+}
+function ixPick() {
+  const n = IX.cards.length; if (!n) return -1;
+  const y = scrollY + IX.vh * IX_LINE - (ui.list.getBoundingClientRect().top + scrollY);
+  const lo = (i) => IX.T[i] - IX.H[i] / 2;   // row i is the open one from here to the next row's line
+  let a = IX.act;
+  if (a >= 0 && a < n && y >= lo(a) - 8 && (a === n - 1 || y < lo(a + 1) + 8)) return a;   // a little slack, so it never flaps on a boundary
+  a = 0; while (a < n - 1 && y >= lo(a + 1)) a++;
+  return a;
+}
+/* the picture of the row that is open, and of the rows either side, is fetched now: a closed row has no box to be near the screen with */
+function ixWarm(a) {
+  for (let i = Math.max(0, a - 2); i <= Math.min(IX.cards.length - 1, a + 3); i++) { const im = IX.cards[i]._ix.im; if (im && im.loading !== 'eager') im.loading = 'eager'; }
+}
+function ixAim(now) {
+  const a = ixPick(); if (a === IX.act) return;
+  const was = IX.act; IX.act = a;
+  // the two that trade places: the upper keeps its head still, the lower its foot
+  IX.cards.forEach((c, i) => { const ab = i === a ? was >= 0 && was < a : i > a; if (c._ix.ab !== ab) { c._ix.ab = ab; c.classList.toggle('wkg-ab', ab); } });
+  ixWarm(a);
+  if (!REVEALED.has(IX.cards[a].dataset.id) && !RM.matches) revealCard(IX.cards[a], 0);   // the open name is never one still waiting to be shown
+  if (now || RM.matches) IX.cards.forEach((c, i) => { c._ix.f = i === a ? 1 : 0; c._ix.v = 0; ixPaint(c); });
+}
+function ixTick(t) {
+  IX.raf = 0; if (!IX.on) return;
+  const dt = clamp((t - IX.last) / 1000 || 0.016, 0.001, 0.05); IX.last = t;
+  if (!ixLocked()) ixAim(false);
+  let moving = false;
+  for (let i = 0; i < IX.cards.length; i++) {
+    const c = IX.cards[i], s = c._ix, tg = i === IX.act ? 1 : 0;
+    if (s.f === tg && !s.v) continue;
+    const x = s.f - tg, k = s.v + IX_W * x, e = Math.exp(-IX_W * dt);
+    s.f = tg + (x + k * dt) * e; s.v = (s.v - IX_W * k * dt) * e;
+    if (Math.abs(s.f - tg) < 0.0006 && Math.abs(s.v) < 0.006) { s.f = tg; s.v = 0; } else moving = true;
+    ixPaint(c);
+  }
+  if (moving) IX.raf = requestAnimationFrame(ixTick);
+}
+function ixKick() { if (IX.on && !IX.raf) { IX.last = performance.now(); IX.raf = requestAnimationFrame(ixTick); } }
+/* at once, no travel: the list is about to be measured (Back flies the picture into its row) or has just been put down */
+function ixSettle() { if (!IX.on) return; IX.act = -1; ixAim(true); }
+function ixOff() {
+  if (!IX.on) return;
+  IX.on = false; IX.cards = []; IX.act = -1; cancelAnimationFrame(IX.raf); IX.raf = 0;
+  CARDS.forEach(ixClear);
+  const l = ui.list; l.classList.remove('wkg-ix'); ['--ixw', '--ixh', '--ixm', '--ixr'].forEach(k => l.style.removeProperty(k));
+}
+function ixSync() {
+  const l = ui.list, cards = ui.cards || []; if (!l) return;
+  if (!isPhone() || !cards.length) { ixOff(); return; }
+  if (!IX.on) { IX.on = true; l.classList.add('wkg-ix'); }
+  // the picture: edge to edge at 16:10; on a short screen (a phone on its side) no taller than about half of it, in the column
+  const vw = document.documentElement.clientWidth, vh = innerHeight, cs = getComputedStyle(l), gut = parseFloat(cs.paddingLeft) || 0;
+  let pw = vw, ph = vw / 1.6; const tall = ph > vh * 0.54;
+  if (tall) { ph = Math.round(vh * 0.46); pw = Math.min(vw - 2 * gut, ph * 1.6); ph = pw / 1.6; }
+  l.style.setProperty('--ixw', pw.toFixed(1) + 'px'); l.style.setProperty('--ixh', ph.toFixed(1) + 'px');
+  l.style.setProperty('--ixm', tall ? '0px' : -gut + 'px'); l.style.setProperty('--ixr', tall ? 'var(--rad)' : '0px');
+  IX.vw = vw; IX.vh = vh; IX.PH = ph;
+  CARDS.forEach(c => { if (!cards.includes(c)) ixClear(c); });
+  cards.forEach(c => {
+    if (!c._ix) { const m = c.querySelector('.wkg-m'); c._ix = { m, ol: c.querySelector('.wkg-ol'), im: m.querySelector('.wkg-mi>img'), cap: c.querySelector('.wkg-cap'), f: 0, v: 0, ab: false }; }
+    gsap.set([c._ix.m.firstChild, c._ix.im].filter(Boolean), { clearProps: 'transform' });   // nothing of the card reveal is left on the picture
+  });
+  // every line gets the room of the longest one, so each open row is the same height and the trade is exact
+  IX.LH = cards.reduce((h, c) => Math.max(h, c._ix.ol ? c._ix.ol.firstChild.offsetHeight : 0), 0);
+  const pad = cards.length ? parseFloat(getComputedStyle(cards[0]).paddingTop) + parseFloat(getComputedStyle(cards[0]).paddingBottom) : 0;
+  let t = 0; IX.T = []; IX.H = [];
+  cards.forEach(c => { const h = c._ix.cap.offsetHeight + pad; IX.T.push(t); IX.H.push(h); t += h; });
+  IX.cards = cards;
+  ixSettle();
+}
+addEventListener('scroll', ixKick, { passive: true });
+addEventListener('resize', () => { if (!ui.list) return; if (IX.on && isPhone() && document.documentElement.clientWidth === IX.vw && Math.abs(innerHeight - IX.vh) < 150) return; ixSync(); });   // the browser's bars sliding are not a new layout
+{ const on = () => { if (ui.list) ixSync(); }; if (PHONEQ.addEventListener) PHONEQ.addEventListener('change', on); else if (PHONEQ.addListener) PHONEQ.addListener(on); }
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (IX.on) ixSync(); });
+
 /* ---------- entrance: the heading rises out of its masks, cards reveal as they arrive ---------- */
 const REVEALED = new Set();                 // card ids already shown, so a filter or tab never replays them
-let batchST = [];
+let batchST = [], ixIO = null;
+function unwatchCards() { batchST.forEach(s => s.kill()); batchST = []; if (ixIO) { ixIO.disconnect(); ixIO = null; } }
 function watchCards(cards) {
-  batchST.forEach(s => s.kill()); batchST = [];
+  unwatchCards();
   const todo = cards.filter(c => !REVEALED.has(c.dataset.id));
   if (RM.matches) { todo.forEach(c => { REVEALED.add(c.dataset.id); showCardNow(c); }); return; }
   todo.forEach(hideCard);
   if (!todo.length) return;
+  // the phone's index: its rows move as one opens, so a row is watched where it is now, not at a place measured once
+  if (IX.on && window.IntersectionObserver) {
+    const io = ixIO = new IntersectionObserver((es) => { let k = 0; es.forEach(e => { if (!e.isIntersecting) return; io.unobserve(e.target); revealCard(e.target, k++ * 0.07); }); }, { rootMargin: '0px 0px -6% 0px' });
+    todo.forEach(c => io.observe(c)); return;
+  }
   batchST = ScrollTrigger.batch(todo, {
     start: 'top 92%', once: true, interval: 0.08, batchMax: 4,
     onEnter: (batch) => batch.forEach((c, i) => revealCard(c, i * 0.09)),
@@ -993,7 +1136,7 @@ function watchCards(cards) {
 function hideCard(c) {
   const cap = c.querySelector('.wkg-cap');
   gsap.set(cap, { autoAlpha: 0, y: 28 });
-  if (!gl) { gsap.set(c.querySelector('.wkg-mi'), { yPercent: 101 }); const im = c.querySelector('.wkg-mi>img'); if (im) gsap.set(im, { yPercent: -40, scale: 1.16 }); }
+  if (!gl && !IX.on) { gsap.set(c.querySelector('.wkg-mi'), { yPercent: 101 }); const im = c.querySelector('.wkg-mi>img'); if (im) gsap.set(im, { yPercent: -40, scale: 1.16 }); }
 }
 function showCardNow(c) {
   gsap.set(c.querySelector('.wkg-cap'), { clearProps: 'all' });
@@ -1005,11 +1148,12 @@ async function revealCard(c, delay) {
   const id = c.dataset.id; if (REVEALED.has(id)) return;
   REVEALED.add(id);
   // the picture is decoded (and on the canvas, uploaded) before anything moves, so nothing pops in half drawn
-  const ready = gl ? gl.ready(id) : decodeIn(c);
+  const ready = gl ? gl.ready(id) : IX.on ? Promise.resolve() : decodeIn(c);   // the phone's index shows names: they do not wait for a picture
   await Promise.race([ready, new Promise(r => setTimeout(r, 1400))]);
   const cap = c.querySelector('.wkg-cap');
   gsap.to(cap, { autoAlpha: 1, y: 0, duration: T.rise, ease: 'expo.out', delay: delay + 0.12, clearProps: 'transform,visibility,opacity' });
   if (gl) { gl.reveal(id, T.reveal, delay); return; }
+  if (IX.on) return;   // the picture's reveal there is its opening
   const mi = c.querySelector('.wkg-mi'), im = mi.querySelector('img');
   gsap.to(mi, { yPercent: 0, duration: T.reveal, ease: 'expo.out', delay, clearProps: 'transform' });
   if (im) gsap.to(im, { yPercent: 0, scale: 1, duration: T.reveal + 0.2, ease: 'expo.out', delay, clearProps: 'transform' });
@@ -1168,7 +1312,7 @@ async function setCat(c, fromUrl) {
   stopFilterAnims();
   // the reveal triggers of the cards being swapped out go too: left alive, the next refresh measures cards that are no
   // longer laid out where they were, and on a phone that moved the page by 2,000 px (every new card is shown below)
-  batchST.forEach(t => t.kill()); batchST = [];
+  unwatchCards();
   ui.wrap.querySelectorAll('.wkg-ghost').forEach(g => g.remove());
   const list = viewOf('software');
   if (RM.matches) { const cards = place(list); cards.forEach(c => { REVEALED.add(c.dataset.id); showCardNow(c); }); return; }
@@ -3301,6 +3445,7 @@ async function hide() {
   const p = byId.get(id);
   const slot = p && p._run ? (reels && reels.boxOf(p)) : card && card.querySelector('.wkg-m');
   if (slot) { const r = slot.getBoundingClientRect(); if (!onScreen(r)) scrollTo(0, scrollY + r.top - (innerHeight - r.height) / 2); }
+  ixSettle();   // the phone's index is as the scroll says, at rest, before its row is measured
   const sr = slot && slot.getBoundingClientRect();
   const canFly = !RM.matches && !edge && sr && onScreen(sr);
   if (gl) gl.pause(false);
@@ -3322,6 +3467,7 @@ async function hide() {
     { let y = page._sy != null ? page._sy : scrollY; const r = slot.getBoundingClientRect(), top = r.top + scrollY - y;
       if (top < 0 || top + r.height > innerHeight) y = y + top - (innerHeight - r.height) / 2;
       if (Math.abs(scrollY - y) > 2) scrollTo(0, y); }
+    ixSettle();
     slot.style.visibility = 'hidden';
     const sr2 = slot.getBoundingClientRect();
     const rad = parseFloat(getComputedStyle(slot).borderTopLeftRadius) || 0;

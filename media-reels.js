@@ -577,6 +577,68 @@ html.lenis.lenis-smooth .mr-pl iframe,.mr-pl iframe{pointer-events:auto}
   .wkg-pv .mr-tctl{position:static;width:100%;margin-top:18px;opacity:1;visibility:visible;pointer-events:auto;transition:none}
 }
 
+/* ---------- phones, the pass of 19 Dec 2026: the opening film takes the screen, films answer the thumb ----------
+   Everything below sits behind the phone conditions; a desktop never reads it. */
+@media (max-width:760px) and (orientation:portrait){
+  /* the opening screen in flow, not placed by hand: the film takes all the height the title and its views leave, so a
+     reel is tall and a long client name pushes the film up instead of running over it */
+  .wkg-page.wkg-pv.mr-run .wkg-hero.wkg-hfr.wkg-hfr{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(240px,1fr) auto auto;align-content:stretch;row-gap:0;width:100%;height:auto;min-height:100vh;min-height:100dvh;padding:var(--top) var(--gut) calc(var(--bot) + 2px)}
+  .wkg-page.wkg-pv.mr-run .wkg-hero.wkg-hfr.wkg-hfr .wkg-hm{order:1;position:relative;left:auto;right:auto;top:auto;bottom:auto;align-self:stretch;width:100%;height:auto;min-height:240px;max-height:none;aspect-ratio:auto}
+  .wkg-page.wkg-pv.mr-run .wkg-hero.wkg-hfr.wkg-hfr .mr-hlab{order:2;position:static;width:auto;height:auto;padding:12px 0 0;overflow:visible;align-items:center;justify-content:flex-start;gap:10px;line-height:1}
+  .wkg-page.wkg-pv.mr-run .wkg-hero.wkg-hfr.wkg-hfr .mr-hlab b{font:600 32px/1 ${FF};letter-spacing:-.04em;padding-bottom:.1em}
+  .wkg-page.wkg-pv.mr-run .wkg-hero.wkg-hfr.wkg-hfr .mr-hlab b small{font:500 16px/1 ${FF};letter-spacing:-.01em}
+  .wkg-page.wkg-pv.mr-run .wkg-hero.wkg-hfr.wkg-hfr .wkg-hcap{order:3;position:static;margin:4px 0 0}
+  .wkg-page.wkg-pv.mr-run .wkg-hero.wkg-hfr.wkg-hfr .wkg-hcap h1{font-size:clamp(42px,13.6vw,60px);line-height:1;letter-spacing:-.05em;text-wrap:balance}
+  /* a landscape opening film cannot fill a tall screen: the screen ends where its title ends and the first films show under it */
+  .wkg-page.wkg-pv.mr-run .wkg-hero.wkg-hfr.wkg-hfr:has(.mr-hland){grid-template-rows:auto auto auto;min-height:0;padding-bottom:0}
+  .wkg-page.wkg-pv.mr-run .wkg-hero.wkg-hfr.wkg-hfr .wkg-hm.mr-hland{width:100%;height:auto;min-height:0;aspect-ratio:var(--har,1.778)}
+}
+@media ${PHQ}{
+  /* the big films in a row you throw sideways: it lands on a film, never between two */
+  .wkg-pv .mr-lrow{scroll-snap-type:x mandatory}
+  .wkg-pv .mr-lrow::after{content:"";flex:0 0 calc(var(--gut,18px) - 8px)}
+  .wkg-pv .mr-lrow .mr-cL .mr-tlb b{font:600 28px/1.1 ${FF};letter-spacing:-.035em}
+  .wkg-pv .mr-lrow .mr-cL .mr-tlb b small{font-size:15px;letter-spacing:-.01em}
+  /* Favourites: his films in rows of the same size, a landscape film between two rows at the full width */
+  .wkg-pv .mr-g.mr-gs{display:block}
+  .wkg-pv .mr-gs>.mr-lrow{margin-bottom:26px}
+  .wkg-pv .mr-gs>.mr-lrow .mr-col{flex:0 0 40%}
+  .wkg-pv .mr-gs>.mr-col{display:block;width:auto;height:auto;margin-bottom:26px;content-visibility:visible}
+  .wkg-pv .mr-gs .mr-tlb b{font:600 19px/1.2 ${FF};letter-spacing:-.025em}
+  /* a lone landscape film keeps the full width (the desktop column rule held it to 70vw) */
+  .wkg-pv .mr-g .mr-gt.mr-sW{width:100%!important}
+  /* two to a row: the views are a number, not a caption */
+  .wkg-pv .mr-g:not([data-dense]):not(.mr-gs){row-gap:14px}
+  .wkg-pv .mr-g:not([data-dense]) .mr-sS .mr-tlb b,.wkg-pv .mr-g:not([data-dense]) .mr-sW:not(.mr-lead) .mr-tlb b{font:600 20px/1.2 ${FF};letter-spacing:-.03em}
+  /* Show all on a long client: the rest come three to a row, so sixty films are not sixty screens */
+  .wkg-pv .mr-gv.mr-all{grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-flow:dense}
+  .wkg-pv .mr-gv.mr-all .mr-gt{grid-column:span 3}
+  .wkg-pv .mr-gv.mr-all .mr-sL,.wkg-pv .mr-gv.mr-all .mr-sW{grid-column:1/-1}
+  .wkg-pv .mr-gv.mr-all .mr-fin>.mr-sS{grid-column:span 2}
+  .wkg-pv .mr-gv.mr-all .mr-fin>.mr-sS .mr-tlb b{font:500 15px/1.2 ${FF};letter-spacing:-.01em}
+  .wkg-pv .mr-gv.mr-all .mr-fin>.mr-sS .mr-tlb{font-size:13px}
+  .wkg-pv .mr-gt{-webkit-touch-callout:none}
+}
+/* a film gives under the finger and comes back */
+@media ${PHQ}{@media (prefers-reduced-motion:no-preference){
+  .wkg-pv .mr-gt .mr-tm{transition:transform .55s ${ARRIVE}}
+  .wkg-pv .mr-gt.mr-dn .mr-tm{transform:scale(.965);transition-duration:.12s}
+}}
+/* the player on a phone: the film edge to edge, whose it is and its views above it, and Close in the bottom row beside
+   Previous and Next, where the thumb already is */
+@media (max-width:760px){
+  .mr-pl{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:10px 8px;align-items:stretch;padding:calc(10px + env(safe-area-inset-top)) 0 calc(12px + env(safe-area-inset-bottom))}
+  .mr-info{grid-area:1/1/2/3;order:0;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n g" "v g";align-items:center;gap:0 12px;width:auto;min-height:48px;padding:0 max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left))}
+  .mr-info h2{grid-area:n;font-size:22px;line-height:1.1;letter-spacing:-.03em}
+  .mr-pn{grid-area:v;font-size:15px;line-height:1.2}
+  .mr-pn b{font:600 19px/1.2 ${FF};letter-spacing:-.025em}
+  .mr-info .mr-ig:not([hidden]){grid-area:g;display:inline-flex;padding:0 16px;font-size:16px}
+  .mr-fr,.mr-fr.mr-yt{grid-area:2/1/3/3;order:0;width:100%;max-width:560px;height:auto;min-height:0;border-radius:0;justify-self:center;align-self:stretch}
+  .mr-fr.mr-yt{align-self:center}
+  .mr-pl .mr-close{grid-area:3/1/4/2;position:static;align-self:auto;margin-left:max(16px,env(safe-area-inset-left));background:${PAPER}!important;color:${INK}!important}
+  .mr-nav{grid-area:3/2/4/3;order:0;padding-right:max(16px,env(safe-area-inset-right))}
+  .mr-nav .mr-ig2{display:none}
+}
 `;
 
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
@@ -1081,7 +1143,30 @@ export function forget(page) {
   autos.forEach(t => { if (!t.isConnected || page.contains(t)) { autos.delete(t); if (autoIO) autoIO.unobserve(t); } });
   POOL.forEach(v => { if (v._tile && (!v._tile.isConnected || page.contains(v._tile))) release(v); });
   clearTimeout(hoverT);
+  openTiles.forEach(t => { if (!t.isConnected || page.contains(t)) { openTiles.delete(t); if (openIO) openIO.unobserve(t); } });
   charts.forEach(c => { if (page.contains(c.s)) { c.io.disconnect(); c.hold.remove(); charts.delete(c); } });
+}
+/* phones: a film opens the first time it comes up the screen (the desktop run's own reveal, top edge first), then is
+   still. One observer for every page; a film that was seen once never opens again, and nothing waits on it: a tile is
+   whole by default, so a missed callback costs the motion, not the picture */
+const opened = new WeakMap(), openTiles = new Set();
+let openIO = null;
+function openOnScroll(g) {
+  if (RM.matches || !('IntersectionObserver' in window) || !Element.prototype.animate) return;
+  let seen = opened.get(g); if (!seen) opened.set(g, seen = new Set());
+  openIO ||= new IntersectionObserver((es) => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    const t = e.target, m = t.querySelector('.mr-tm'), was = t._seen, row = t.closest('.mr-lrow');
+    openIO.unobserve(t); openTiles.delete(t);
+    if (!was || was.has(t.dataset.id) || !m) return;
+    was.add(t.dataset.id);
+    if (row) { if (row._open) return; setTimeout(() => { row._open = true; }, 0); }   // a row opens once, as it arrives: films swiped in later are just there
+    const r = e.boundingClientRect; if (r.top < 0) return;   // coming back up the page: no show
+    const d = Math.max(0, Math.min(1, r.left / innerWidth)) * 140;
+    m.animate([{ clipPath: 'inset(0 0 100% 0 round 10px)' }, { clipPath: 'inset(0 0 0 0 round 10px)' }], { duration: 900, delay: d, easing: ARRIVE, fill: 'backwards' });
+    const im = m.querySelector('img'); if (im) im.animate([{ transform: 'scale(1.14)' }, { transform: 'none' }], { duration: 1100, delay: d, easing: ARRIVE, fill: 'backwards' });
+  }), { threshold: 0.12 });
+  g.querySelectorAll('.mr-gt').forEach(t => { if (seen.has(t.dataset.id)) return; t._seen = seen; openTiles.add(t); openIO.observe(t); });
 }
 function rewatch() { if (autoIO) autos.forEach(t => { if (!t.isConnected) { autos.delete(t); autoIO.unobserve(t); return; } autoIO.unobserve(t); autoIO.observe(t); }); }
 document.addEventListener('visibilitychange', () => { if (document.hidden) POOL.forEach(v => v.pause()); else POOL.forEach(v => { if (v._tile && v._tile.isConnected) v.play().catch(() => {}); }); });
@@ -1117,6 +1202,9 @@ function gridTile(view, r, sec, size, tag) {
   const play = () => { if (api.runs.dragged) return; stopAll(); P.pushed = true; location.hash = hrefOf(view, r, sec); };
   t.addEventListener('click', play);
   t.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); play(); } });
+  // a finger on a film presses it in (phones, see .mr-dn); it lets go when the finger lifts or the touch turns into a scroll
+  t.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') t.classList.add('mr-dn'); }, { passive: true });
+  for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) t.addEventListener(ev, () => t.classList.remove('mr-dn'), { passive: true });
   const src = srcOf(r);
   if (src) {
     t.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'mouse') return; clearTimeout(hoverT); hoverT = setTimeout(() => playIn(t, src), 120); }, { passive: true });
@@ -1189,17 +1277,34 @@ function sizedGrid(view, rows, sec, heroN, onPlan, flat) {
     more = el('button', 'mr-more', `Show all ${all.length} films`); more.type = 'button';
     more.addEventListener('click', () => {
       const cols = hidden.map(f => colOf(f, false)); cols.forEach(c => c.classList.add('mr-fin'));
-      g.append(...cols); more.remove(); more = null;
+      if (hidden.length > 12) g.classList.add('mr-all');   // a long list comes three to a row
+      g.append(...cols); more.remove(); more = null; openOnScroll(g);
       cols[0].firstChild.focus({ preventScroll: true });
       if (api.runs.relayout) api.runs.relayout();
     });
     s.appendChild(more);
   };
-  g._fill = (phone, pv) => {
+  /* Favourites on the phone's vertical page: his films in his order, in rows you throw sideways (two and a bit across),
+     each landscape film at the full width between two rows. The same films and the same stills as the grid it replaces */
+  const fillStrips = () => {
+    const tall = rows.filter(x => !isWide(x.r)), wide = rows.filter(x => isWide(x.r)).sort(byViewsDesc), out = [];
+    const k = Math.max(1, Math.round(tall.length / 7)), per = Math.ceil(tall.length / k);
+    const colOf = (x, size) => { const col = el('div', `mr-col mr-c${size}`), t = gridTile(view, x.r, sec, size, x.tag); if (size === 'W') t.style.setProperty('--tar', arOf(x.r).toFixed(3)); col.appendChild(t); return col; };
+    for (let i = 0; i < k; i++) {
+      const part = tall.slice(i * per, i * per + per);
+      if (part.length) { const row = el('div', 'mr-lrow mr-srow'); row.append(...part.map(x => colOf(x, 'S'))); out.push(row); }
+      if (wide[i]) out.push(colOf(wide[i], 'W'));
+    }
+    wide.slice(k).forEach(x => out.push(colOf(x, 'W')));
+    g.replaceChildren(...out); g.removeAttribute('data-dense'); g.style.setProperty('--lead', 0);
+  };
+  const fillAny = (phone, pv) => {
     const plan = widePlan(rows, phone, heroN, flat);
     if (onPlan) onPlan(plan);
     if (more) { more.remove(); more = null; }
-    g.classList.toggle('mr-gv', !!(pv && view.client));
+    g.classList.toggle('mr-gv', !!(pv && view.client)); g.classList.remove('mr-all');
+    const strips = !!(pv && !view.client && flat && !sec); g.classList.toggle('mr-gs', strips);
+    if (strips) { fillStrips(); return; }
     if (pv && view.client) { fillPv(plan); return; }
     const cols = plan.map(c => {
       const col = el('div', `mr-col mr-c${c.t}`);
@@ -1218,6 +1323,7 @@ function sizedGrid(view, rows, sec, heroN, onPlan, flat) {
     let lead = 0; for (const c of plan) { if (c.t !== 'L') break; lead++; }
     g.style.setProperty('--lead', !phone && plan.some(c => c.t !== 'L' && c.t !== 'W') ? lead : 0);
   };
+  g._fill = (phone, pv) => { fillAny(phone, pv); if (pv) openOnScroll(g); };
   s.appendChild(g);
   return s;
 }
@@ -1507,7 +1613,7 @@ function openPlayer(folder, id, key) {
   const wasOpen = !P.root.hidden;
   if (wasOpen && P.view === view && P.i === i) return true;
   P.view = view; P.i = i;
-  if (!wasOpen) { P.back = id; P.root.hidden = false; lockPage(true); if (!RM.matches) P.root.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: 'ease-out' }); }
+  if (!wasOpen) { P.back = id; P.root.hidden = false; lockPage(true); if (!RM.matches) { if (PHONEQ.matches) P.root.animate([{ opacity: 0, transform: 'translate3d(0,28px,0)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: ARRIVE }); else P.root.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: 'ease-out' }); } }
   fill();
   if (!wasOpen) P.close.focus({ preventScroll: true });
   return true;
