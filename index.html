@@ -67,7 +67,15 @@ window.kpWorkFiles = function () {
   if (/^#media(\/|$)/.test(location.hash)) list.push('media-reels.js');
   return list;
 };
-if (/^#(work|media)(\/|$)/.test(location.hash)) kpPreload(kpWorkFiles().concat('clapper-footer.js', 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/geometries/RoundedBoxGeometry.js'));
+/* The listing reads three small JSON files the moment work-g.js has run. Asking for them now, beside the script, takes that wait out
+   of the way (same URLs as work-g.js asks for, so each is fetched once). Skipped on ?work=, which loads another version. */
+window.kpData = function () {
+  if (/[?&]work=/.test(location.search)) return;
+  ['software/manifest.json', 'media/manifest.json', 'media/brands.json'].forEach(function (u) {
+    var l = document.createElement('link'); l.rel = 'preload'; l.as = 'fetch'; l.href = 'content/' + u; l.crossOrigin = 'anonymous'; document.head.appendChild(l);
+  });
+};
+if (/^#(work|media)(\/|$)/.test(location.hash)) { kpData(); kpPreload(kpWorkFiles().concat('clapper-footer.js', 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/geometries/RoundedBoxGeometry.js')); }
 </script>
 <!-- Google tag. Loads only on the real domain, so local previews and test copies are never counted. -->
 <script>
@@ -1037,7 +1045,11 @@ const CONTACT = { email: 'purohit.krick@gmail.com', whatsapp: '', instagram: 'ki
        time on a phone, 2 Dec 2026). Anything that changes their boxes fits the marks again, and the handwriting is asked for up front */
     const refitSoon = () => { if (skipRefit) return; clearTimeout(refitSoon.t); refitSoon.t = setTimeout(refit, 60); };
     if (window.ResizeObserver) { const ro = new ResizeObserver(refitSoon); ro.observe(timeEl); const bd = box.querySelector('.ct-body'); if (bd) ro.observe(bd); }
-    if (document.fonts) { try { document.fonts.addEventListener('loadingdone', refitSoon); document.fonts.load('400 26px "Covered By Your Grace"').catch(() => {}); } catch (_) {} }
+    if (document.fonts) { try { document.fonts.addEventListener('loadingdone', refitSoon);
+      /* Speed: the handwriting is only drawn inside the Contact panel, so its 16 KB waits until the name is on screen instead of racing the first screen's fonts and three.
+         (If the panel is opened sooner, the browser fetches it anyway when the panel is drawn; refitSoon above places the marks again when it lands.) */
+      const hand = () => { try { document.fonts.load('400 26px "Covered By Your Grace"').catch(() => {}); } catch (_) {} };
+      if (window.SLATS && window.SLATS.ready) hand(); else { addEventListener('kp:hero', hand, { once: true }); setTimeout(hand, 6000); } } catch (_) {} }
     addEventListener('resize', () => { clearTimeout(refit.t); refit.t = setTimeout(() => { refit(); if (wordMark) buildWord(); }, 160); });
     new MutationObserver(() => onGround()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-ground', 'data-kpbar', 'class'] });
     /* a page opens (wkg-show) or goes: one check per frame is enough, class changes inside #work are many during a scroll */
@@ -1881,7 +1893,7 @@ const started = new Promise((go) => {
 /* the downloads start a little before the code runs: as soon as the hero has its fonts (it is only drawing from then on),
    and side by side rather than one after another. Nothing here runs any code. */
 let fetched = DEEP;   /* a deep link started them in <head> */
-const fetchWork = () => { if (!fetched) { fetched = true; window.kpPreload(window.kpWorkFiles()); } };
+const fetchWork = () => { if (!fetched) { fetched = true; window.kpPreload(window.kpWorkFiles()); window.kpData(); } };
 addEventListener('kp:fonts', fetchWork, { once: true });
 started.then(async () => {
   fetchWork();

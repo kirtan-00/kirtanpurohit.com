@@ -682,10 +682,16 @@ let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(res
 
 const slice = () => new Promise(r => setTimeout(r, 0));   // a breath between heavy steps: input and a frame get through
 async function boot() {
+  /* Speed: the font file and opentype (which TTFLoader imports) were fetched one after the other, behind the two loaders.
+     Starting all four together is the same files and the same parse (TTFLoader.load is fetch + parse), about a second sooner on a phone. */
+  const ttf = fetch(FONT_URL).then(r => { if (!r.ok) throw new Error('font ' + r.status); return r.arrayBuffer(); });
+  ttf.catch(() => {});
+  const faces = Promise.all([document.fonts.load('400 100px "Bowlby One"'), document.fonts.load('500 20px "Bricolage Grotesque"')]);   /* the page faces start with the rest */
+  import(ADDONS + 'libs/opentype.module.js').catch(() => {});
   const [{ TTFLoader }, { Font }] = await Promise.all([import(ADDONS + 'loaders/TTFLoader.js'), import(ADDONS + 'loaders/FontLoader.js')]);
   const [json] = await Promise.all([
-    new TTFLoader().loadAsync(FONT_URL),
-    document.fonts.load('400 100px "Bowlby One"'), document.fonts.load('500 20px "Bricolage Grotesque"'),
+    ttf.then(buf => new TTFLoader().parse(buf)),
+    faces,
   ]);
   await slice();
   FONT = new Font(json);
