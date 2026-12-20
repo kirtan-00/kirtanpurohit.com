@@ -49,7 +49,6 @@ const RM = matchMedia('(prefers-reduced-motion: reduce)');
 const DRAFT = new URLSearchParams(location.search).get('draft') === '1';
 const INSIDE = new URLSearchParams(location.search).get('inside');
 const VMODE = INSIDE === 'v';
-const FORCE_H = INSIDE === 'h';   // ?inside=h keeps the sideways run on a phone, for comparison
 const SPRING = 'cubic-bezier(.2,.8,.2,1)';
 const HOVER = matchMedia('(hover: hover) and (pointer: fine)');
 /* a phone, upright or on its side: a landscape phone is wider than 760 but short and coarse, and gets the phone layout and
@@ -57,8 +56,10 @@ const HOVER = matchMedia('(hover: hover) and (pointer: fine)');
 const PHQ = '(max-width:760px),(pointer:coarse) and (max-height:500px)';
 const PHONEQ = matchMedia(PHQ);
 const isPhone = () => PHONEQ.matches;
-/* phones (PHQ) get the vertical page, a plain native scroll; desktop keeps the sideways run. ?inside=v forces vertical, ?inside=h forces sideways */
-const wantV = () => VMODE || (isPhone() && !FORCE_H);
+/* an upright phone gets the sideways page made for a thumb (.wkg-ph: one screen a swipe, see phBuild); a phone on its side and a
+   Media client's page keep the vertical page (.wkg-pv); desktop keeps the sideways run. ?inside=v forces the vertical page */
+const wantH = (p) => !VMODE && isPhone() && innerWidth <= 760 && innerHeight >= 480 && !(p && p._run);
+const wantV = (p) => VMODE || (isPhone() && !wantH(p));
 const HIDE = new Set(['gujarat-titans']);
 const TEXT_ONLY = new Set(['fourside-studios', 'palladium', 'dvc']);
 
@@ -713,6 +714,100 @@ html.wkg-lock,html.wkg-lock body{overflow:hidden!important}
   .wkg-pv .wkg-fx .mr-col:not(.mr-rv) .mr-tm,.wkg-fx.wkg-pv .mr-col:not(.mr-rv) .mr-tm{clip-path:none}
   .wkg-fx.wkg-pv .mr-col .mr-tm{transition:none}
   .wkg-fx.wkg-pv .mr-col:not(.mr-rv) .mr-tlb{opacity:1}
+}
+/* ---------- an upright phone: the sideways page made for a thumb (.wkg-ph, set by layoutPage; see phBuild) ----------
+   One screen a swipe. Every child of the track is a screen exactly the viewport wide; the browser scrolls and snaps it.
+   --d is the screen's place (1 waiting on the right, 0 at rest, -1 gone left), written by phTick; only transforms follow it */
+.wkg-pt{display:none}
+@media ${PHQ}{
+  .wkg-page.wkg-ph::after{display:none}
+  .wkg-page.wkg-ph .wkg-sc.wkg-native{overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior:contain;touch-action:pan-x pan-y;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .wkg-ph .wkg-track,.wkg-ph .wkg-fm,.wkg-ph .wkg-hmi,.wkg-ph .wkg-bg i+i,.wkg-ph .wkg-mi{will-change:auto}
+  .wkg-page.wkg-ph .wkg-track>.wkg-pn{flex:0 0 100vw;width:100vw!important;max-width:none!important;height:100%!important;margin:0!important;
+    padding:var(--top) max(var(--gut),env(safe-area-inset-right)) var(--bot) max(var(--gut),env(safe-area-inset-left))!important;overflow:hidden!important;
+    display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;scroll-snap-align:start;scroll-snap-stop:always;-webkit-mask-image:none!important;mask-image:none!important;opacity:1!important}
+  .wkg-ph .wkg-s0{display:none!important}
+  .wkg-ph .wkg-track>.wkg-pn>.wkg-pi{flex:0 1 auto;min-height:0;width:100%}
+  .wkg-ph .wkg-track>.wkg-sov>.wkg-pi{overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain;touch-action:pan-x pan-y;scrollbar-width:none}
+  .wkg-ph .wkg-sov>.wkg-pi::-webkit-scrollbar{display:none}
+  /* the line at the foot carries a tick a screen */
+  .wkg-ph .wkg-pt{display:block;position:absolute;top:-3px;width:2px;height:8px;margin-left:-1px;background:rgba(12,13,15,.3);transition:background-color .3s}
+  .wkg-ph .wkg-pt.wkg-on{background:${INK}}
+  .wkg-page.wkg-ph.wkg-dark .wkg-pt{background:rgba(241,242,240,.4)}.wkg-page.wkg-ph.wkg-dark .wkg-pt.wkg-on{background:${PAPER}}
+  /* the opener: the name, the line, the button; the picture takes the rest and runs off the right edge */
+  .wkg-page.wkg-ph .wkg-hero.wkg-hfr{display:flex!important;padding-right:0!important}
+  .wkg-ph .wkg-hfr .wkg-hcap{position:static;display:block;padding-right:var(--gut)}
+  .wkg-ph .wkg-hcap h1,.wkg-ph .wkg-hfr .wkg-hcap h1{font-size:64px;line-height:.92;letter-spacing:-.06em;padding-bottom:.08em}
+  .wkg-ph .wkg-hfr .wkg-hcols{margin-top:12px}
+  .wkg-ph .wkg-hlede{margin:0;font-size:20px;line-height:1.28;max-width:none}
+  .wkg-ph .wkg-hero .wkg-go{display:inline-block;margin-top:18px}.wkg-ph .wkg-hero .wkg-gm{width:auto;height:48px}.wkg-ph .wkg-hero .wkg-gf{left:24px}
+  .wkg-ph .wkg-hfr .wkg-hm{position:relative;flex:none;margin:auto 0 0;max-height:none;aspect-ratio:auto;border-radius:20px 0 0 20px}
+  .wkg-ph .wkg-fm,.wkg-ph.wkg-sw .wkg-fm{left:0;top:0;width:100%;height:100%}
+  /* type: section names large, copy at a size a thumb's distance reads */
+  .wkg-ph .wkg-h2{margin:0 0 16px;font-size:clamp(36px,10.6vw,46px);line-height:.98;letter-spacing:-.052em}
+  .wkg-ph .wkg-cols p{font-size:21px;line-height:1.36;letter-spacing:-.014em;margin-bottom:.75em}
+  .wkg-ph.wkg-tx .wkg-cols p{font-size:22px;line-height:1.26}
+  .wkg-ph .wkg-lede{font-size:clamp(28px,8.2vw,34px);max-width:none}
+  .wkg-ph .wkg-bts .wkg-lesson{font-size:24px;line-height:1.14;margin-top:0}
+  .wkg-ph .wkg-info{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px var(--cg);margin:22px 0 0}
+  .wkg-ph .wkg-intro .wkg-info:first-child{margin-top:0}
+  .wkg-ph .wkg-pi>.wkg-go{display:inline-block;margin-top:22px}.wkg-ph .wkg-pi>.wkg-go .wkg-gm{width:auto;height:48px}.wkg-ph .wkg-pi>.wkg-go .wkg-gf{left:24px}
+  /* numbers: one under the other, two or three a screen */
+  .wkg-ph .wkg-facts{display:flex;flex-direction:column;gap:0}
+  .wkg-ph .wkg-factp .wkg-fact{padding:0 0 30px}.wkg-ph .wkg-factp .wkg-fact:last-child{padding-bottom:0}
+  .wkg-ph .wkg-factp .wkg-lab{font-size:16px;margin-bottom:4px}
+  .wkg-ph .wkg-factp .wkg-fact.wkg-num b{font-size:clamp(68px,23vw,100px);line-height:.9;letter-spacing:-.05em}
+  .wkg-ph .wkg-factp .wkg-fact:not(.wkg-num) b{font-size:30px;line-height:1.04}
+  .wkg-ph .wkg-intro .wkg-stats{display:block;margin:0 0 6px}.wkg-ph .wkg-intro .wkg-stat{padding-bottom:26px}
+  .wkg-ph .wkg-intro .wkg-stat b{font-size:clamp(68px,23vw,100px);letter-spacing:-.05em}
+  .wkg-ph .wkg-stat small{font-size:16px}
+  .wkg-fx.wkg-ph .wkg-track>.wkg-pn :is(.wkg-stat b,.wkg-fact.wkg-num b){opacity:0;transition:opacity .35s linear}
+  .wkg-fx.wkg-ph .wkg-track>.wkg-pn.wkg-in :is(.wkg-stat b,.wkg-fact.wkg-num b){opacity:1}
+  /* behind the scenes */
+  .wkg-ph .wkg-bts>.wkg-pi{display:flex;flex-direction:column;gap:26px}
+  .wkg-ph .wkg-bts .wkg-bcol{flex:none;width:100%}
+  .wkg-ph .wkg-bts .wkg-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px var(--cg)}
+  .wkg-ph .wkg-bts .wkg-stat b{font-size:48px;letter-spacing:-.045em}
+  .wkg-ph .wkg-bts .wkg-fact{padding:0 0 20px}.wkg-ph .wkg-bts .wkg-fact b{font-size:22px}
+  .wkg-ph .wkg-railp>.wkg-pi{display:block;height:auto}
+  .wkg-ph .wkg-stops{gap:22px}.wkg-ph .wkg-stxt{font-size:18px;max-width:none}
+  .wkg-fx.wkg-ph .wkg-dot{transition-delay:.12s}
+  .wkg-ph .wkg-sup>.wkg-fr{width:var(--rw,100%)!important;height:var(--rh,auto)!important;aspect-ratio:auto!important}
+  .wkg-ph .wkg-fact .wkg-fgo{display:inline-block}.wkg-ph .wkg-fact .wkg-fgo .wkg-gm{width:auto;height:48px}.wkg-ph .wkg-fact .wkg-fgo .wkg-gf{left:24px}
+  .wkg-ph .wkg-credits dl{margin-top:0}.wkg-ph .wkg-credits dd{font-size:clamp(24px,7.2vw,30px);line-height:1.1;letter-spacing:-.035em;text-wrap:pretty}.wkg-ph .wkg-credits dt{font-size:16px}.wkg-ph .wkg-pi>.wkg-crt{margin-top:30px}.wkg-ph .wkg-crt .wkg-h2{display:none}.wkg-ph .wkg-crt>.wkg-go{display:inline-block;margin-top:18px}.wkg-ph .wkg-crt>.wkg-go .wkg-gm{width:auto;height:48px}
+  .wkg-ph .wkg-cls>.wkg-pi{display:block}.wkg-ph .wkg-file{display:block;height:auto}.wkg-ph .wkg-doc{width:auto;height:42vh;max-height:none;aspect-ratio:3/4;margin-bottom:16px}.wkg-ph .wkg-clt{margin-bottom:22px}
+  .wkg-ph .wkg-cls>.wkg-pi{gap:22px}
+  /* before and after: one wipe a screen, its name over it, the picture from glass to glass */
+  .wkg-page.wkg-ph .wkg-track>.wkg-cmp{justify-content:center}
+  .wkg-ph .wkg-cmp>.wkg-pi{display:block;height:auto}
+  .wkg-ph .wkg-cmph{width:100%;margin-bottom:26px}.wkg-ph .wkg-cmph .wkg-h2{margin-bottom:8px}
+  .wkg-ph .wkg-bas{display:block}
+  .wkg-ph .wkg-ba{display:flex;flex-direction:column;width:100%}
+  .wkg-ph .wkg-ba figcaption{order:-1;display:block;margin:0 0 14px}
+  .wkg-ph .wkg-bs{display:block;font-size:26px;line-height:1.05;letter-spacing:-.035em}.wkg-ph .wkg-bd{display:block;margin-top:6px;white-space:normal}
+  .wkg-ph .wkg-bav{width:100vw;max-width:none;margin-left:calc(-1 * var(--gut));border-radius:0;touch-action:pan-x pan-y}
+  .wkg-ph .wkg-bav.wkg-bfit{width:var(--bw);margin-left:0;border-radius:14px}
+  .wkg-ph .wkg-bah{touch-action:none}.wkg-ph .wkg-bah::before{left:-26px;right:-26px}
+  /* pictures: centred in the height, the note under them */
+  .wkg-page.wkg-ph .wkg-track>.wkg-media{flex-direction:column;justify-content:center;align-items:flex-start;gap:14px}
+  .wkg-ph .wkg-mcap{width:100%;font-size:19px;line-height:1.4}
+  .wkg-page.wkg-ph .wkg-track>.wkg-ch{flex-direction:column;align-items:flex-start;gap:18px}
+  .wkg-ph .wkg-lbs{flex-direction:row;align-items:flex-start}.wkg-ph .wkg-links a.wkg-go{display:inline-block}.wkg-ph .wkg-lbs .wkg-gm{width:auto;height:48px}.wkg-ph .wkg-lbs .wkg-gf{left:24px}
+  .wkg-ph .wkg-chl{width:100%}.wkg-ph .wkg-chl h3{font-size:clamp(40px,12vw,56px)}
+  /* the end: the next project's name, its picture taking what is left and running off the right edge. A tap opens it */
+  .wkg-page.wkg-ph .wkg-track>.wkg-next{align-items:flex-start;padding-right:0!important}
+  .wkg-ph .wkg-nx{width:100%;padding-right:var(--gut)}
+  .wkg-ph .wkg-nl{margin-bottom:10px}
+  .wkg-ph .wkg-nt{font-size:clamp(46px,15.5vw,76px);line-height:.94;letter-spacing:-.06em}
+  .wkg-ph .wkg-nk{margin-top:12px}
+  .wkg-ph .wkg-ncue{display:none}
+  .wkg-ph .wkg-nm,.wkg-ph .wkg-nm.wkg-v{flex:1 1 0;min-height:0;width:100%;height:auto;aspect-ratio:auto;margin:22px 0 0;border-radius:16px 0 0 16px;transform-origin:0 100%}
+  .wkg-ph .wkg-nm>img{object-position:0 0}
+  /* motion, all of it from --d: pictures a little slower than their screen, names a little faster, copy between the two */
+  .wkg-fx.wkg-ph .wkg-track>.wkg-pn :is(.wkg-fr,.wkg-hm,.wkg-bav,.wkg-file){transform:translate3d(calc(var(--d,0) * -17vw),0,0);will-change:transform}
+  .wkg-fx.wkg-ph .wkg-track>.wkg-pn .wkg-nm{transform:translate3d(calc(var(--d,0) * -17vw),0,0) scale(calc(1 - var(--d,0) * .1));will-change:transform}
+  .wkg-fx.wkg-ph .wkg-track>.wkg-pn :is(.wkg-h2,.wkg-hcap h1,.wkg-txt h1,.wkg-nt,.wkg-chl h3,.wkg-bs,.wkg-lede){transform:translate3d(calc(var(--d,0) * 30vw),0,0)}
+  .wkg-fx.wkg-ph .wkg-track>.wkg-pn :is(.wkg-cols,.wkg-hcols,.wkg-hero .wkg-go,.wkg-facts,.wkg-stats,.wkg-info,.wkg-mcap,.wkg-stops,.wkg-bd,.wkg-cmpq,.wkg-nl,.wkg-nk,.wkg-tg,.wkg-credits dl,.wkg-bcs,.wkg-chl p,.wkg-clt ol){transform:translate3d(calc(var(--d,0) * 12vw),0,0)}
 }
 /* ---------- phones: the listing is an index of names (.wkg-ix, set by ixSync on a phone only). The name whose row is at the
    reading line opens: its picture grows in under it, edge to edge, and the one before closes by the same amount, so the
@@ -2216,11 +2311,15 @@ function compareOf(p) {
     let drag = false, tdown = false, tch = false, sx = 0, sy = 0;
     fr.addEventListener('pointerdown', (e) => {
       e.stopPropagation(); tch = e.pointerType !== 'mouse'; sx = e.clientX; sy = e.clientY;
-      if (tch) { tdown = true; return; }
+      if (tch) {
+        // the thumb page: a sideways drag on the picture is the page's swipe; the wipe is dragged by its handle, and a tap still moves it
+        if (fr.closest('.wkg-ph') && e.target.closest('.wkg-bah')) { drag = true; try { fr.setPointerCapture(e.pointerId); } catch (_) {} fr.classList.add('wkg-bdr'); at(e); return; }
+        tdown = true; return;
+      }
       drag = true; fr.setPointerCapture(e.pointerId); at(e); fr.classList.add('wkg-bdr');
     });
     fr.addEventListener('pointermove', (e) => {
-      if (tch && tdown && !drag) {
+      if (tch && tdown && !drag && !fr.closest('.wkg-ph')) {
         const dx = Math.abs(e.clientX - sx), dy = Math.abs(e.clientY - sy);
         if (dx > 8 && dx > dy) { drag = true; try { fr.setPointerCapture(e.pointerId); } catch (_) {} fr.classList.add('wkg-bdr'); }
         else if (dy > 8) tdown = false;
@@ -2326,7 +2425,7 @@ function buildPage(p) {
   if (isFramed(p)) page.classList.add('wkg-hfrp');
   if (p.wing === 'software') page.classList.add('wkg-sw');   // screenshots: show every edge (logos sit in the corners)
   if (isText(p)) { page.classList.add('wkg-tx'); paint(page, p); if (isDark(schemeOf(p).pc)) page.classList.add('wkg-gd'); }
-  if (wantV()) { page.classList.add('wkg-vm'); page._v = true; }
+  if (wantV(p)) { page.classList.add('wkg-vm'); page._v = true; }
   if (!RM.matches) page.classList.add('wkg-fx');
   const bg = el('div', 'wkg-bg'); bg.append(el('i'), el('i'));
   const sc = el('div', 'wkg-sc'), track = el('div', 'wkg-track');
@@ -2534,19 +2633,23 @@ function layoutPage(page) {
   if (document.fonts && document.fonts.status !== 'loaded' && !page._fontWait) { page._fontWait = true; document.fonts.ready.then(() => { page._fontWait = false; if (page.isConnected) { layoutPage(page); page._dirty = true; } }); }
   const hx = page._hx, track = page._track, sc = page._sc;
   // the page follows the screen it is on: a phone gets the vertical page, a desktop the sideways run (a window resized across the line, a phone turned)
-  const wv = wantV();
+  const wv = wantV(page._p), ph = !wv && wantH(page._p);
+  const anchor = ph && page._ph ? phAnchor(page) : null;   // the screen the reader is on, kept through this layout
+  phUndo(page);
   if (wv !== !!page._v) { page._v = wv; page.classList.toggle('wkg-vm', wv); track.style.transform = ''; sc.scrollTop = 0; sc.scrollLeft = 0; hx.x = hx.t = 0; hx.s = -1; hx.heroEnd = false; }
+  if (ph !== !!page._ph) { page._ph = ph; page.classList.toggle('wkg-ph', ph); sc.scrollTop = 0; sc.scrollLeft = 0; hx.x = hx.t = 0; hx.s = -1; }
   const V = !!page._v;
   const phone = isPhone(), fx = page.classList.contains('wkg-fx');
-  const pv = V && phone;   // the phone's vertical page: the browser scrolls it, nothing is moved by script
-  page._pv = pv; page.classList.toggle('wkg-pv', pv);
+  // the phone's pages: the browser scrolls them (down, or sideways a screen at a time), nothing is moved by script
+  const pv = (V && phone) || ph;
+  page._pv = pv; page.classList.toggle('wkg-pv', pv && !ph);
   // the phone's vertical page has no views chart: it leaves the page (not hidden: nothing may measure it) and comes back on a wide screen
   { const tl = track.querySelector(':scope>.mr-tlp');
     if (pv && tl) { page._tlp = { n: tl, next: tl.nextSibling }; tl.remove(); sc.querySelectorAll(':scope>.mr-tch').forEach(h => h.remove()); }
     else if (!pv && page._tlp) { const t = page._tlp; page._tlp = null; track.insertBefore(t.n, t.next && t.next.parentNode === track ? t.next : null); } }
   unstack(track);
   hx.native = !HOVER.matches || phone;
-  hx.pin = phone && !V;                     // phones: vertical finger scroll drives the sideways run (see .wkg-pin)
+  hx.pin = false;                           // the 25 Nov phone run (vertical finger, sideways track, .wkg-pin) is retired: phones get .wkg-ph or .wkg-pv
   sc.classList.toggle('wkg-pin', hx.pin);
   if (!hx.pin && page._pinsp) { page._pinsp.remove(); page._pinsp = null; sc.scrollTop = 0; for (const n of track.querySelectorAll('.wkg-gt8')) n.classList.remove('wkg-gt8'); hx.gates = []; }
   hx.light = hx.native;                     // touch and phones: reveals yes, no heavy parallax, no skew
@@ -2630,6 +2733,7 @@ function layoutPage(page) {
     const box = g.closest('.wkg-pi') || g.parentElement, avail = room - Math.max(0, g.getBoundingClientRect().top - box.getBoundingClientRect().top);
     for (let fr = g._fr; fr > 1 && g.offsetHeight > avail; ) g.style.setProperty('--fr', --fr);
   }
+  if (ph) phBuild(page, anchor);
   if (!phone && !V) stack(track, room);
   if (page._p._run) sizeGrids(page, phone);
   prepText(page, fx);
@@ -2669,7 +2773,7 @@ function layoutPage(page) {
     pn.querySelectorAll('.mr-col').forEach(n => add(n, 'col'));
   }
   items.sort((a, b) => a.pos - b.pos);
-  if (pv) pvWatch(page, items); else hx.rvq = items;
+  if (ph) { hx.rvq = []; if (page._rio) { page._rio.disconnect(); page._rio = null; } } else if (pv) pvWatch(page, items); else hx.rvq = items;
   // ground colours: text on the wing's ground, the pictures on paper; blended as the run moves, never cut
   const G = page.classList.contains('wkg-tx') ? schemeOf(page._p).pc : WING[page._p.wing].ground;
   const stops = [];
@@ -2780,7 +2884,7 @@ function fitNums(track) {
 }
 const NUMV = /^(\d{1,3}(?:,\d{3})+|\d+)(\.\d+)?([KMB]?\+?)$/;
 function countUp(n, delay) {
-  const tn = n.firstChild; if (!tn || tn.nodeType !== 3) return;
+  const tn = n.firstChild; if (!tn || tn.nodeType !== 3 || n._cnt) return; n._cnt = true;
   const t = tn.nodeValue, m = t.match(NUMV); if (!m || t === '000') return;
   const comma = m[1].includes(','), dp = m[2] ? m[2].length - 1 : 0, target = parseFloat(m[1].replace(/,/g, '') + (m[2] || ''));
   const o = { v: 0 }, put = (v) => { tn.nodeValue = (comma ? v.toLocaleString('en-US', { minimumFractionDigits: dp, maximumFractionDigits: dp }) : v.toFixed(dp)) + m[3]; };
@@ -2871,7 +2975,7 @@ function pvFire(it, delay, page) {
 function pvMedia(page) {
   const sc = page._sc, vis = new Set(), vids = (n) => [...n.querySelectorAll('video')];
   const give = (v) => { if (!v.src && v.dataset.src) { v.src = v.dataset.src; v.preload = 'metadata'; } };
-  const dist = (v) => { const r = v.getBoundingClientRect(); return Math.abs(r.top + r.height / 2 - innerHeight / 2); };
+  const dist = (v) => { const r = v.getBoundingClientRect(); return Math.abs(r.top + r.height / 2 - innerHeight / 2) + Math.abs(r.left + r.width / 2 - innerWidth / 2); };
   let t = 0;
   const settle = () => {
     if (page !== curPage || !page._live || RM.matches || document.documentElement.classList.contains('mr-lock')) { vis.forEach(v => v.pause()); return; }
@@ -2892,6 +2996,8 @@ function pvMedia(page) {
 function fitHero(page) {
   const hero = page._hero, hm = hero && hero._t;
   if (!hm || !hero.classList.contains('wkg-hfr') || page._p._run) return;
+  if (page._ph) return phHero(page);
+  if (hm.style.height) hm.style.height = '';
   if (!page._pv) { if (hm.style.width) hm.style.width = ''; return; }
   const cap = hero.querySelector('.wkg-hcap'); if (!cap) return;
   hm.style.width = '';
@@ -2908,6 +3014,217 @@ function pvAnchor(page) {
   return null;
 }
 function pvRestore(page, a) { if (a && a.c.isConnected) page._sc.scrollTop = a.c.offsetTop + a.f * a.c.offsetHeight; page._hx.s = -1; }
+
+/* ---------- an upright phone: the sideways page made for a thumb (.wkg-ph) ----------
+   The browser scrolls the run sideways and snaps it, one screen a swipe; script never moves the main axis. Every child of the
+   track is one screen, exactly the viewport wide. A panel with more than a screen holds is cut into more screens (phSplit):
+   its blocks are moved, never copied, into shells cloned from the panel, and phUndo puts every block back before the next
+   layout, so a turn of the phone or a wider window finds the page as buildPage made it.
+   Motion is one number per screen, --d: 1 while the screen waits on the right, 0 at rest, -1 gone left. phTick writes it from
+   scrollLeft for the two or three screens in view and the CSS turns it into transforms: pictures travel slower than their
+   screen (they slide under its edge), headings faster (they come in from the side the thumb pulls from). At rest all is still. */
+const PH_HEAD = 'h2,small,.wkg-lab,.wkg-cmph';
+function phUnits(pn) {
+  const q = (s) => [...pn.querySelectorAll(s)], c = pn.classList;
+  if (c.contains('wkg-about')) return { u: q('.wkg-h2,.wkg-cols>p,.wkg-info,.wkg-pi>.wkg-go') };
+  if (c.contains('wkg-factp')) return { u: q('.wkg-h2,.wkg-fact,.wkg-info,.wkg-pi>.wkg-go'), max: 3 };
+  if (c.contains('wkg-credits')) return { u: q('.wkg-h2,dl>div,.wkg-pi>.wkg-go') };
+  if (c.contains('wkg-bts')) return { u: q('.wkg-h2,.wkg-lesson,.wkg-stat,.wkg-fact,.wkg-bcs>.wkg-lab,.wkg-sg,.wkg-pi>.wkg-go') };
+  if (c.contains('wkg-railp')) return { u: q('.wkg-h2,.wkg-stop') };
+  if (c.contains('wkg-cmp')) return { u: q('.wkg-cmph,.wkg-ba'), max: 1 };
+  if (c.contains('wkg-bf')) return { u: q('.wkg-h2,.wkg-pi>small,.wkg-lede,.wkg-bfl>div') };
+  if (c.contains('wkg-intro')) return { u: q('.wkg-lede,.wkg-info,.wkg-stat,.wkg-links:not(.wkg-s0)') };
+  if (c.contains('wkg-cls')) return { u: q('.wkg-clt,.wkg-file') };
+  if (c.contains('wkg-ch')) return { u: q(':scope>.wkg-chl,:scope>.wkg-fr,:scope>.wkg-chq') };
+  return null;
+}
+function phMove(page, n, to) { (page._phm || (page._phm = [])).push({ n, p: n.parentNode, x: n.nextSibling }); to.appendChild(n); }
+function phUndo(page) {
+  const m = page._phm, track = page._track;
+  if (m) for (let i = m.length - 1; i >= 0; i--) { const r = m[i]; r.p.insertBefore(r.n, r.x && r.x.parentNode === r.p ? r.x : null); }
+  page._phm = null;
+  if (!page._phd) return; page._phd = false;
+  track.querySelectorAll(':scope>.wkg-sx').forEach(n => n.remove()); (page._phx || []).forEach(n => n.remove()); page._phx = null;
+  track.querySelectorAll('.wkg-s0,.wkg-sov').forEach(n => n.classList.remove('wkg-s0', 'wkg-sov'));
+  for (const n of track.children) { n.style.removeProperty('--d'); n._d = null; }
+  page._hx.phs = null;
+  if (!wantH(page._p)) { page._progW.querySelectorAll('.wkg-pt').forEach(t => t.remove()); page._progW._n = 0; const h = page._hero; if (h && h._title) h._title.style.fontSize = ''; }
+}
+/* the screen the reader is on, as a node that survives phUndo: the screen itself, or the first block moved into a shell */
+function phAnchor(page) {
+  const ss = page._hx.phs, sc = page._sc; if (!ss || !sc.scrollLeft) return null;
+  const s = ss[Math.round(sc.scrollLeft / (sc.clientWidth || 1))]; if (!s) return null;
+  if (!s.classList.contains('wkg-sx')) return s;
+  const r = (page._phm || []).find(x => s.contains(x.n)); return r ? r.n : null;
+}
+function phSplit(page, pn, H) {
+  const spec = phUnits(pn); if (!spec || spec.u.length < 2) return;
+  const pi = pn.querySelector(':scope>.wkg-pi') || pn;
+  const us = spec.u.filter(n => n.offsetWidth > 0 || n.offsetHeight > 0).map(n => { const r = n.getBoundingClientRect(); return { n, t: r.top, b: r.bottom, head: n.matches(PH_HEAD) }; });
+  if (us.length < 2) return;
+  const total = us[us.length - 1].b - us[0].t, body = us.filter(u => !u.head).length;
+  if (total <= H && !(spec.max && body > spec.max)) return;
+  // an even fill: three screens of text carry a third each, not two full ones and a last line on its own
+  const n = Math.max(1, Math.ceil(total / H)), cap = n > 1 ? Math.min(H, total / n + H * 0.16) : H;
+  const max = spec.max ? Math.ceil(body / Math.ceil(body / spec.max)) : 0;   // four are two and two, never three and one
+  const cuts = []; let s = 0, i = 0, cnt = 0;
+  while (i < us.length) {
+    const u = us[i];
+    if (i > s && (u.b - us[s].t > cap || (max && !u.head && cnt >= max))) {
+      let j = i; while (j > s && us[j - 1].head) j--;                 // a heading goes with what it heads
+      while (j > s && us[j].t - us[j - 1].t < 2) j--;                 // a row is never cut
+      if (j > s && !us.slice(s, j).every(x => x.head)) { cuts.push(j); s = j; i = j; cnt = 0; continue; }
+    }
+    if (!u.head) cnt++; i++;
+  }
+  if (!cuts.length) return;
+  const chain = (x) => { const c = []; for (let a = x.parentNode; a && a !== pi; a = a.parentNode) c.unshift(a); return c; };
+  const chains = us.map(u => chain(u.n));
+  let after = pn;
+  cuts.forEach((c, k) => {
+    const end = k + 1 < cuts.length ? cuts[k + 1] : us.length;
+    const sx = pn.cloneNode(false); sx.classList.add('wkg-sx'); sx.classList.remove('wkg-in', 'wkg-ovf', 'wkg-end'); sx.removeAttribute('tabindex'); sx.removeAttribute('role'); sx.removeAttribute('aria-label');
+    const spi = pi === pn ? sx : sx.appendChild(pi.cloneNode(false)); sx._in = spi;
+    const map = new Map();
+    for (let q = c; q < end; q++) {
+      let par = spi;
+      for (const a of chains[q]) { let cl = map.get(a); if (!cl) { cl = a.cloneNode(false); cl.removeAttribute('id'); map.set(a, cl); par.appendChild(cl); } par = cl; }
+      phMove(page, us[q].n, par);
+    }
+    after.after(sx); after = sx;
+  });
+}
+function phBuild(page, anchor) {
+  const hx = page._hx, track = page._track, sc = page._sc, W = sc.clientWidth || innerWidth;
+  page._phd = true;
+  track.querySelectorAll('.wkg-rv').forEach(n => n.classList.remove('wkg-rv', 'wkg-rvin'));   // left by the vertical page, if the phone was turned
+  const probe = track.querySelector(':scope>.wkg-pn:not(.wkg-hero):not(.wkg-next)') || track.firstChild, cs = getComputedStyle(probe);
+  const H = sc.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom), cw = W - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), gap = 14;
+  // the opener already carries the Live button; the kind, year and status rows close the About (or the Facts) instead of
+  // sitting on a screen of their own
+  const intro = track.querySelector(':scope>.wkg-intro');
+  if (intro && intro._in) {
+    const lbs = intro._in.querySelector('.wkg-lbs'); if (lbs && lbs.children.length < 2 && page._hero.querySelector('.wkg-go')) lbs.classList.add('wkg-s0');
+    const rest = [...intro._in.children].filter(c => !c.classList.contains('wkg-s0'));
+    const info = rest.length === 1 && rest[0].classList.contains('wkg-info') ? rest[0] : null;
+    const host = info && track.querySelector(':scope>.wkg-about,:scope>.wkg-factp');
+    if (!rest.length) intro.classList.add('wkg-s0');
+    else if (info && host && host._in) { const go = host._in.querySelector(':scope>.wkg-go'); phMove(page, info, host._in); if (go) host._in.appendChild(go); intro.classList.add('wkg-s0'); }
+  }
+  // pictures: a wide one takes the full measure; two wide ones with nothing to say share a screen; a tall one takes the height
+  const med = [...track.querySelectorAll(':scope>.wkg-media')];
+  const lone = (s) => s && !s.classList.contains('wkg-cp') && !s.classList.contains('wkg-s0') && !s.querySelector('.wkg-shoot') && s.querySelectorAll(':scope>.wkg-fr').length === 1 && s.querySelector(':scope>.wkg-fr')._ar >= 1.15;
+  for (let i = 0; i + 1 < med.length; i++) {
+    const a = med[i], b = med[i + 1];
+    if (!lone(a) || !lone(b) || a.nextElementSibling !== b) continue;
+    const fa = a.querySelector(':scope>.wkg-fr'), fb = b.querySelector(':scope>.wkg-fr');
+    if (cw / fa._ar + cw / fb._ar + gap > H) continue;
+    phMove(page, fb, a); b.classList.add('wkg-s0'); i++;
+  }
+  for (const s of med) {
+    if (s.classList.contains('wkg-s0')) continue;
+    const fr = [...s.querySelectorAll(':scope>.wkg-fr')]; if (!fr.length) continue;
+    fr.forEach(f => { f.style.width = Math.floor(cw) + 'px'; f.style.height = Math.floor(cw / f._ar) + 'px'; });
+    const cap = s.querySelector('.wkg-mcap'), used = (cap ? cap.offsetHeight + gap : 0) + (s.querySelector('.wkg-shoot') ? 30 : 0) + gap * (fr.length - 1);
+    const room = Math.max(120, H - used), want = fr.reduce((a, f) => a + cw / f._ar, 0);
+    if (want > room) fr.forEach(f => { const h = (cw / f._ar) * room / want; f.style.height = Math.floor(h) + 'px'; f.style.width = Math.floor(Math.min(cw, h * f._ar)) + 'px'; });
+  }
+  for (const s of track.querySelectorAll(':scope>.wkg-ch')) s.querySelectorAll(':scope>.wkg-fr').forEach(f => { const h = Math.min(cw / f._ar, H * 0.56); f.style.height = Math.floor(h) + 'px'; f.style.width = Math.floor(Math.min(cw, h * f._ar)) + 'px'; });
+  // the rail's pictures: the full measure, up to half the height, so a picture with its date and line makes a screen
+  for (const f of track.querySelectorAll('.wkg-sup>.wkg-fr')) { const h = Math.min((cw - 30) / f._ar, H * 0.5); f.style.setProperty('--rh', Math.floor(h) + 'px'); f.style.setProperty('--rw', Math.floor(Math.min(cw - 30, h * f._ar)) + 'px'); }
+  // a wipe runs from glass to glass; a tall one (a phone's screen) takes the height that is left instead, so it is never cut
+  for (const fig of track.querySelectorAll('.wkg-ba')) {
+    const fr = fig._fr; if (!fr) continue;
+    const hd = fig.parentNode.firstElementChild === fig ? fig.closest('.wkg-pi').querySelector('.wkg-cmph') : null, fc = fig.querySelector('figcaption');
+    const room = H - (hd ? hd.offsetHeight + 26 : 0) - (fc ? fc.offsetHeight + 14 : 0), ar = fig._ar || 1.6;
+    if (W / ar <= room) { fr.style.removeProperty('--bw'); fr.classList.remove('wkg-bfit'); } else { fr.style.setProperty('--bw', Math.floor(Math.max(120, room) * ar) + 'px'); fr.classList.add('wkg-bfit'); }
+  }
+  phHero(page);
+  for (const pn of [...track.children]) if (!pn.classList.contains('wkg-s0') && !pn.matches('.wkg-hero,.wkg-next,.wkg-media')) phSplit(page, pn, H);
+  // short credits close the screen before them when it has the room, instead of sitting alone on one
+  { const cr = track.querySelector(':scope>.wkg-credits:not(.wkg-sx)'), kids = cr && cr._in ? [...cr._in.children] : [];
+    let pv = cr && cr.previousElementSibling; while (pv && pv.classList.contains('wkg-s0')) pv = pv.previousElementSibling;
+    const pi = pv && !pv.matches('.wkg-hero,.wkg-media,.wkg-cmp,.wkg-ch') && pv.querySelector(':scope>.wkg-pi');
+    if (pi && kids.length && !(cr.nextElementSibling && cr.nextElementSibling.classList.contains('wkg-credits')) && pi.scrollHeight + kids.reduce((a, k) => a + (k.matches('h2') ? 0 : k.offsetHeight + 22), 0) + 30 <= H) {
+      const w = el('div', 'wkg-credits wkg-crt'); pi.appendChild(w); kids.forEach(k => phMove(page, k, w)); cr.classList.add('wkg-s0'); (page._phx || (page._phx = [])).push(w);
+    } }
+  const ss = [...track.children].filter(n => !n.classList.contains('wkg-s0'));
+  // the last resort: a single block taller than the screen scrolls inside its own screen, never cut
+  for (const s of ss) { const pi = s.querySelector(':scope>.wkg-pi'); if (pi && pi.scrollHeight > H + 6) s.classList.add('wkg-sov'); }
+  hx.phs = ss; hx.pa = 0; hx.pb = ss.length - 1; hx.pk = -1;
+  // the line at the foot: one upright tick a screen
+  const pw = page._progW, n = ss.length;
+  if (pw._n !== n) {
+    pw.querySelectorAll('.wkg-pt').forEach(t => t.remove()); pw._n = n;
+    if (n > 1 && n <= 44) for (let i = 0; i < n; i++) { const t = el('span', 'wkg-pt'); t.style.left = (i / (n - 1) * 100).toFixed(3) + '%'; pw.appendChild(t); }
+  }
+  page._ticks = [...pw.querySelectorAll('.wkg-pt')];
+  if (anchor && anchor.isConnected) {
+    let s = anchor; while (s && s.parentNode !== track) s = s.parentNode;
+    const at = s ? ss.indexOf(s) : -1;
+    if (at >= 0 && Math.abs(sc.scrollLeft - at * W) > 1) sc.scrollLeft = at * W;
+  }
+  phSet(page, sc.scrollLeft, W);
+  hx.s = -1;
+}
+/* the opener: the name as large as its longest word allows, then the picture takes the height that is left and runs off the
+   right edge, so the page reads as going on that way */
+function phHero(page) {
+  const hero = page._hero, h1 = hero && hero._title; if (!h1) return;
+  const cap = hero.querySelector('.wkg-hcap') || h1.parentNode, W = page._sc.clientWidth || innerWidth;
+  let fs = Math.round(Math.min(104, W * 0.235)); const lh = 0.92;
+  h1.style.fontSize = fs + 'px';
+  while (fs > 38 && (h1.scrollWidth > h1.clientWidth + 1 || h1.offsetHeight > fs * lh * (fs > 56 ? 2.4 : 3.4))) { fs -= 3; h1.style.fontSize = fs + 'px'; }
+  const hm = hero._t; if (!hm || !hero.classList.contains('wkg-hfr')) return;
+  const cs = getComputedStyle(hero), H = hero.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom), vis = hero.clientWidth - parseFloat(cs.paddingLeft);
+  const ar = parseFloat(hm.style.getPropertyValue('--ar')) || 1.6;
+  // a long name gives way until the picture reaches the right edge
+  let room = Math.max(150, H - cap.offsetHeight - 20);
+  while (room * ar < vis && fs > 46) { fs -= 4; h1.style.fontSize = fs + 'px'; room = Math.max(150, H - cap.offsetHeight - 20); }
+  const w = Math.min(room * ar, vis * 1.14);
+  hm.style.width = Math.floor(w) + 'px'; hm.style.height = Math.floor(w / ar) + 'px';
+}
+/* --d for the screens in view (and the ones that just left it), from the scroll position alone: no layout is read */
+function phSet(page, x, W) {
+  const hx = page._hx, ss = hx.phs || [], n = ss.length; if (!n) return 0;
+  const f = x / (W || 1), i0 = Math.floor(f), a = Math.max(0, i0 - 1), b = Math.min(n - 1, i0 + 2);
+  for (let i = Math.max(0, Math.min(a, hx.pa)), e = Math.min(n - 1, Math.max(b, hx.pb)); i <= e; i++) {
+    const d = clamp(i - f, -1, 1).toFixed(3), s = ss[i];
+    if (s._d !== d) { s._d = d; s.style.setProperty('--d', d); }
+  }
+  hx.pa = a; hx.pb = b;
+  return f;
+}
+function phTick(page, dtMs) {
+  const hx = page._hx, sc = page._sc, x = sc.scrollLeft;
+  if (x === hx.s && !page._dirty) return;
+  hx.s = x; hx.x = x; hx.t = x; page._dirty = false;
+  const W = sc.clientWidth || innerWidth, ss = hx.phs || [], max = Math.max(0, sc.scrollWidth - W);
+  page._prog.style.transform = `scaleX(${max ? clamp(x / max, 0, 1).toFixed(4) : 0})`;
+  const f = phSet(page, x, W), k = clamp(Math.round(f), 0, ss.length - 1);
+  if (ss[k] && !ss[k]._land && Math.abs(f - k) < 0.14) phLand(page, ss[k]);
+  if (k !== hx.pk) { hx.pk = k; (page._ticks || []).forEach((t, i) => t.classList.toggle('wkg-on', i <= k)); }
+  const col = ground(page, x, W), onHero = x < W * 0.55;
+  const gn = col || (page.classList.contains('wkg-tx') ? schemeOf(page._p).pc : WING[page._p.wing].ground);
+  if (gn !== page._gn) { page._gn = gn; page.style.setProperty('--wkg-gnow', gn); }
+  if (page._scr) { page._scr = false; page.classList.remove('wkg-scr'); }
+  if (onHero !== page._oh) { page._oh = onHero; document.documentElement.classList.toggle('kp-herop', onHero); }
+  const dark = onHero ? hx.heroDark : isDark(gn);
+  if (dark !== page._dark) { page._dark = dark; page.classList.toggle('wkg-dark', dark); document.documentElement.dataset.ground = dark ? 'dark' : 'light'; }
+  const gc = onHero && !hx.framed ? (dark ? INK : PAPER) : gn;
+  if (gc !== page._gc) { page._gc = gc; document.documentElement.style.setProperty('--kp-ground', gc); }
+}
+/* a screen has landed under the thumb, once: its numbers count up, its rail draws, its wipe shows that it moves */
+function phLand(page, s) {
+  s._land = true; s.classList.add('wkg-in');
+  if (!page.classList.contains('wkg-fx')) return;
+  s.querySelectorAll(NUMS_SEL).forEach((b, i) => countUp(b, Math.min(i * 0.09, 0.36)));
+  s.querySelectorAll('.wkg-ba').forEach(f => { if (f._swept || !f._set) return; f._swept = true; const o = { v: 76 }; gsap.to(o, { v: 50, duration: 1.1, ease: 'power3.inOut', delay: 0.15, onStart: () => f._set(76), onUpdate: () => f._set(o.v) }); });
+}
+function phStep(page, dir) {
+  const sc = page._sc, W = sc.clientWidth || innerWidth, n = (page._hx.phs || []).length;
+  sc.scrollTo({ left: clamp(Math.round(sc.scrollLeft / W) + dir, 0, Math.max(0, n - 1)) * W, behavior: RM.matches ? 'auto' : 'smooth' });
+}
 
 /* the run's engine, on the one GSAP ticker Lenis also runs on: a smoothed follow on the wheel (the Lusion constant),
    native on touch. Per frame it only writes transforms and opacities from numbers measured at layout. */
@@ -2970,7 +3287,7 @@ function ground(page, x, VIEW) {
 }
 function pageTick(time, dtMs) {
   const page = curPage; if (!page || !page._live) return;
-  if (page._pv) return pvTick(page, dtMs);
+  if (page._pv) return page._ph ? phTick(page, dtMs) : pvTick(page, dtMs);
   const hx = page._hx, V = !!page._v, dt = Math.min(0.05, (dtMs || 16.7) / 1000), VIEW = V ? innerHeight : innerWidth;
   const prevX = hx.x;
   if (hx.pin) {
@@ -3226,6 +3543,12 @@ function pageInput() {
       if (V) return;
       // a mouse wheel on a narrow window: vertical turns sideways, unless the panel under it scrolls down itself
       const pn = e.target.closest('.wkg-pn');
+      if (page._ph) {   // the thumb page snaps: a wheel goes one screen at a time
+        const pi = e.target.closest('.wkg-sov>.wkg-pi');
+        if (pi && (e.deltaY > 0 ? pi.scrollTop < pi.scrollHeight - pi.clientHeight - 1 : pi.scrollTop > 0)) return;
+        if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { e.preventDefault(); const now = performance.now(); if (Math.abs(e.deltaY) > 4 && now - (hx.wst || 0) > 520) { hx.wst = now; phStep(page, e.deltaY > 0 ? 1 : -1); } }
+        return;
+      }
       if (pn && pn.scrollHeight > pn.clientHeight + 2) return;
       const vs = e.target.closest('.mr-vsc,.mr-route>.wkg-pi');
       if (vs && (e.deltaY > 0 ? vs.scrollTop < vs.scrollHeight - vs.clientHeight - 1 : vs.scrollTop > 0)) return;
@@ -3265,6 +3588,7 @@ function pageInput() {
     const bk = e.key === 'ArrowLeft' || e.key === 'PageUp' || (V && e.key === 'ArrowUp');
     if (!fwd && !bk && e.key !== 'Home' && e.key !== 'End') return;
     e.preventDefault();
+    if (page._ph && (fwd || bk)) { phStep(page, fwd ? 1 : -1); return; }
     if (fwd && hx.pr && hx.pr.on) { pushOn(page, NEXT_PUSH); return; }
     const step = (V ? innerHeight : innerWidth) * 0.8;
     if ((fwd || bk) && !hx.native && gateMove(hx, fwd ? step : -step)) { hx.lastIn = performance.now() + 400; hx.settled = false; page._dirty = true; return; }
@@ -3275,12 +3599,14 @@ function pageInput() {
   });
   // a phone's browser bars sliding in and out change the height by a little: the page is not laid out again for that, and on a
   // real resize or turn the reader keeps their place
-  let lw = innerWidth, lh = innerHeight;
+  let lw = innerWidth, lh = innerHeight, rlT = 0;
   const relayout = () => {
     const page = curPage; if (!page) return;
     if (page._pv && page._live) {
+      // the thumb page's screens are cut for the height they were laid out at: any change of it (a browser bar coming back) cuts them again
+      if (page._ph) { if (innerWidth === lw && innerHeight === lh) return; clearTimeout(rlT); rlT = setTimeout(() => { const pg = curPage; if (pg && pg._live) { layoutPage(pg); pg._dirty = true; } }, innerWidth === lw ? 120 : 0); lw = innerWidth; lh = innerHeight; return; }
       if (innerWidth === lw && Math.abs(innerHeight - lh) < 150) return;
-      const a = pvAnchor(page); layoutPage(page); pvRestore(page, a);
+      { const a = pvAnchor(page); layoutPage(page); pvRestore(page, a); }
     } else layoutPage(page);
     lw = innerWidth; lh = innerHeight; page._dirty = true;
   };
