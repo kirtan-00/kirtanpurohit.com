@@ -367,6 +367,9 @@ function updateOdo(s) {
   const lift = room > 0 ? room * (1 - eIO(rng(s, -1, 0))) * RMK : 0;
   group.position.set(shiftX, lift * pxw, -R * sc);
   group.updateMatrixWorld(true); odo.uni.uOdoInv.value.copy(group.matrixWorld).invert();
+  // a portrait phone shows three rows of digits at once, all as bright as each other, so the number could not be read off the
+  // drums. As the roll lands, the rows above and below fall into shade and only the reading row stays lit: that row is the number
+  odo.uni.uOdoBand.value.z = ASP < 1 ? 0.86 * (RM ? 1 : eIO(rng(spinP(), 0.55, 1))) : 0;
   odoZoom(odo.cam);
   const Z = odo.Z; lab.style.opacity = RM ? 1 - H1 : 1 - rng(H1, 0, 0.3);
   // one sentence: the label's own baseline (measured, not guessed) sits on the foot of the value row, right after the last drum
