@@ -506,13 +506,10 @@ html.wkg-lock,html.wkg-lock body{overflow:hidden!important}
   .wkg-sw:not(.wkg-page){font-size:clamp(36px,11.4vw,92px);gap:clamp(14px,4vw,28px)}
   .wkg-bh,.wkg-bl{grid-column:1/-1}
   .wkg-filt{column-gap:20px;row-gap:2px;margin-bottom:28px}
-  /* one line that scrolls sideways when the chips do not fit, no scrollbar. It runs edge to edge (the page margin moves into its
-     padding) so a chip leaves the screen at the glass, not at an invisible margin line; the ends fade over the padding only,
-     so nothing is faded while it all fits. The 6px of block padding keeps the focus ring from being clipped */
-  .wkg-filt{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;margin:-6px 0 22px;padding:6px var(--gut);scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;
-    -webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--gut),#000 calc(100% - var(--gut)),transparent);mask-image:linear-gradient(90deg,transparent,#000 var(--gut),#000 calc(100% - var(--gut)),transparent)}
-  .wkg-filt::-webkit-scrollbar{display:none}
-  .wkg-fb{font-size:17px!important}
+  /* all five chips on one line at 360 and up: tight gaps, 15px words; where they still cannot fit they wrap to a second line
+     (the sliding bar reads each chip's own offsets, so it follows). Nothing scrolls sideways and nothing is faded */
+  .wkg-filt{flex-wrap:wrap;overflow:visible;margin:0 0 22px;padding:0 var(--gut);column-gap:clamp(8px,2.5vw,18px);row-gap:0}
+  .wkg-fb{font-size:15px!important;letter-spacing:-.02em!important}
   .wkg-list{grid-template-columns:minmax(0,1fr);row-gap:52px}
   .wkg-cap h3{font-size:30px}
   .wkg-page{--top:76px;--bot:calc(64px + env(safe-area-inset-bottom,0px));--pgap:max(18px,env(safe-area-inset-left))}   /* a landscape notch takes its inset (PHONE-AUDIT #17b) */
@@ -844,6 +841,53 @@ html.wkg-lock,html.wkg-lock body{overflow:hidden!important}
   .wkg .mr .mr-fg .mr-fc:active .mr-fk{transform:translateX(5px)}
   .wkg .mr .mr-fg .mr-fmeta{display:block;margin:0;-webkit-tap-highlight-color:transparent}
   .wkg .mr .mr-fg .mr-fv{display:block;font:600 27px/1 ${FF};letter-spacing:-.045em;color:${INK};padding-bottom:.1em;white-space:nowrap}
+}
+/* the word over the numbers: "views" is said once, here, so the rows carry the figure alone (see ledgerSync) */
+@media (max-width:760px){
+  .wkg .mr .mr-view[data-view=index] .mr-sh{display:flex;justify-content:space-between;align-items:baseline}
+  .wkg .mr .mr-sh .wkg-vh{font:500 17px/1 ${FF};letter-spacing:-.01em;color:rgba(12,13,15,.76)}
+}
+/* ---------- phones: fewer capsules. Back and Projects are words, the live link is a hand-underlined line, the tools are a line
+   of words and the before and after tags are words under the picture. Contact keeps its drawn circle ---------- */
+.wkg-ul{display:none}
+@media ${PHQ}{
+  .wkg-bk{gap:12px}
+  .wkg-back,.wkg-allb{min-width:44px;min-height:44px}
+  .wkg-back .wkg-bm,.wkg-allb .wkg-bm{background:none;color:var(--bkc);height:46px;padding:0 6px 0 0;gap:8px}
+  .wkg-allb .wkg-bm{padding:0 6px}
+  .wkg-bt{font-size:18px;font-weight:600;letter-spacing:-.02em}
+  .wkg-page .wkg-go,.wkg-page .wkg-links a.wkg-go{color:${INK}!important}
+  .wkg-page.wkg-dark .wkg-go,.wkg-gd .wkg-go,.wkg-page.wkg-dark .wkg-links a.wkg-go{color:${PAPER}!important}
+  .wkg-go .wkg-gm{height:auto!important;min-height:44px;width:auto!important;padding:0 0 13px!important;background:none!important;border-radius:0;overflow:visible;gap:10px;justify-content:flex-start;align-items:center}
+  .wkg-go .wkg-gt{font-size:20px;letter-spacing:-.015em;font-weight:500}
+  .wkg-go .wkg-gt small{display:none}
+  .wkg-go .wkg-gm i{background:currentColor}
+  .wkg-go .wkg-gf,.wkg-go .wkg-gm svg:not(.wkg-ul){display:none}
+  .wkg-go .wkg-gm svg.wkg-ul{display:block;position:absolute;left:0;bottom:6px;width:100%;height:12px;margin:0;opacity:1;transform:none;overflow:visible;pointer-events:none}
+  .wkg-ul path{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+  .wkg-go:active .wkg-gm{transform:none;opacity:.7}
+  .wkg-go:focus-visible .wkg-gm{outline-offset:4px}
+  .wkg-chips{gap:0 20px}
+  .wkg-chip,.wkg-gd .wkg-chip{padding:3px 0;border-radius:0;background:none;box-shadow:none;font-size:19px;line-height:1.25;color:inherit;white-space:normal}
+  .wkg-chip i{display:none}
+  .wkg-ph .wkg-bav,.wkg-ph .wkg-bav.wkg-bfit{overflow:visible;margin-bottom:26px}
+  .wkg-ph .wkg-bav .wkg-bv1,.wkg-ph .wkg-bav img{border-radius:inherit}
+  .wkg-btag,.wkg-btr{top:calc(100% + 7px);bottom:auto;padding:0;border-radius:0;background:none;color:inherit;font:500 15px/1 ${FF};letter-spacing:-.005em}
+  .wkg-btl{left:0}.wkg-btr{right:0}
+  .wkg-ph .wkg-bav:not(.wkg-bfit) .wkg-btl{left:var(--gut)}.wkg-ph .wkg-bav:not(.wkg-bfit) .wkg-btr{right:var(--gut)}
+  /* a panel that is a little taller than a screen is set a size tighter (phSplit tries this before it cuts) */
+  .wkg-ph .wkg-tight .wkg-cols p{font-size:18px;line-height:1.32;margin-bottom:.6em}
+  .wkg-ph .wkg-tight .wkg-h2{margin-bottom:10px}
+  .wkg-ph .wkg-tight .wkg-info{gap:12px var(--cg);margin-top:16px}
+  .wkg-ph .wkg-tight .wkg-lede{font-size:clamp(24px,7vw,28px)}
+  .wkg-ph .wkg-tight .wkg-fact{padding-bottom:18px}
+  .wkg-ph .wkg-tight .wkg-fact.wkg-num b{font-size:clamp(54px,17vw,72px)}
+  .wkg-ph .wkg-tight .wkg-stat{padding-bottom:14px}
+  .wkg-ph .wkg-tight.wkg-intro .wkg-stat b{font-size:clamp(54px,17vw,72px)}
+  .wkg-ph .wkg-tight.wkg-bts .wkg-stat b{font-size:40px}
+  .wkg-ph .wkg-tight.wkg-bts>.wkg-pi{gap:18px}
+  .wkg-ph .wkg-tight .wkg-credits dd,.wkg-ph .wkg-tight.wkg-credits dd{font-size:clamp(22px,6.4vw,26px)}
+  .wkg-ph .wkg-tight .wkg-lesson{font-size:21px}
 }
 
 `;
@@ -1207,6 +1251,20 @@ addEventListener('scroll', ixKick, { passive: true });
 addEventListener('resize', () => { if (!ui.list) return; if (IX.on && isPhone() && document.documentElement.clientWidth === IX.vw && Math.abs(innerHeight - IX.vh) < 150) return; ixSync(); });   // the browser's bars sliding are not a new layout
 { const on = () => { if (ui.list) ixSync(); }; if (PHONEQ.addEventListener) PHONEQ.addEventListener('change', on); else if (PHONEQ.addListener) PHONEQ.addListener(on); }
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (IX.on) ixSync(); });
+/* phones, Media's Clients ledger: the figure alone on each row, the word "views" said once beside the heading. media-reels.js
+   writes "83.1M views" into every row, so the word is taken off the rows here (the card's own label still says it) */
+{ const LQ = matchMedia('(max-width:760px)'); let q = 0;
+  const ledger = () => {
+    q = 0; if (!LQ.matches) return;
+    const rows = document.querySelectorAll('.mr-view[data-view=index] .mr-fg .mr-fv'); let n = 0;
+    rows.forEach(fv => { const t = fv.firstChild; if (t && t.nodeType === 3 && /^\s*[\d.,]+\s?[KMB]?\s+views\s*$/i.test(t.data)) { t.data = t.data.replace(/\s+views\s*$/i, ''); n++; } else if (t && t.nodeType === 3 && !/views/i.test(t.data) && /^\s*[\d.,]+\s?[KMB]?\s*$/i.test(t.data)) n++; });
+    document.querySelectorAll('.mr-view[data-view=index] .mr-sh').forEach(sh => {
+      const h = sh.querySelector('h3'), has = sh.querySelector('.wkg-vh');
+      if (n && h && /^clients$/i.test(h.textContent) && !has) { const w = el('span', 'wkg-vh', 'views'); w.setAttribute('aria-hidden', 'true'); sh.appendChild(w); }
+    });
+  };
+  new MutationObserver(() => { if (!q) q = requestAnimationFrame(ledger); }).observe(document.body, { childList: true, subtree: true });
+}
 
 /* ---------- entrance: the heading rises out of its masks, cards reveal as they arrive ---------- */
 const REVEALED = new Set();                 // card ids already shown, so a filter or tab never replays them
@@ -1992,7 +2050,7 @@ function liveBtn(url, own) {
   const a = el('a', 'wkg-go'); a.href = url; a.target = '_blank'; a.rel = 'noopener';
   const label = own ? String(own).replace(/[<>&"]/g, '') : /instagram\.com/i.test(url) ? 'Open on Instagram' : 'Live project';
   a.setAttribute('aria-label', `${label}, ${HOVER.matches ? 'Click' : 'Tap'} to open: ${domain(url)}, opens in a new tab`);
-  a.innerHTML = `<span class="wkg-gm"><span class="wkg-gf"></span><i></i><span class="wkg-gt"><span>${label}</span></span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h11M9 3.5 13.5 8 9 12.5"/></svg></span>`;
+  a.innerHTML = `<span class="wkg-gm"><span class="wkg-gf"></span><i></i><span class="wkg-gt"><span>${label}</span></span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h11M9 3.5 13.5 8 9 12.5"/></svg><svg class="wkg-ul" viewBox="0 0 120 14" preserveAspectRatio="none" aria-hidden="true"><path d="M2 5.2C20 3.4 38 6.2 60 4.6S102 3.4 118 4.4"/><path d="M104 9.6C86 8.4 64 10.6 42 9.4"/></svg></span>`;
   const gm = a.firstChild, qx = gsap.quickTo(gm, 'x', { duration: 0.5, ease: 'power3.out' }), qy = gsap.quickTo(gm, 'y', { duration: 0.5, ease: 'power3.out' });
   a.addEventListener('pointermove', (e) => { if (!HOVER.matches || RM.matches) return; const r = a.getBoundingClientRect(); qx((e.clientX - r.left - r.width / 2) * 0.18); qy((e.clientY - r.top - r.height / 2) * 0.3); });
   a.addEventListener('pointerleave', () => { qx(0); qy(0); });
@@ -3030,7 +3088,7 @@ function phUnits(pn) {
   if (c.contains('wkg-factp')) return { u: q('.wkg-h2,.wkg-fact,.wkg-info,.wkg-pi>.wkg-go'), max: 3 };
   if (c.contains('wkg-credits')) return { u: q('.wkg-h2,dl>div,.wkg-pi>.wkg-go') };
   if (c.contains('wkg-bts')) return { u: q('.wkg-h2,.wkg-lesson,.wkg-stat,.wkg-fact,.wkg-bcs>.wkg-lab,.wkg-sg,.wkg-pi>.wkg-go') };
-  if (c.contains('wkg-railp')) return { u: q('.wkg-h2,.wkg-stop') };
+  if (c.contains('wkg-railp')) return null;   // the build timeline is one screen that scrolls inside itself (.wkg-sov), not nine swipes
   if (c.contains('wkg-cmp')) return { u: q('.wkg-cmph,.wkg-ba'), max: 1 };
   if (c.contains('wkg-bf')) return { u: q('.wkg-h2,.wkg-pi>small,.wkg-lede,.wkg-bfl>div') };
   if (c.contains('wkg-intro')) return { u: q('.wkg-lede,.wkg-info,.wkg-stat,.wkg-links:not(.wkg-s0)') };
@@ -3045,7 +3103,7 @@ function phUndo(page) {
   page._phm = null;
   if (!page._phd) return; page._phd = false;
   track.querySelectorAll(':scope>.wkg-sx').forEach(n => n.remove()); (page._phx || []).forEach(n => n.remove()); page._phx = null;
-  track.querySelectorAll('.wkg-s0,.wkg-sov').forEach(n => n.classList.remove('wkg-s0', 'wkg-sov'));
+  track.querySelectorAll('.wkg-s0,.wkg-sov,.wkg-tight').forEach(n => n.classList.remove('wkg-s0', 'wkg-sov', 'wkg-tight'));
   for (const n of track.children) { n.style.removeProperty('--d'); n._d = null; }
   page._hx.phs = null;
   if (!wantH(page._p)) { page._progW.querySelectorAll('.wkg-pt').forEach(t => t.remove()); page._progW._n = 0; const h = page._hero; if (h && h._title) h._title.style.fontSize = ''; }
@@ -3060,9 +3118,16 @@ function phAnchor(page) {
 function phSplit(page, pn, H) {
   const spec = phUnits(pn); if (!spec || spec.u.length < 2) return;
   const pi = pn.querySelector(':scope>.wkg-pi') || pn;
-  const us = spec.u.filter(n => n.offsetWidth > 0 || n.offsetHeight > 0).map(n => { const r = n.getBoundingClientRect(); return { n, t: r.top, b: r.bottom, head: n.matches(PH_HEAD) }; });
+  const meas = () => spec.u.filter(n => n.offsetWidth > 0 || n.offsetHeight > 0).map(n => { const r = n.getBoundingClientRect(); return { n, t: r.top, b: r.bottom, head: n.matches(PH_HEAD) }; });
+  let us = meas();
   if (us.length < 2) return;
-  const total = us[us.length - 1].b - us[0].t, body = us.filter(u => !u.head).length;
+  let total = us[us.length - 1].b - us[0].t;
+  const body = us.filter(u => !u.head).length;
+  // a panel a little over the screen is set a size tighter (.wkg-tight) before it is cut: one full screen beats two half empty ones
+  if (total > H && !(spec.max && body > spec.max)) {
+    pn.classList.add('wkg-tight'); const u2 = meas(), t2 = u2.length > 1 ? u2[u2.length - 1].b - u2[0].t : total;
+    if (Math.ceil(t2 / H) < Math.ceil(total / H)) { us = u2; total = t2; } else { pn.classList.remove('wkg-tight'); us = meas(); }
+  }
   if (total <= H && !(spec.max && body > spec.max)) return;
   // an even fill: three screens of text carry a third each, not two full ones and a last line on its own
   const n = Math.max(1, Math.ceil(total / H)), cap = n > 1 ? Math.min(H, total / n + H * 0.16) : H;
@@ -3129,24 +3194,43 @@ function phBuild(page, anchor) {
     const room = Math.max(120, H - used), want = fr.reduce((a, f) => a + cw / f._ar, 0);
     if (want > room) fr.forEach(f => { const h = (cw / f._ar) * room / want; f.style.height = Math.floor(h) + 'px'; f.style.width = Math.floor(Math.min(cw, h * f._ar)) + 'px'; });
   }
-  for (const s of track.querySelectorAll(':scope>.wkg-ch')) s.querySelectorAll(':scope>.wkg-fr').forEach(f => { const h = Math.min(cw / f._ar, H * 0.56); f.style.height = Math.floor(h) + 'px'; f.style.width = Math.floor(Math.min(cw, h * f._ar)) + 'px'; });
+  for (const s of track.querySelectorAll(':scope>.wkg-ch')) s.querySelectorAll(':scope>.wkg-fr').forEach(f => { const h = Math.min(cw / f._ar, H * (s.querySelector(':scope>.wkg-chl,:scope>.wkg-chq') ? 0.56 : 0.78)); f.style.height = Math.floor(h) + 'px'; f.style.width = Math.floor(Math.min(cw, h * f._ar)) + 'px'; });
   // the rail's pictures: the full measure, up to half the height, so a picture with its date and line makes a screen
   for (const f of track.querySelectorAll('.wkg-sup>.wkg-fr')) { const h = Math.min((cw - 30) / f._ar, H * 0.5); f.style.setProperty('--rh', Math.floor(h) + 'px'); f.style.setProperty('--rw', Math.floor(Math.min(cw - 30, h * f._ar)) + 'px'); }
   // a wipe runs from glass to glass; a tall one (a phone's screen) takes the height that is left instead, so it is never cut
   for (const fig of track.querySelectorAll('.wkg-ba')) {
     const fr = fig._fr; if (!fr) continue;
     const hd = fig.parentNode.firstElementChild === fig ? fig.closest('.wkg-pi').querySelector('.wkg-cmph') : null, fc = fig.querySelector('figcaption');
-    const room = H - (hd ? hd.offsetHeight + 26 : 0) - (fc ? fc.offsetHeight + 14 : 0), ar = fig._ar || 1.6;
+    const room = H - (hd ? hd.offsetHeight + 26 : 0) - (fc ? fc.offsetHeight + 14 : 0) - 28, ar = fig._ar || 1.6;
     if (W / ar <= room) { fr.style.removeProperty('--bw'); fr.classList.remove('wkg-bfit'); } else { fr.style.setProperty('--bw', Math.floor(Math.max(120, room) * ar) + 'px'); fr.classList.add('wkg-bfit'); }
   }
   phHero(page);
   for (const pn of [...track.children]) if (!pn.classList.contains('wkg-s0') && !pn.matches('.wkg-hero,.wkg-next,.wkg-media')) phSplit(page, pn, H);
   // short credits close the screen before them when it has the room, instead of sitting alone on one
   { const cr = track.querySelector(':scope>.wkg-credits:not(.wkg-sx)'), kids = cr && cr._in ? [...cr._in.children] : [];
-    let pv = cr && cr.previousElementSibling; while (pv && pv.classList.contains('wkg-s0')) pv = pv.previousElementSibling;
+    let pv = cr && cr.previousElementSibling; while (pv && (pv.classList.contains('wkg-s0') || pv.classList.contains('wkg-railp'))) pv = pv.previousElementSibling;   // the timeline is a screen of its own: the credits go in front of it when they fit
     const pi = pv && !pv.matches('.wkg-hero,.wkg-media,.wkg-cmp,.wkg-ch') && pv.querySelector(':scope>.wkg-pi');
     if (pi && kids.length && !(cr.nextElementSibling && cr.nextElementSibling.classList.contains('wkg-credits')) && pi.scrollHeight + kids.reduce((a, k) => a + (k.matches('h2') ? 0 : k.offsetHeight + 22), 0) + 30 <= H) {
       const w = el('div', 'wkg-credits wkg-crt'); pi.appendChild(w); kids.forEach(k => phMove(page, k, w)); cr.classList.add('wkg-s0'); (page._phx || (page._phx = [])).push(w);
+    } }
+  // the pictures a client page's text left behind take the screen: a full measure (up to four fifths of the height), and two wide ones share one
+  { const lone = [...track.querySelectorAll(':scope>.wkg-ch.wkg-sx')].filter(n => !n.querySelector('.wkg-chl,.wkg-chq') && n.querySelectorAll(':scope>.wkg-fr').length === 1);
+    const fit = (f, hh) => { const h = Math.min(cw / f._ar, hh); f.style.height = Math.floor(h) + 'px'; f.style.width = Math.floor(Math.min(cw, h * f._ar)) + 'px'; };
+    lone.forEach(n => fit(n.querySelector(':scope>.wkg-fr'), H * 0.8));
+    for (let i = 0; i + 1 < lone.length; i++) {
+      const a = lone[i], b = lone[i + 1], fa = a.querySelector(':scope>.wkg-fr'), fb = b.querySelector(':scope>.wkg-fr');
+      if (a.nextElementSibling !== b || fa._ar < 1.15 || fb._ar < 1.15 || cw / fa._ar + cw / fb._ar + 18 > H) continue;
+      fit(fa, H); fit(fb, H); phMove(page, fb, a); b.classList.add('wkg-s0'); i++;
+    } }
+  // a screen left with only its closing rows (kind, status, a link) and no heading joins the screen before it, or the one after, when there is room
+  { const okT = (n) => n && n._in && !n.classList.contains('wkg-s0') && !n.matches('.wkg-hero,.wkg-media,.wkg-cmp,.wkg-ch,.wkg-next,.wkg-railp,.wkg-credits');
+    for (const s of [...track.children]) {
+      if (!okT(s) || s.querySelector('h2')) continue;
+      const own = s._in, kids = [...own.children], phm = page._phm || [];
+      if (!kids.length || !kids.every(k => k.matches('.wkg-info,.wkg-go') && (!s.classList.contains('wkg-sx') || phm.some(r => r.n === k)))) continue;
+      const live = (d) => { let t = d < 0 ? s.previousElementSibling : s.nextElementSibling; while (t && t.classList.contains('wkg-s0')) t = d < 0 ? t.previousElementSibling : t.nextElementSibling; return t; };
+      const tail = own.scrollHeight, t = [live(-1), live(1)].find(t => okT(t) && t._in.scrollHeight + tail + 22 <= H);
+      if (t) { kids.forEach(k => phMove(page, k, t._in)); s.classList.add('wkg-s0'); }
     } }
   const ss = [...track.children].filter(n => !n.classList.contains('wkg-s0'));
   // the last resort: a single block taller than the screen scrolls inside its own screen, never cut
