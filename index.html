@@ -158,6 +158,22 @@ body.kp-in.kp-going #skipcue{opacity:0;transition-duration:.24s;transition-timin
 @media (max-width:700px){#kpskip{box-shadow:inset 0 0 0 2px var(--ink)}}
 @media (max-width:520px){#skipcue{right:auto;left:50%;transform:translate(-50%,12px);bottom:calc(88px + env(safe-area-inset-bottom));bottom:calc(88px + env(safe-area-inset-bottom) + 100lvh - 100dvh)}body.kp-in #skipcue{transform:translate(-50%,0)}}
 @media (prefers-reduced-motion: reduce){#skipcue,#kpskip svg{transition:none}}
+/* phone: no Scroll pill (a wheel icon means nothing under a thumb) and no second pill. One plain line, underlined by hand the way
+   Contact is circled; the underline is drawn once as it arrives and then stays. 44px tall to tap, clear of the home bar */
+#kpskip .ul{display:none}
+@media (max-width:700px){
+  #scrollcue{display:none}
+  #skipcue{right:auto;left:50%;transform:translate(-50%,12px);bottom:calc(30px + env(safe-area-inset-bottom));bottom:calc(30px + env(safe-area-inset-bottom) + 100lvh - 100dvh)}
+  body.kp-in #skipcue{transform:translate(-50%,0)}
+  #kpskip{position:relative;min-width:44px;min-height:50px;padding:0 6px 13px;background:none;box-shadow:none;border-radius:0;font-size:20px;letter-spacing:-.01em}
+  #kpskip .ar{display:none}
+  #kpskip .ul{display:block;position:absolute;left:0;right:0;bottom:7px;width:100%;height:12px;overflow:visible;pointer-events:none}
+  #kpskip .ul path{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;
+    stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .5s var(--arrive) .5s}
+  #kpskip .ul path+path{transition-delay:.85s;transition-duration:.3s}
+  body.kp-in #kpskip .ul path{stroke-dashoffset:0}
+}
+@media (max-width:700px) and (prefers-reduced-motion: reduce){#kpskip .ul path{transition:none;stroke-dashoffset:0}}
 @keyframes kp-roll{0%{transform:translateY(0);opacity:0}15%{opacity:1}60%{transform:translateY(9px);opacity:1}80%,100%{transform:translateY(9px);opacity:0}}
 
 #after{position:relative;z-index:1}
@@ -606,7 +622,7 @@ html.has-cursor :is(input,textarea,select,[contenteditable="true"]){cursor:text!
     <canvas id="wall" aria-hidden="true"></canvas>
     <p id="kpline">Films and software, <span>made in Ahmedabad.</span></p>
     <div id="scrollcue"><button id="kpcue" type="button" aria-label="Scroll down"><span class="w" aria-hidden="true"></span>Scroll</button></div>
-    <div id="skipcue"><button id="kpskip" type="button">Skip to work<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1v9M2 6.5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+    <div id="skipcue"><button id="kpskip" type="button">Skip to work<svg class="ar" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1v9M2 6.5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="ul" viewBox="0 0 120 14" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M2 5.2C20 3.4 38 6.2 60 4.6S102 3.4 118 4.4"/><path pathLength="1" d="M104 9.6C86 8.4 64 10.6 42 9.4"/></svg></button></div>
   </div>
 </section>
 <div id="contact"></div>

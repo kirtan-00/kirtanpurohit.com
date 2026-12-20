@@ -66,12 +66,16 @@ labs[0].textContent = NUMBERS[0].label; labs[2].textContent = NUMBERS[2].label;
 SEC.querySelector('.nm-sr').innerHTML = NUMBERS.map(n => `<li>${n.value} ${n.label}</li>`).join('');
 
 let W = 1, H = 1, ASP = 1;
+const PHONE_TUCK = 0.15;
 /* the stage is 100lvh (svh left a band under it on iOS once the toolbar hid). While the toolbar shows, the stage's bottom
    strip sits under it, so labels near the bottom keep clear of that strip. 0 on desktop. */
 const botInset = () => Math.max(0, Math.min(160, H - (innerHeight || H)));
 function sizeSection() {
   W = stage.clientWidth || innerWidth; H = stage.clientHeight || innerHeight; ASP = W / H;
   SEC.style.height = Math.round((TL.pin + 1) * H) + 'px';
+  // portrait phone: the hero's last stretch is only the plain blue ground, so the section tucks up under it and the drum is
+  // already rising as the strips finish, instead of the screen resting empty between the two
+  SEC.style.marginTop = ASP < 1 ? -Math.round(PHONE_TUCK * H) + 'px' : '';
 }
 sizeSection();
 
