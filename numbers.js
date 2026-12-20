@@ -73,9 +73,9 @@ const botInset = () => Math.max(0, Math.min(160, H - (innerHeight || H)));
 function sizeSection() {
   W = stage.clientWidth || innerWidth; H = stage.clientHeight || innerHeight; ASP = W / H;
   SEC.style.height = Math.round((TL.pin + 1) * H) + 'px';
-  // portrait phone: the hero's last stretch is only the plain blue ground, so the section tucks up under it and the drum is
+  // portrait phone (not a tablet: width at most 700px, as index.html's phone breakpoint): the hero's last stretch is only the plain blue ground, so the section tucks up under it and the drum is
   // already rising as the strips finish, instead of the screen resting empty between the two
-  SEC.style.marginTop = ASP < 1 ? -Math.round(PHONE_TUCK * H) + 'px' : '';
+  SEC.style.marginTop = ASP < 1 && matchMedia('(max-width: 700px)').matches ? -Math.round(PHONE_TUCK * H) + 'px' : '';
 }
 sizeSection();
 

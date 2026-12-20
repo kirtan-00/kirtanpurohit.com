@@ -632,11 +632,16 @@ html.lenis.lenis-smooth .mr-pl iframe,.mr-pl iframe{pointer-events:auto}
   .mr-info h2{grid-area:n;font-size:22px;line-height:1.1;letter-spacing:-.03em}
   .mr-pn{grid-area:v;font-size:15px;line-height:1.2}
   .mr-pn b{font:600 19px/1.2 ${FF};letter-spacing:-.025em}
-  .mr-info .mr-ig:not([hidden]){grid-area:g;display:inline-flex;padding:0 16px;font-size:16px}
+  .mr-info .mr-ig:not([hidden]){grid-area:g;display:inline-flex;padding:0;font-size:17px}
   .mr-fr,.mr-fr.mr-yt{grid-area:2/1/3/3;order:0;width:100%;max-width:560px;height:auto;min-height:0;border-radius:0;justify-self:center;align-self:stretch}
   .mr-fr.mr-yt{align-self:center}
-  .mr-pl .mr-close{grid-area:3/1/4/2;position:static;align-self:auto;margin-left:max(16px,env(safe-area-inset-left));background:${PAPER}!important;color:${INK}!important}
-  .mr-nav{grid-area:3/2/4/3;order:0;padding-right:max(16px,env(safe-area-inset-right))}
+  .mr-pl .mr-close{grid-area:3/1/4/2;position:static;align-self:auto;margin-left:max(16px,env(safe-area-inset-left));background:none!important;color:${PAPER}!important}
+  .mr-nav{grid-area:3/2/4/3;order:0;justify-content:flex-end;gap:6px;padding-right:max(16px,env(safe-area-inset-right))}
+  /* plain words in the site's face, not pills: Close, Previous, Next in paper, Open on Instagram in pink and underlined. Each keeps a 44px target */
+  .mr-pl .mr-btn{min-height:44px;min-width:44px;padding:0 8px;border-radius:0;background:none!important;color:${PAPER}!important;font:500 21px/1 ${FF};letter-spacing:-.025em}
+  .mr-pl .mr-close{padding-left:0;min-width:0}
+  .mr-nav .mr-btn{flex:0 0 auto}
+  .mr-pl .mr-ig{color:${PINK}!important;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:5px;font-size:17px;padding-right:0}
   .mr-nav .mr-ig2{display:none}
 }
 `;
