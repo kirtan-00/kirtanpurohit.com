@@ -4,20 +4,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <script>
-/* A deep link (#work/<id>, #media, #media/<x>) opened cold: the landing stays hidden until the route lands, so the hero never
+/* A deep link (#work, #work/<id>, #media, #media/<x>) opened cold: the landing stays hidden until the route lands, so the hero never
    flashes first and the page never seems to jump to the wrong place. On #media the reels data starts loading now. Released
    when a page is open or #work is on screen, on any hash change, or after 8 s whatever happens. */
 (function () {
   var h = location.hash, d = document.documentElement;
-  if (!/^#(work\/|media(\/|$))/.test(h)) return;
+  if (!/^#(work(\/|$)|media(\/|$))/.test(h)) return;
   d.classList.add('kp-deep');
   if (/^#media/.test(h)) { var l = document.createElement('link'); l.rel = 'preload'; l.as = 'fetch'; l.href = 'content/media/reels.json'; l.crossOrigin = 'anonymous'; document.head.appendChild(l); }
-  var t0 = Date.now(), off = function () { d.classList.remove('kp-deep'); removeEventListener('hashchange', off); };
+  var plainLink = /^#(work|media)$/.test(h); if (plainLink) d.classList.add('kp-deep-list');
+  var t0 = Date.now(), off = function () { d.classList.remove('kp-deep', 'kp-deep-list'); removeEventListener('hashchange', off); };
   addEventListener('hashchange', off);
+  var still = 0;
   (function check() {
     if (!d.classList.contains('kp-deep')) return;
     var w = window.__wkg, work = document.getElementById('work');
-    if ((w && w.openId) || (work && work.getBoundingClientRect().top < innerHeight * 0.5) || Date.now() - t0 > 8000) { off(); return; }
+    /* a link to the listing itself (#work, #media) waits until the page has been put on the section's top (work-g.js does it once the
+       chapters above have their height), so the browser's first jump, which can stop short or go past, is never seen */
+    var top = work && work.getBoundingClientRect().top, plain = plainLink;
+    if ((w && w.openId) || (plain ? (w && (still = Math.abs(top) < 3 ? still + 1 : 0) >= 5) : (work && top < innerHeight * 0.5)) || Date.now() - t0 > 8000) { off(); return; }
     setTimeout(check, 50);
   })();
 })();
@@ -111,7 +116,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    (100lvh - 100dvh), so it rides just above the toolbar while it shows and drops back when it hides. */
 #stage{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;overflow:hidden;z-index:0;background:var(--blue)}
 #stage.kp-gone{visibility:hidden}
-html.kp-deep #stage{visibility:hidden}   /* a deep link: see the script at the top of <head> */
+html.kp-deep #stage{visibility:hidden}
+html.kp-deep-list #work{visibility:hidden}   /* #work and #media themselves: the page is put on the listing's top before it shows (see the script in <head>) */   /* a deep link: see the script at the top of <head> */
 #wall{position:absolute;left:0;top:0;width:100%;height:100%;display:block;touch-action:pan-y}
 .rm-face{position:absolute;left:0;top:0;width:100%;height:100%;display:block;pointer-events:none}
 .kp-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}

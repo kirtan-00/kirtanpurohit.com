@@ -510,7 +510,10 @@ html.wkg-lock,html.wkg-lock body{overflow:hidden!important}
      (the sliding bar reads each chip's own offsets, so it follows). Nothing scrolls sideways and nothing is faded */
   .wkg-filt{flex-wrap:wrap;overflow:visible;margin:0 0 22px;padding:0 var(--gut);column-gap:clamp(8px,2.5vw,18px);row-gap:0}
   .wkg-fb{font-size:15px!important;letter-spacing:-.02em!important}
-  .wkg-fb::after{content:"";position:absolute;top:0;bottom:0;left:min(0px,calc((100% - 46px) / 2));right:min(0px,calc((100% - 46px) / 2))}   /* a hit area at least 44px wide, the look unchanged */
+  /* a hit area at least 44px wide, the look unchanged: each chip takes the gap either side up to the middle of it, so neighbours never
+     overlap; fitHits (below) gives a chip narrower than 44px (All) what it lacks, from the free side first, and sets --hl and --hr */
+  .wkg-fb::before{display:none}
+  .wkg-fb::after{content:"";position:absolute;top:0;bottom:0;left:calc(0px - var(--hl,6px));right:calc(0px - var(--hr,6px))}
   .wkg-list{grid-template-columns:minmax(0,1fr);row-gap:52px}
   .wkg-cap h3{font-size:30px}
   .wkg-page{--top:76px;--bot:calc(64px + env(safe-area-inset-bottom,0px));--pgap:max(18px,env(safe-area-inset-left))}   /* a landscape notch takes its inset (PHONE-AUDIT #17b) */
@@ -879,7 +882,7 @@ html.wkg-lock,html.wkg-lock body{overflow:hidden!important}
   .wkg-ph .wkg-bav:not(.wkg-bfit) .wkg-btl{left:var(--gut)}.wkg-ph .wkg-bav:not(.wkg-bfit) .wkg-btr{right:var(--gut)}
   /* the wipes of a project on one screen: their names are the way between them */
   .wkg-ph .wkg-bst{display:flex;flex-wrap:wrap;gap:0 20px;margin-top:6px}
-  .wkg-ph .wkg-bsb{appearance:none;background:none;border:0;border-radius:0;padding:10px 0;min-height:44px;font:500 22px/1.1 ${FF};letter-spacing:-.03em;color:inherit;opacity:.45;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .25s}
+  .wkg-ph .wkg-bsb{appearance:none;background:none;border:0;border-radius:0;padding:10px 0;min-height:44px;font:500 22px/1.1 ${FF};letter-spacing:-.03em;color:inherit;opacity:.62;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .25s}
   .wkg-ph .wkg-bsb[aria-pressed=true]{opacity:1}
   .wkg-ph .wkg-bstp .wkg-bs{display:none}
   .wkg-ph .wkg-bstp .wkg-ba figcaption{margin:0 0 10px}
@@ -1226,11 +1229,13 @@ function ixPick() {
   return a;
 }
 /* the picture of the row that is open, and of the rows either side, is fetched now: a closed row has no box to be near the screen with */
+function ixNear() { const r = ui.list.getBoundingClientRect(); return r.top < innerHeight * 2 && r.bottom > -innerHeight; }   // within about a screen of the screen
 function ixWarm(a) {
+  IX.cold = !ixNear(); if (IX.cold) return;   // far up the page nothing is fetched yet: the next scroll that brings the list near warms them (ixAim)
   for (let i = Math.max(0, a - 2); i <= Math.min(IX.cards.length - 1, a + 3); i++) { const im = IX.cards[i]._ix.im; if (im && im.loading !== 'eager') im.loading = 'eager'; }
 }
 function ixAim(now) {
-  const a = ixPick(); if (a === IX.act) return;
+  const a = ixPick(); if (a === IX.act) { if (IX.cold && ixNear()) ixWarm(a); return; }
   const was = IX.act; IX.act = a;
   // the two that trade places: the upper keeps its head still, the lower its foot
   IX.cards.forEach((c, i) => { const ab = i === a ? was >= 0 && was < a : i > a; if (c._ix.ab !== ab) { c._ix.ab = ab; c.classList.toggle('wkg-ab', ab); } });
@@ -1496,7 +1501,24 @@ function writeCat() {
   const qs = q.toString();
   history.replaceState(history.state, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
 }
+/* the hit area of each chip: from the middle of the gap before it to the middle of the gap after it, widened to 44px where the chip is
+   narrower (the edge of the page is the end of the first and last chip of a row); never overlapping the next chip's */
+function fitHits() {
+  if (!ui.fbtn || ui.filt.hidden || !isPhone()) return;
+  const bs = ui.fbtn, rows = new Map(); bs.forEach(b => { const k = b.offsetTop; (rows.get(k) || rows.set(k, []).get(k)).push(b); });
+  const W = ui.filt.clientWidth;
+  rows.forEach(r => {
+    const n = r.length, hg = n > 1 ? Math.max(0, (r[1].offsetLeft - r[0].offsetLeft - r[0].offsetWidth) / 2) : 6, e = [Math.max(0, r[0].offsetLeft - hg)];
+    for (let i = 0; i + 1 < n; i++) e.push((r[i].offsetLeft + r[i].offsetWidth + r[i + 1].offsetLeft) / 2);
+    e.push(Math.min(W, r[n - 1].offsetLeft + r[n - 1].offsetWidth + hg));
+    if (e[1] - e[0] < 44) { e[0] = Math.max(0, e[1] - 44); if (e[1] - e[0] < 44) e[1] = e[0] + 44; }
+    for (let i = 1; i < n; i++) if (e[i + 1] - e[i] < 44) e[i + 1] = e[i] + 44;
+    if (n > 1 && e[n] - e[n - 1] < 44) { e[n] = Math.min(W, e[n - 1] + 44); if (e[n] - e[n - 1] < 44) e[n - 1] = e[n] - 44; }
+    r.forEach((b, i) => { b.style.setProperty('--hl', Math.max(0, b.offsetLeft - e[i]).toFixed(1) + 'px'); b.style.setProperty('--hr', Math.max(0, e[i + 1] - b.offsetLeft - b.offsetWidth).toFixed(1) + 'px'); });
+  });
+}
 function placeBar(move) {
+  fitHits();
   const b = ui.fbtn && ui.fbtn.find(x => x.dataset.cat === cat); if (!b || ui.filt.hidden) return;
   ui.fbar.classList.toggle('wkg-mv', !!move && !RM.matches);
   const padB = (parseFloat(getComputedStyle(b).paddingBottom) || 6) - 6;   // the taller touch chips keep the line under the word
@@ -2743,7 +2765,7 @@ function layoutPage(page) {
   // the page follows the screen it is on: a phone gets the vertical page, a desktop the sideways run (a window resized across the line, a phone turned)
   const wv = wantV(page._p), ph = !wv && wantH(page._p);
   watchAnchor(page);
-  const anchor = takeAnchor(page);   // the reader's place (a content node), kept through this layout in whichever mode results
+  const anchor = takeAnchor(page, ph);   // the reader's place (a content node), kept through this layout in whichever mode results
   phUndo(page);
   if (wv !== !!page._v) { page._v = wv; page.classList.toggle('wkg-vm', wv); track.style.transform = ''; sc.scrollTop = 0; sc.scrollLeft = 0; hx.x = hx.t = 0; hx.s = -1; hx.heroEnd = false; }
   if (ph !== !!page._ph) { page._ph = ph; page.classList.toggle('wkg-ph', ph); sc.scrollTop = 0; sc.scrollLeft = 0; hx.x = hx.t = 0; hx.s = -1; }
@@ -3134,9 +3156,9 @@ function rawAnchor(page) {
 }
 /* the browser has already reflowed the page when a resize event arrives, so a place read then is read in the new geometry:
    the place is kept as the reader scrolls (one read a frame), and used when the width has changed since */
-function takeAnchor(page) {
+function takeAnchor(page, ph) {
   const sv = page._anc;
-  if (sv && sv.m === !!page._ph && sv.w !== innerWidth && sv.a && sv.a.n.isConnected) return sv.a;
+  if (sv && sv.m === !!page._ph && (sv.w !== innerWidth || (ph != null && !!ph !== !!page._ph)) && sv.a && sv.a.n.isConnected) return sv.a;   // a changed width, or a changed mode (sideways to vertical and back): the browser has already reflowed
   return rawAnchor(page);
 }
 function watchAnchor(page) {
@@ -3148,6 +3170,8 @@ function putAnchor(page, a) {
   const track = page._track, sc = page._sc; let t = a.n; while (t && t.parentNode !== track) t = t.parentNode; if (!t) return;
   if (page._ph) {
     const ss = page._hx.phs || [], W = sc.clientWidth || innerWidth;
+    // the opener's rows (kind, status) moved into the About (or the Facts) after it; every other folded panel went into the screen before it
+    if (t.classList.contains('wkg-intro') && t.classList.contains('wkg-s0')) { let h = track.querySelector('.wkg-info-i'); while (h && h.parentNode !== track) h = h.parentNode; if (!h) h = track.querySelector(':scope>.wkg-about,:scope>.wkg-factp'); if (h) t = h; }
     let s = t; while (s && s.classList.contains('wkg-s0')) s = s.previousElementSibling;
     if (!s) s = t; let k = ss.indexOf(s); if (k < 0) k = 0;
     sc.scrollLeft = k * W; phSet(page, sc.scrollLeft, W);
@@ -3212,13 +3236,43 @@ function phSplit(page, pn, H, pad) {
     pn.classList.add('wkg-tight'); const u2 = meas(), t2 = u2.length > 1 ? u2[u2.length - 1].b - u2[0].t : total;
     if (Math.ceil(t2 / H) < Math.ceil(total / H)) { us = u2; total = t2; } else { pn.classList.remove('wkg-tight'); us = meas(); }
   }
-  if (total <= H && !(spec.max && body > spec.max)) return;
-  // an even fill: three screens of text carry a third each, not two full ones and a last line on its own
+  // the Facts that follow an About (one or two figures) are folded into the last screen of the About by phPack: fh is what they ask for
   const nx = pn.nextElementSibling, foldF = pn.classList.contains('wkg-about') && nx && nx.classList.contains('wkg-factp') && nx.querySelectorAll('.wkg-fact').length <= 2;
-  const n = Math.max(1, Math.ceil(total / H)), cap = n > 1 && !foldF ? Math.min(H, total / n + H * 0.16) : H;
+  let fh = 0;
+  if (foldF) {
+    const fp = nx.querySelector(':scope>.wkg-pi') || nx, fk = [...fp.children].filter(c => c.offsetHeight > 0);
+    if (fk.length) fh = 22 + Math.max(...fk.map(c => c.getBoundingClientRect().bottom)) - Math.min(...fk.map(c => c.getBoundingClientRect().top));
+  }
+  if (fh && total + fh > H && total <= H && !pn.classList.contains('wkg-tight')) {   // does it all fit one screen set a size tighter? then phPack does that
+    pn.classList.add('wkg-tight'); const u2 = meas(), t2 = u2.length > 1 ? u2[u2.length - 1].b - u2[0].t : total; pn.classList.remove('wkg-tight'); us = meas();
+    if (t2 + fh <= H) return;
+  }
+  if (total + fh <= H && !(spec.max && body > spec.max)) return;
+  // an even fill: three screens of text carry a third each, not two full ones and a last line on its own.
+  // The Facts count as a last block that is never cut off alone, so the last screen carries the last paragraph(s), the kind and
+  // status rows and the Facts together (ls: where that screen starts)
+  let ls = us.length;
+  if (fh) {
+    const vb = us[us.length - 1].b + fh;
+    let j = us.length; while (j > 1 && vb - us[j - 1].t <= H) j--;
+    while (j > 1 && us[j - 1].head) j--;
+    while (j > 1 && us[j].t - us[j - 1].t < 2) j--;
+    if (j > 0 && j < us.length) {
+      ls = j;
+      // two screens in all: the cut that leaves them most alike, not the fullest last one
+      if (us[ls - 1].b - us[0].t <= H) {
+        let best = Math.abs((us[ls - 1].b - us[0].t) - (vb - us[ls].t));
+        for (let k = ls + 1; k < us.length; k++) {
+          if (us[k - 1].head || us[k].t - us[k - 1].t < 2 || us[k - 1].b - us[0].t > H || vb - us[k].t > H) continue;
+          const d = Math.abs((us[k - 1].b - us[0].t) - (vb - us[k].t)); if (d < best) { best = d; ls = k; }
+        }
+      }
+    }
+  }
+  const pre = ls < us.length ? us[ls - 1].b - us[0].t : total, n = Math.max(1, Math.ceil(pre / H)), cap = n > 1 ? Math.min(H, pre / n + H * 0.16) : H;
   const max = spec.max ? Math.ceil(body / Math.ceil(body / spec.max)) : 0;   // four are two and two, never three and one
   const cuts = []; let s = 0, i = 0, cnt = 0;
-  while (i < us.length) {
+  while (i < ls) {
     const u = us[i];
     if (i > s && (u.b - us[s].t > cap || (max && !u.head && cnt >= max))) {
       let j = i; while (j > s && us[j - 1].head) j--;                 // a heading goes with what it heads
@@ -3227,6 +3281,7 @@ function phSplit(page, pn, H, pad) {
     }
     if (!u.head) cnt++; i++;
   }
+  if (ls < us.length && ls > s && !us.slice(s, ls).every(x => x.head)) cuts.push(ls);
   if (!cuts.length) return;
   const chain = (x) => { const c = []; for (let a = x.parentNode; a && a !== pi; a = a.parentNode) c.unshift(a); return c; };
   const chains = us.map(u => chain(u.n));
@@ -3283,6 +3338,12 @@ function phGrid(page, H, cw) {
     }
   }
 }
+/* the last screen of a cut About, cut to carry the Facts (one or two figures) that follow it: neither folds back into another screen */
+function phCarriesF(n) {
+  if (!n.matches('.wkg-about.wkg-sx')) return false;
+  let t = n.nextElementSibling; while (t && t.classList.contains('wkg-s0')) t = t.nextElementSibling;
+  return !!t && t.matches('.wkg-factp') && t.querySelectorAll('.wkg-fact').length <= 2;
+}
 function phPack(page, H, cw) {
   const track = page._track, own = (n) => n.querySelector(':scope>.wkg-pi') || n;
   const skip = (n) => n.matches('.wkg-hero,.wkg-next,.wkg-railp,.wkg-cmp') || n.classList.contains('wkg-sov');
@@ -3292,13 +3353,16 @@ function phPack(page, H, cw) {
     const m = page._phm || (page._phm = []), mark = m.length;
     const saved = [...ca.querySelectorAll('.wkg-fr'), ...cb.querySelectorAll('.wkg-fr')].map(f => [f, f.style.width, f.style.height]);
     kids.forEach((k, i) => { if (i === 0) k.classList.add('wkg-pk'); phMove(page, k, ca); });
-    let h = ext(ca);
+    let h = ext(ca), tt = false;
+    // a short Facts block (one or two figures) or the Credits closes the screen before it, set a size tighter when it needs to
+    if (h > H + 1 && (b.matches('.wkg-credits') || (b.matches('.wkg-factp') && b.querySelectorAll('.wkg-fact').length <= 2)) && !a.classList.contains('wkg-tight')) { a.classList.add('wkg-tight'); tt = true; h = ext(ca); }
     if (h > H + 1) {   // pictures give a little: never below three quarters of their size
       const fr = [...ca.querySelectorAll(':scope>.wkg-fr')], fh = fr.reduce((x, f) => x + f.offsetHeight, 0);
       if (fr.length && fh > 0) { const k = (H - (h - fh)) / fh; if (k >= 0.75 && k < 1) { fr.forEach(f => { const w = f.offsetWidth, hh = f.offsetHeight; f.style.width = Math.floor(w * k) + 'px'; f.style.height = Math.floor(hh * k) + 'px'; }); h = ext(ca); } }
     }
     if (h <= H + 1) { b.classList.add('wkg-s0'); return true; }
     while (m.length > mark) { const r = m.pop(); r.p.insertBefore(r.n, r.x && r.x.parentNode === r.p ? r.x : null); }
+    if (tt) a.classList.remove('wkg-tight');
     kids.forEach(k => k.classList.remove('wkg-pk')); saved.forEach(([f, w, hh]) => { f.style.width = w; f.style.height = hh; });
     return false;
   };
@@ -3306,7 +3370,9 @@ function phPack(page, H, cw) {
   let cur = null;
   for (const n of live()) {
     if (skip(n)) { cur = null; continue; }
-    if (cur && merge(cur, n)) continue;
+    // the last screen of a cut About was cut to carry the Facts that follow it (phSplit): it does not fold back into the screen before
+    const lf = phCarriesF(n);
+    if (cur && !lf && merge(cur, n)) continue;
     cur = n;
   }
 }
@@ -3374,8 +3440,16 @@ function phBuild(page) {
   { const cr = track.querySelector(':scope>.wkg-credits:not(.wkg-sx)'), kids = cr && cr._in ? [...cr._in.children] : [];
     let pv = cr && cr.previousElementSibling; while (pv && (pv.classList.contains('wkg-s0') || pv.classList.contains('wkg-railp'))) pv = pv.previousElementSibling;   // the timeline is a screen of its own: the credits go in front of it when they fit
     const pi = pv && !pv.matches('.wkg-hero,.wkg-media,.wkg-cmp,.wkg-ch') && pv.querySelector(':scope>.wkg-pi');
-    if (pi && kids.length && !(cr.nextElementSibling && cr.nextElementSibling.classList.contains('wkg-credits')) && pi.scrollHeight + kids.reduce((a, k) => a + (k.matches('h2') ? 0 : k.offsetHeight + 22), 0) + 30 <= H) {
-      const w = el('div', 'wkg-credits wkg-crt'); pi.appendChild(w); kids.forEach(k => phMove(page, k, w)); cr.classList.add('wkg-s0'); (page._phx || (page._phx = [])).push(w);
+    if (pi && kids.length && !(cr.nextElementSibling && cr.nextElementSibling.classList.contains('wkg-credits'))) {
+      const fits = pi.scrollHeight + kids.reduce((a, k) => a + (k.matches('h2') ? 0 : k.offsetHeight + 22), 0) + 30 <= H;
+      const m = page._phm || (page._phm = []), mark = m.length, w = el('div', 'wkg-credits wkg-crt'), t0 = pv.classList.contains('wkg-tight');
+      // when it does not fit as it is, try the screen before set a size tighter; it is measured for real and put back if it still does not fit
+      if (!fits && !t0) pv.classList.add('wkg-tight');
+      if (fits || !t0) {
+        pi.appendChild(w); kids.forEach(k => phMove(page, k, w));
+        if (fits || pi.scrollHeight <= H + 1) { cr.classList.add('wkg-s0'); (page._phx || (page._phx = [])).push(w); }
+        else { while (m.length > mark) { const r = m.pop(); r.p.insertBefore(r.n, r.x && r.x.parentNode === r.p ? r.x : null); } w.remove(); pv.classList.remove('wkg-tight'); }
+      }
     } }
   // the pictures a client page's text left behind take the screen: a full measure (up to four fifths of the height), and two wide ones share one
   { const lone = [...track.querySelectorAll(':scope>.wkg-ch.wkg-sx')].filter(n => !n.querySelector('.wkg-chl,.wkg-chq') && n.querySelectorAll(':scope>.wkg-fr').length === 1);
@@ -3389,7 +3463,7 @@ function phBuild(page) {
   // a screen left with only its closing rows (kind, status, a link) and no heading joins the screen before it, or the one after, when there is room
   { const okT = (n) => n && n._in && !n.classList.contains('wkg-s0') && !n.matches('.wkg-hero,.wkg-media,.wkg-cmp,.wkg-ch,.wkg-next,.wkg-railp,.wkg-credits');
     for (const s of [...track.children]) {
-      if (!okT(s) || s.querySelector('h2')) continue;
+      if (!okT(s) || s.querySelector('h2') || phCarriesF(s)) continue;
       const own = s._in, kids = [...own.children], phm = page._phm || [];
       if (!kids.length || !kids.every(k => k.matches('.wkg-info,.wkg-go') && (!s.classList.contains('wkg-sx') || phm.some(r => r.n === k)))) continue;
       const live = (d) => { let t = d < 0 ? s.previousElementSibling : s.nextElementSibling; while (t && t.classList.contains('wkg-s0')) t = d < 0 ? t.previousElementSibling : t.nextElementSibling; return t; };
@@ -4185,16 +4259,20 @@ async function init() {
   if (window.ResizeObserver) { let lh = 0, t = 0; new ResizeObserver(() => { const h = document.documentElement.scrollHeight; if (Math.abs(h - lh) > 2) { lh = h; clearTimeout(t); t = setTimeout(() => ScrollTrigger.refresh(), 120); } }).observe(document.body); }
   if (/^#(work|media)\//.test(location.hash)) await new Promise(r => setTimeout(r, 0));   // a deep link: the listing and the page are two tasks
   route();
-  // #media has no element of its own to land on (#work does, the browser jumps there): land on the work section by
-  // hand, and keep it there while the page above it settles (numbers, fonts), until the visitor moves
-  if (/^#media(\/|$)/.test(location.hash) && !openId) {
-    const toWork = () => { const w = document.getElementById('work'); if (!w || openId) return; const y = Math.round(w.getBoundingClientRect().top + scrollY); if (Math.abs(scrollY - y) < 2) return; if (KP.lenis) KP.lenis.scrollTo(y, { immediate: true, force: true }); else scrollTo(0, y); };
+  // #media has no element of its own to land on (#work does, and the browser jumps there, but before the chapters above it have
+  // their final height, so it can stop short or go past): land on the work section by hand, and keep it there while the page above
+  // it settles (numbers, fonts, the footer's height, the cards), until the visitor moves
+  if (/^#(work|media)(\/|$)/.test(location.hash) && !openId) {
+    const toWork = () => { const w = document.getElementById('work'); if (!w || openId || !/^#(work|media)(\/|$)/.test(location.hash)) return; const y = Math.round(w.getBoundingClientRect().top + scrollY); if (Math.abs(scrollY - y) < 2) return; if (KP.lenis) KP.lenis.scrollTo(y, { immediate: true, force: true }); else scrollTo(0, y); };
     let held = true, moved = false; const EV = ['wheel', 'touchstart', 'keydown', 'pointerdown'];
-    const mv = () => { moved = true; stop(); }, stop = () => { held = false; EV.forEach(t => removeEventListener(t, mv, true)); };
+    const stop = () => { held = false; }, end = () => EV.forEach(t => removeEventListener(t, mv, true)), mv = () => { moved = true; stop(); end(); };
     EV.forEach(t => addEventListener(t, mv, { capture: true, passive: true }));
+    const late = () => { if (!moved) toWork(); };   // once more when the fonts and the page have landed; the listeners stay until then
     const t0 = performance.now(), hold = () => { if (!held) return; toWork(); if (performance.now() - t0 < 2500) requestAnimationFrame(hold); else stop(); };
     toWork(); requestAnimationFrame(hold);
-    if (document.readyState !== 'complete') addEventListener('load', () => { if (!moved) toWork(); }, { once: true });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(late);
+    if (document.readyState !== 'complete') addEventListener('load', late, { once: true });
+    setTimeout(() => { late(); end(); }, 4500);
   }
   window.__wkg = {
     go, close, show, hide, get openId() { return openId; }, get gl() { return !!gl; }, get glApi() { return gl; }, setCat, get cat() { return cat; },
