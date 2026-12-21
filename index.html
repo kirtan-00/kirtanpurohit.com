@@ -15,6 +15,11 @@
   var plainLink = /^#(work|media)$/.test(h); if (plainLink) d.classList.add('kp-deep-list');
   var t0 = Date.now(), off = function () { d.classList.remove('kp-deep', 'kp-deep-list'); removeEventListener('hashchange', off); };
   addEventListener('hashchange', off);
+  /* a visitor who scrolls or touches before the listing has settled is never left looking at a hidden section: the first wheel,
+     touch, key or press on a link to the listing itself shows it at once */
+  if (plainLink) ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(function (ev) {
+    addEventListener(ev, function () { if (d.classList.contains('kp-deep-list')) off(); }, { passive: true, once: true, capture: true });
+  });
   var still = 0;
   (function check() {
     if (!d.classList.contains('kp-deep')) return;
@@ -22,7 +27,7 @@
     /* a link to the listing itself (#work, #media) waits until the page has been put on the section's top (work-g.js does it once the
        chapters above have their height), so the browser's first jump, which can stop short or go past, is never seen */
     var top = work && work.getBoundingClientRect().top, plain = plainLink;
-    if ((w && w.openId) || (plain ? (w && (still = Math.abs(top) < 3 ? still + 1 : 0) >= 5) : (work && top < innerHeight * 0.5)) || Date.now() - t0 > 8000) { off(); return; }
+    if ((w && w.openId) || (plain ? (w && (still = Math.abs(top) < 3 ? still + 1 : 0) >= 5) : (work && top < innerHeight * 0.5)) || Date.now() - t0 > (plain ? 3000 : 8000)) { off(); return; }
     setTimeout(check, 50);
   })();
 })();
