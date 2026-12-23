@@ -82,6 +82,7 @@ const FOLLOW = 0.18;
 const T = { reveal: 1.25, rise: 1.1, zoom: 1.0, fade: 0.45, hoverIn: 0.16, hoverOut: 0.2 };
 
 const CSS = `
+.wkg-cv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%;opacity:0;transition:opacity .25s linear;pointer-events:none}.wkg-cv.wkg-ld{opacity:1}
 .wkg-h2i{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .16s linear}.wkg-card:hover .wkg-h2i,.wkg-card:focus-visible .wkg-h2i{opacity:1}
 html.kp-nodisc #ka.lab b{opacity:0!important}html.kp-nodisc #ka.lab svg{opacity:1!important}
 
@@ -509,6 +510,8 @@ html.wkg-lock,html.wkg-lock body{overflow:hidden!important}
   /* all five chips on one line at 360 and up: tight gaps, 15px words; where they still cannot fit they wrap to a second line
      (the sliding bar reads each chip's own offsets, so it follows). Nothing scrolls sideways and nothing is faded */
   .wkg-filt{flex-wrap:wrap;overflow:visible;margin:0 0 22px;padding:0 var(--gut);column-gap:clamp(8px,2.5vw,18px);row-gap:0}
+  /* one row, spread evenly from the left margin to the right one; on a very small phone it wraps, so it stays packed left */
+  @media (min-width:352px){.wkg-filt{justify-content:space-between;column-gap:8px;max-width:480px}}
   .wkg-fb{font-size:15px!important;letter-spacing:-.02em!important}
   /* a hit area at least 44px wide, the look unchanged: each chip takes the gap either side up to the middle of it, so neighbours never
      overlap; fitHits (below) gives a chip narrower than 44px (All) what it lacks, from the free side first, and sets --hl and --hr */
@@ -1156,7 +1159,7 @@ function plateEl(p) {
   return d;
 }
 function cardEl(p) {
-  const c = el('a', 'wkg-card'); c.href = p.hash || '#work/' + p.id; c.draggable = false; c.tabIndex = 0; c.dataset.id = p.id;   // a real link: crawlers and keyboards follow an href
+  const c = el('a', 'wkg-card'); c.href = p.hash || (p.wing === 'software' ? 'work/' + p.id + '/' : '#work/' + p.id); c.draggable = false; c.tabIndex = 0; c.dataset.id = p.id;   // the project's own written-up page: search engines follow it (a # link is not a page to them), and a plain click still opens the project here
   c.setAttribute('aria-label', `${clean(p.name)}. Open the project`);
   const m = el('span', 'wkg-m'), mi = el('span', 'wkg-mi');
   if (isText(p)) mi.appendChild(plateEl(p));
@@ -1177,7 +1180,24 @@ function cardEl(p) {
     const two = () => { if (mi.querySelector('.wkg-h2i') || ui.w.classList.contains('wkg-glon')) return; const im = el('img', 'wkg-h2i'); im.alt = ''; im.decoding = 'async'; setImg(im, HOVER_PAIRS[p.id], '(max-width:760px) 92vw, 46vw'); mi.appendChild(im); };
     c.addEventListener('pointerenter', two, { passive: true }); c.addEventListener('focus', two);
   }
+  cardClipDom(p, c, mi);
   return c;
+}
+/* a card that moves: "card_video" in the manifest, a short silent loop whose poster is the hero picture. With the card canvas on,
+   the loop is a texture there (see cardClip in initGL); everywhere else it is a video over the picture. It is fetched only when the
+   card is on screen, stops when it leaves, and never starts under reduced motion or data saver. */
+const cardVideoOf = (p) => (p.card_video && !RM.matches && !(navigator.connection && navigator.connection.saveData) ? p.card_video : null);
+function clipEl(p) { const v = el('video'); v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'auto'; v.disablePictureInPicture = true; v.setAttribute('aria-hidden', 'true'); v.tabIndex = -1; v.src = src(p.card_video); return v; }
+function cardClipDom(p, c, mi) {
+  if (!cardVideoOf(p) || !window.IntersectionObserver) return;
+  let v = null, on = false, wait = 0;
+  const run = () => {
+    if (!on || ui.w.classList.contains('wkg-glon') || RM.matches) { if (v) v.pause(); return; }
+    if (!v) { v = clipEl(p); v.className = 'wkg-cv'; v.addEventListener('playing', () => v.classList.add('wkg-ld'), { once: true }); mi.appendChild(v); }
+    v.play().catch(() => {});
+  };
+  // the canvas takes a moment to arrive on a computer: wait for it before fetching a loop it would hide
+  new IntersectionObserver(([e]) => { on = e.isIntersecting && e.intersectionRatio > 0.2; clearTimeout(wait); if (on && !v) wait = setTimeout(run, HOVER.matches ? 1500 : 150); else run(); }, { threshold: [0, 0.25] }).observe(mi);
 }
 const CARDS = new Map();
 function cardOf(p) { let c = CARDS.get(p.id); if (!c) { c = cardEl(p); CARDS.set(p.id, c); } return c; }
@@ -1745,7 +1765,7 @@ void main(){
 /* the second picture each Software card dissolves into, picked by hand (landscape on both sides, same framing) */
 const HOVER_PAIRS = {
   spectra: 'software/spectra/live-02.jpg', shivasva: 'software/shivasva/live-02.jpg', 'credai-nashik': 'software/credai-nashik/desk-02.jpg',
-  cravache: 'software/cravache/live-03.jpg', 'vibe-raas-led': 'software/vibe-raas-led/led-13.jpg', sorted: 'software/sorted/client-pick.jpg',
+  cravache: 'software/cravache/live-03.jpg', 'vibe-raas-led': 'software/vibe-raas-led/led-13.jpg',
   deepdive: 'software/deepdive/intro-hover.jpg',
 };
 /* switches for the open calls: ?map=cloud swaps the strips for a soft cloud map; ?disc=off hides the cursor's Play/View disc */
@@ -1856,6 +1876,22 @@ async function initGL() {
       im.src = big(path);
     });
   }
+  /* a card's own loop (card_video): it takes the place of the still once it has a frame, and plays only while the card is seen */
+  function cardClip(p, m, on) {
+    if (!m.clip) {
+      if (!on || !m.u.uLoad.value || !cardVideoOf(p)) return;
+      const v = m.clip = clipEl(p);
+      v.addEventListener('playing', () => {
+        const t = new THREE.VideoTexture(v); t.minFilter = THREE.LinearFilter; t.generateMipmaps = false;
+        uploads.push(() => { m.u.uTex.value = t; m.u.uImg.value.set(v.videoWidth, v.videoHeight); dirty = 2; });
+      }, { once: true });
+    }
+    const v = m.clip;
+    if (on && v.paused && !m.clipBusy) { m.clipBusy = true; v.play().catch(() => {}).finally(() => { m.clipBusy = false; }); }
+    else if (!on && !v.paused) v.pause();
+    if (on && !v.paused) dirty = Math.max(dirty, 1);   // a new frame to draw
+  }
+  const stopClips = () => { for (const m of meshes.values()) if (m.clip && !m.clip.paused) m.clip.pause(); };
   const tio = new IntersectionObserver((es) => es.forEach(e => { if (!e.isIntersecting) return; const it = items.find(x => x.card === e.target); if (it) texFor(it.p, it.m); }), { rootMargin: '160% 0px' });
 
   function rec(p) {
@@ -1877,7 +1913,7 @@ async function initGL() {
     dirty = 2;
   }
   function setCards(list, cards) {
-    tio.disconnect();
+    tio.disconnect(); stopClips();
     for (const r of meshes.values()) r.mesh.visible = false;
     readRad();
     items = list.map((p, i) => {
@@ -1897,7 +1933,7 @@ async function initGL() {
   const damp = (a, b, tau, dt) => (tau > 0 ? b + (a - b) * Math.exp(-dt / tau) : b);
   function tick(time, dtMs) {
     if (uploads.length) { uploads.shift()(); }
-    if (!visible || paused) return;
+    if (!visible || paused) { stopClips(); return; }
     const dt = Math.min(0.05, (dtMs || 16.7) / 1000);
     const y = scrollY, dy = y - lastY; lastY = y;
     vel = damp(vel, clamp(dy * 0.5, -36, 36), 0.1, dt);
@@ -1918,6 +1954,7 @@ async function initGL() {
       const r = rects[i], m = it.m, u = m.u;
       const vis = r.y + r.h > -60 && r.y < H + 60 && r.w > 0 && m.st.reveal > 0;
       m.mesh.visible = vis;
+      if (it.p.card_video) { cardClip(it.p, m, vis); if (m.clip && !m.clip.paused) moving = true; }
       const ht = i === over ? 1 : 0;
       const nh = damp(m.hov, ht, ht ? T.hoverIn : T.hoverOut, dt);
       m.hov = Math.abs(nh - ht) < 0.002 ? ht : nh; if (m.hov !== ht) moving = true;

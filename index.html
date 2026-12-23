@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-kpbar="page">
+<html lang="en-IN" data-kpbar="page">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -149,6 +149,10 @@ body.kp-in.kp-going #kpline{opacity:0;transition-duration:.24s;transition-delay:
 /* SEO: the static content block in #work (who he is, clients, projects). Not shown while the app runs: work-g.js clears #work
    and builds the listing there. With JS off, the noscript style near the end of <head> shows it. */
 .kp-static{display:none}
+#kpmore{position:relative;z-index:3;display:flex;flex-wrap:wrap;gap:0 26px;padding:10px clamp(20px,4vw,58px) calc(18px + env(safe-area-inset-bottom));background:#f1f1ee;color:#141518;font:500 15px/1.3 "Schibsted Grotesk",system-ui,sans-serif}
+#kpmore a{display:inline-flex;align-items:center;min-height:44px;color:inherit;text-decoration:none}
+#kpmore a:hover{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:4px}
+#kpmore a:focus-visible{outline:2px solid #1c3bb0;outline-offset:2px;border-radius:3px}
 #kpcue{display:flex;align-items:center;gap:12px;background:var(--ink);color:var(--paper);border:0;border-radius:999px;
   padding:16px 26px 16px 20px;font:800 21px/1 "Bricolage Grotesque",system-ui,sans-serif;cursor:pointer;pointer-events:auto;
   transition:transform .3s var(--arrive)}
@@ -629,7 +633,7 @@ html.has-cursor :is(input,textarea,select,[contenteditable="true"]){cursor:text!
   "name": "Kirtan Purohit",
   "mainEntity": { "@id": "https://kirtanpurohit.com/#kirtan" },
   "isPartOf": { "@id": "https://kirtanpurohit.com/#site" },
-  "dateModified": "2026-11-28"
+  "dateModified": "2026-12-24"
 }
 </script>
 </head>
@@ -1684,6 +1688,7 @@ dispatchEvent(new Event('kp:hero'));   /* the name is on screen: the rest of the
       <ul>
         <li><a href="#work/spectra">Spectra Museum</a>: the website for Spectra, a multi-sensory museum in Ahmedabad. You walk through all eight rooms.</li>
         <li><a href="#work/sorted">sorted</a>: a Mac app that sorts a whole shoot on your laptop, offline.</li>
+        <li><a href="#work/lightspeed">Lightspeed</a>: software for making reels while a live event is still going on. Private, so a few screens only.</li>
         <li><a href="#work/sparks">Sparks</a>: a free browser app for DOPs and gaffers to plan lighting on a photo of the location.</li>
         <li><a href="#work/clapper">Clapper</a>: a shot logger for the phone in your pocket on set.</li>
         <li><a href="#work/deepdive">Deepdive Marketing</a>: a marketing page that runs itself.</li>
@@ -1695,7 +1700,9 @@ dispatchEvent(new Event('kp:hero'));   /* the name is on screen: the rest of the
 
       <h2>Pages</h2>
       <ul>
-        <li><a href="work/">All software</a>: <a href="work/spectra/">Spectra Museum</a>, <a href="work/sorted/">sorted</a>, <a href="work/sparks/">Sparks</a>, <a href="work/retain-plus/">Retain+</a>, <a href="work/cravache/">CravAche</a>, <a href="work/deepdive/">Deepdive Marketing</a>, <a href="work/sportified/">The Sportified</a>, <a href="work/vibe-raas-led/">Vibe Raas LED</a>, <a href="work/shivasva/">Shivasva Lifespace</a>, <a href="work/credai-nashik/">Shelter Property Expo 2026</a>, <a href="work/vibe-raas-tickets/">Vibe Raas Tickets</a>, <a href="work/page-22/">Page 22</a>, <a href="work/clapper/">Clapper</a>, <a href="work/fitkit/">Fitkit Pro</a>, <a href="work/fourside-studios/">Fourside Studios</a>.</li>
+        <li><a href="work/">All software</a>: <a href="work/spectra/">Spectra Museum</a>, <a href="work/sorted/">sorted</a>, <a href="work/lightspeed/">Lightspeed</a>, <a href="work/sparks/">Sparks</a>, <a href="work/retain-plus/">Retain+</a>, <a href="work/cravache/">CravAche</a>, <a href="work/deepdive/">Deepdive Marketing</a>, <a href="work/sportified/">The Sportified</a>, <a href="work/vibe-raas-led/">Vibe Raas LED</a>, <a href="work/shivasva/">Shivasva Lifespace</a>, <a href="work/credai-nashik/">Shelter Property Expo 2026</a>, <a href="work/vibe-raas-tickets/">Vibe Raas Tickets</a>, <a href="work/page-22/">Page 22</a>, <a href="work/clapper/">Clapper</a>, <a href="work/fitkit/">Fitkit Pro</a>, <a href="work/fourside-studios/">Fourside Studios</a>.</li>
+        <li><a href="services/">Services</a>: <a href="services/creative-producer/">Creative producer in Ahmedabad</a>, <a href="services/ai-consultant/">AI consultant for businesses</a>, <a href="services/ai-product-manager/">AI product manager</a>, <a href="services/software-development/">Custom software</a>.</li>
+        <li><a href="blog/">Blog</a>: what I built and what broke.</li>
         <li><a href="media/">All media work</a>: <a href="media/gujarat-titans/">Gujarat Titans</a>, <a href="media/zepto/">Zepto</a>.</li>
       </ul>
 
@@ -1705,6 +1712,18 @@ dispatchEvent(new Event('kp:hero'));   /* the name is on screen: the rest of the
   </section>
   <!-- clapper-footer.js fills this: the sign-off, a clapper visitors can clap -->
   <footer id="signwall"></footer>
+  <!-- Real links to the written-up pages. The app above replaces the static list on load, so without this row the finished page
+       links to no other page and search engines find none. It carries on from the clapper board: same ground, same type. -->
+  <nav id="kpmore" aria-label="More pages">
+    <a href="services/creative-producer/">Creative producer</a>
+    <a href="services/ai-consultant/">AI consultant</a>
+    <a href="services/ai-product-manager/">Product manager</a>
+    <a href="services/software-development/">Custom software</a>
+    <a href="services/">Services</a>
+    <a href="work/">All software</a>
+    <a href="media/">All media</a>
+    <a href="blog/">Blog</a>
+  </nav>
 </main>
 <div id="kc" aria-hidden="true" hidden><div class="kr"><i></i><b></b></div><div class="kd"><i></i></div></div>
 <div id="ka" aria-hidden="true" hidden><i class="kz"></i><b></b></div>

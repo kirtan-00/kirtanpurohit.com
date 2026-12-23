@@ -31,28 +31,30 @@
  ],
  "sorted": [
   {
-   "src": "software/sorted/client-pick.jpg",
-   "caption": "Client pick on a product shoot: 300 picked from 3,424 photos across 56 products. Every product gets its own row, so picking for a client is a scroll, not a folder hunt."
+   "src": "software/sorted/app-search.jpg",
+   "caption": "Searching a sample shoot for \"fishing boats\". The boat photos come up first."
   },
   {
-   "src": "software/sorted/products.jpg",
-   "caption": "The products view. Every shot of the same product is grouped together, with how many photos and angles it has."
+   "src": "software/sorted/app-live.jpg",
+   "caption": "Live shoot. Each new frame gets a focus check and goes under its product as it lands."
   },
   {
-   "src": "software/sorted/numbers.jpg",
-   "crop": 1.3,
-   "focus": "50% 0%",
-   "caption": "Every number on the site was measured on one machine, a 2020 MacBook Air with the base M1. 3,677 photos off one camera were searchable in 10 minutes 42 seconds."
+   "src": "software/sorted/app-demo.mp4",
+   "poster": "software/sorted/app-demo-poster.jpg",
+   "crop": 1.778,
+   "caption": "Editing in the app. Before and after side by side, then a slider while the presets change."
   },
   {
-   "src": "software/sorted/drive.jpg",
-   "crop": 1.3,
-   "focus": "50% 0%",
-   "caption": "From the shoot disk to the client's Drive the same night. Pick a person or a category, paste the client's Drive folder link, and it uploads straight from the SSD."
+   "src": "software/sorted/landing-03.jpg",
+   "caption": "A working demo on the landing page. Search a sample shoot, fold the bursts, hide the soft frames, then pick or reject."
   },
   {
-   "src": "software/sorted/live-03.jpg",
-   "caption": "Between the disk and the delivery there are five steps: plug in, index, search, people, export. The disk is only read, never written to, and nothing leaves the Mac until you export."
+   "src": "software/sorted/landing-04.jpg",
+   "caption": "The live shooting demo on the landing page. Each frame is marked sharp or soft and filed under its product."
+  },
+  {
+   "src": "software/sorted/app-people.jpg",
+   "caption": "People in the sample shoot, grouped by face, with a photo count for each."
   }
  ],
  "sparks": [],
@@ -188,6 +190,20 @@
   {
    "src": "software/fitkit/body.jpg",
    "caption": "Body, on test data. Resting heart rate, HRV and blood oxygen, each set against your own usual range."
+  }
+ ],
+ "lightspeed": [
+  {
+   "src": "software/lightspeed/desk-02.jpg",
+   "caption": "The desk in light. Reels sit in columns by who has them, from ready to approved."
+  },
+  {
+   "src": "software/lightspeed/phone-01.jpg",
+   "caption": "The phone in the room. Tap IN when something good starts."
+  },
+  {
+   "src": "software/lightspeed/phone-02.jpg",
+   "caption": "Tap OUT when it ends. The clip is saved to the reel."
   }
  ]
 }

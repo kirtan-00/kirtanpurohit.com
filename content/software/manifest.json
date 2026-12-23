@@ -87,18 +87,60 @@
   ],
   "link": "https://sortedframes.com/",
   "logo": "software/sorted/logo.png",
-  "hero": "software/sorted/live-01.jpg",
+  "hero": "software/sorted/landing-hero-poster.jpg",
   "gallery": [
-   "software/sorted/client-pick.jpg",
-   "software/sorted/products.jpg",
-   "software/sorted/numbers.jpg",
-   "software/sorted/drive.jpg",
-   "software/sorted/live-03.jpg",
-   "software/sorted/sorting-poster.jpg"
+    "software/sorted/app-search.jpg",
+    "software/sorted/app-live.jpg",
+    "software/sorted/app-demo-poster.jpg",
+    "software/sorted/landing-03.jpg",
+    "software/sorted/landing-04.jpg",
+    "software/sorted/app-people.jpg"
   ],
-  "video": "software/sorted/sorting.mp4",
+  "video": "software/sorted/landing-hero.mp4",
+  "card_video": "software/sorted/landing-hero.mp4",
   "screens_withheld": false,
   "category": "macapp"
+ },
+ {
+  "id": "lightspeed",
+  "name": "Lightspeed",
+  "wing": "software",
+  "one_line": "Built to get reels out of a live event while it is still going on. Tap a phone when something good happens, and it becomes a reel for an editor to cut.",
+  "facts": [
+   {
+    "label": "Kind",
+    "value": "Live event reels"
+   },
+   {
+    "label": "Status",
+    "value": "Built, private"
+   },
+   {
+    "label": "Role",
+    "value": "Product, design and build"
+   },
+   {
+    "label": "Year",
+    "value": "2026"
+   }
+  ],
+  "writeup": [
+   "At a live event the good moments happen once. The footage sits on camera cards, nobody wrote down when the good bit was, and an editor has to scrub through hours to find it. By the time the reel is out, the event is over and people have moved on.",
+   "Lightspeed starts from the moment itself. Someone in the room taps IN and OUT on a phone when something good happens. Each reel then shows up on one shared desk, goes to an editor, and comes back for approval before it is posted. Everyone can see who has what and when it is due.",
+   "This is a private project, so the page stops here: the problem, what it does and a few screens, with made-up names in them. How it works underneath stays private."
+  ],
+  "link": null,
+  "logo": "software/lightspeed/logo.png",
+  "hero": "software/lightspeed/desk-01.jpg",
+  "gallery": [
+   "software/lightspeed/desk-02.jpg",
+   "software/lightspeed/phone-01.jpg",
+   "software/lightspeed/phone-02.jpg",
+   "software/lightspeed/ui-demo-poster.jpg"
+  ],
+  "video": "software/lightspeed/ui-demo.mp4",
+  "screens_withheld": false,
+  "category": "webapp"
  },
  {
   "id": "sparks",

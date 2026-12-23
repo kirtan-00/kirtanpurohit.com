@@ -383,9 +383,9 @@
     "confirmed": true
    },
    {
-    "value": "0.8.5",
-    "label": "latest public build (sorted-app)",
-    "as_of": "2026-11-09",
+    "value": "v1.0",
+    "label": "latest public version (build 20)",
+    "as_of": "2026-12-21",
     "confirmed": true
    }
   ],
@@ -414,11 +414,11 @@
    },
    {
     "label": "Public sale",
-    "value": "Planned for 7 Dec 2026 on sortedframes.com"
+    "value": "On sale at sortedframes.com"
    },
    {
     "label": "Prices",
-    "value": "Free, Plus $119, Studio $200 ($150 with the launch code)"
+    "value": "Free, Plus $99, Studio $199"
    },
    {
     "label": "Hardest part",
@@ -475,8 +475,12 @@
     "title": "First one-file tester DMG; a Microsoft telemetry leak in onnxruntime found and killed"
    },
    {
-    "date": "2026-12-07",
-    "title": "Public sale on sortedframes.com (planned)"
+    "date": "2026-12-15",
+    "title": "Launched on Product Hunt"
+   },
+   {
+    "date": "2026-12-21",
+    "title": "Version 1.0, build 20"
    }
   ],
   "lesson": "Every number I had was measured on 60 photos. The first real disk had 3,677, and that is where the bugs lived. Now nothing ships until it has run on a full shoot.",
@@ -583,8 +587,8 @@
      "date": "19 Sep, as photosort"
     },
     "final": {
-     "src": "software/sorted/compare/fin-1.jpg",
-     "date": "7 Nov"
+     "src": "software/sorted/app-search.jpg",
+     "date": "Dec"
     }
    },
    {
@@ -594,8 +598,8 @@
      "date": "19 Sep, as photosort"
     },
     "final": {
-     "src": "software/sorted/products.jpg",
-     "date": "Nov"
+     "src": "software/sorted/app-people.jpg",
+     "date": "Dec"
     }
    },
    {
