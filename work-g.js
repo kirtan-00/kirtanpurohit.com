@@ -1185,17 +1185,19 @@ function cardEl(p) {
 }
 /* a card that moves: "card_video" in the manifest, a short silent loop whose poster is the hero picture. With the card canvas on,
    the loop is a texture there (see cardClip in initGL); everywhere else it is a video over the picture. It is fetched only when the
-   card is on screen, stops when it leaves, and never starts under reduced motion or data saver. */
+   card is on screen, stops when it leaves or a project page covers it, and never starts under reduced motion or data saver. */
 const cardVideoOf = (p) => (p.card_video && !RM.matches && !(navigator.connection && navigator.connection.saveData) ? p.card_video : null);
 function clipEl(p) { const v = el('video'); v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'auto'; v.disablePictureInPicture = true; v.setAttribute('aria-hidden', 'true'); v.tabIndex = -1; v.src = src(p.card_video); return v; }
+const CLIP_RUNS = [];   // one per DOM loop: show() and hide() call them, so a loop follows the page opening and closing
 function cardClipDom(p, c, mi) {
   if (!cardVideoOf(p) || !window.IntersectionObserver) return;
   let v = null, on = false, wait = 0;
   const run = () => {
-    if (!on || ui.w.classList.contains('wkg-glon') || RM.matches) { if (v) v.pause(); return; }
+    if (!on || curPage || ui.w.classList.contains('wkg-glon') || RM.matches) { if (v) v.pause(); return; }
     if (!v) { v = clipEl(p); v.className = 'wkg-cv'; v.addEventListener('playing', () => v.classList.add('wkg-ld'), { once: true }); mi.appendChild(v); }
     v.play().catch(() => {});
   };
+  CLIP_RUNS.push(run);
   // the canvas takes a moment to arrive on a computer: wait for it before fetching a loop it would hide
   new IntersectionObserver(([e]) => { on = e.isIntersecting && e.intersectionRatio > 0.2; clearTimeout(wait); if (on && !v) wait = setTimeout(run, HOVER.matches ? 1500 : 150); else run(); }, { threshold: [0, 0.25] }).observe(mi);
 }
@@ -4093,6 +4095,7 @@ async function show(id, fromEl) {
   if (!page.isConnected) ROOT.appendChild(page);
   if (pre && pre.page === page) pre = null;
   lock(true); behind(true);
+  CLIP_RUNS.forEach(f => f());
   if (page._laid !== innerWidth + 'x' + innerHeight) layoutPage(page);
   const fr = fromEl && fromEl.isConnected ? fromEl.getBoundingClientRect() : null;
   const flying = !RM.matches && fr && onScreen(fr);
@@ -4189,6 +4192,7 @@ async function hide() {
   }
   if (gl) gl.measure();
   busy = false; behind(false);
+  CLIP_RUNS.forEach(f => f());
   if (card) card.focus({ preventScroll: true });
   else if (p && p._run && slot) slot.focus({ preventScroll: true });
   flush();
